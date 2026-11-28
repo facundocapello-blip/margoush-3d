@@ -21,7 +21,7 @@ const INV = 1.3;
 const END_DELAY = 1.4;
 const ENTRANCE = 1.3;
 const HERO_H = 2.4, BOSS_H = 5.4;
-const CAM = { y: 5.5, back: 10.2, lookY: 2.7, fov: 64, fovPortrait: 70 };
+const CAM = { y: 5.5, back: 10.2, lookY: 2.7, fov: 52, fovPortrait: 70 };
 
 // Cuadro de respaldo en lale_actions_sheet (4 columnas: idle/ataque/golpe/ko)
 const FALLBACK_FRAME = { idle: 0, throw: 1, skate: 1, floured: 2, hurt: 2, ko: 3 };
