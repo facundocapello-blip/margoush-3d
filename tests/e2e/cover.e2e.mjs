@@ -7,7 +7,7 @@ const overlap = (a, b) => a && b && a.left < b.right - 2 && b.left < a.right - 2
 for (const [w, h, name] of [[844, 390, 'acostado'], [390, 844, 'parado']]) {
   const { browser, page, errors } = await launch({ viewport: { width: w, height: h }, mobile: true });
   try {
-    await page.goto('http://game.local/3d/index.html');
+    await page.goto('http://game.local/3d/index.html?portada=a');
     await page.waitForFunction(() => window.__game && window.__game.state === 'menu', null, { timeout: 20000 });
     // deja terminar la entrada animada (logo que cae, personajes que entran)
     await page.waitForFunction(() => document.getAnimations().filter(a => a.effect?.target?.closest?.('#screen-menu') && a.effect.getComputedTiming().iterations !== Infinity).every(a => a.playState === 'finished'), null, { timeout: 8000 });

@@ -3,6 +3,7 @@
 //  b) Postal Buenos Aires → París: las dos ciudades del juego; el idioma son los sellos de cada ciudad.
 //  c) Fileteado arcade: marco porteño, Margot en la «O» y la tabla de récords de los fichines.
 //  Propuestas 28/11 (Facu no quería más la A): d) Fichín de los 80 · e) Placa roja de último momento · f) Flyer MARGOUSH PARTY.
+//  g) 28/11: la ilustración que mandó Facu (imagen entera con botones invisibles encima): es la portada por defecto.
 // Facu eligió la A (20/11): es la portada por defecto. ?portada=b|c muestra las otras; ?portada=vieja la de antes. Cada propuesta usa los mismos ids que la actual
 // (btn-play, lang-pick, btn-ranking, podium-*, btn-continue): main.js no cambia.
 
@@ -64,6 +65,19 @@ const STAR_FRONT = `<svg class="pa-star-front" viewBox="0 0 240 240" aria-hidden
 </svg>`;
 
 const TEMPLATES = {
+  g: `
+    <div class="pg-stage">
+      <img class="pg-art" src="assets/portada_margoush.webp" alt="MARGOUSH · El rescate de Margot" fetchpriority="high" decoding="async">
+      ${LANG('pg-lang')}
+      <button id="btn-play" class="pg-play" aria-label="¡JUGAR!">¡JUGAR!</button>
+    </div>
+    <button id="btn-mute-menu" class="icon-btn pa-mute" aria-label="Silenciar">♪</button>
+    <div class="pg-extras">
+      ${PODIUM('pa-record')}
+      ${CONTINUE}
+      <button id="btn-ranking" class="pa-link">Ver ranking completo</button>
+      ${BOSS_JUMP}
+    </div>`,
   a: `
     <div class="pa-bg" aria-hidden="true"></div>
     <div class="pa-plane-trail" aria-hidden="true">${PLANE}</div>
@@ -195,7 +209,7 @@ const TEMPLATES = {
 export const COVER_VARIANT = (() => {
   let v = null;
   try { v = new URLSearchParams(location.search).get('portada'); } catch (_) {}
-  v = (v || 'a').toLowerCase(); // la A (póster) es la portada elegida; ?portada=vieja muestra la anterior
+  v = (v || 'g').toLowerCase(); // la A (póster) es la portada elegida; ?portada=vieja muestra la anterior
   return TEMPLATES[v] ? v : null;
 })();
 
