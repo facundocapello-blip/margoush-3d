@@ -21,7 +21,7 @@ const INV = 1.3;
 const END_DELAY = 1.4;
 const ENTRANCE = 1.3;
 const HERO_H = 2.4, BOSS_H = 5.4, BALL_R = 0.34;
-const CAM = { y: 5.4, back: 10.2, lookY: 2.8, fov: 64, fovPortrait: 70 };
+const CAM = { y: 5.4, back: 10.2, lookY: 2.8, fov: 52, fovPortrait: 70 };
 
 export function createCepiArena({ game, input, audio, assets, renderer, updateHud, pause, POWER, onWin, onDown }) {
   let cur = null;

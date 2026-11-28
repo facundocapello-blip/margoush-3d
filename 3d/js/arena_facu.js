@@ -24,7 +24,7 @@ const INV = 1.3;
 const END_DELAY = 1.5;
 const ENTRANCE = 1.3;
 const HERO_H = 2.4, BOSS_H = 5.0;
-const CAM = { y: 5.6, back: 10.4, lookY: 2.8, fov: 64, fovPortrait: 70 };
+const CAM = { y: 5.6, back: 10.4, lookY: 2.8, fov: 52, fovPortrait: 70 };
 
 export function createFacuArena({ game, input, audio, assets, renderer, updateHud, pause, POWER, onWin, onDown }) {
   let cur = null;

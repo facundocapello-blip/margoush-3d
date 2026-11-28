@@ -41,6 +41,9 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
 const PITCH = THREE.MathUtils.degToRad(30);
 const BASE_DIST = 11.5;
+// Acostado/compu: más cerca y encuadrando la franja jugable (vereda → borde del asfalto) en vez de seguir la profundidad del héroe.
+// Antes (11,5 m, seguía p.z × 0,35) los personajes medían ~1/5 de la pantalla y abajo sobraba asfalto vacío.
+const LAND = { dist: 10.2, zFollow: 0.3, zOff: -0.55, y: 1.25 };
 const PORTRAIT = { fov: 60, halfWidth: 3.2 }; // parado: más cerca (personajes más grandes); los que quedan afuera se marcan con flechas
 let camDist = BASE_DIST;
 const camTarget = new THREE.Vector3(6, 1.2, 0);
@@ -155,7 +158,8 @@ function resize() {
   game.portrait = camera.aspect < 0.9;
   camera.fov = game.portrait ? PORTRAIT.fov : 40;
   const halfV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  camDist = Math.max(BASE_DIST, (game.portrait ? PORTRAIT.halfWidth : 6) / (halfV * camera.aspect));
+  camDist = Math.max(game.portrait ? BASE_DIST : LAND.dist, (game.portrait ? PORTRAIT.halfWidth : 6) / (halfV * camera.aspect));
+  camTarget.y = game.portrait ? 1.2 : LAND.y;
   document.body.classList.toggle('portrait', game.portrait);
   camera.updateProjectionMatrix();
   updateRotateHint();
@@ -171,7 +175,8 @@ function updateCamera(dt, snap = false) {
   const tx = Math.min(world.bounds.maxX - 4, Math.max(world.bounds.minX + 4, p.x + look));
   const k = snap ? 1 : Math.min(1, dt * 4.5);
   camTarget.x += (tx - camTarget.x) * k;
-  camTarget.z += (p.z * 0.35 - camTarget.z) * k;
+  const tz = game.portrait ? p.z * 0.35 : p.z * LAND.zFollow + LAND.zOff;
+  camTarget.z += (tz - camTarget.z) * k;
   camera.position.set(camTarget.x, camTarget.y + Math.sin(PITCH) * camDist, camTarget.z + Math.cos(PITCH) * camDist);
   camera.lookAt(camTarget);
   fx.applyShake(dt);
