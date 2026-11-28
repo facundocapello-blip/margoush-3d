@@ -73,7 +73,8 @@
   "frames": 4,
   "cols": 2,
   "rows": 2,
-  "skull": 152
+  "skull": 152,
+  "v": "a9241147"
  },
  "street_bg": {
   "file": "street_bg.webp",
@@ -645,7 +646,8 @@
   "h": 128,
   "frames": 3,
   "cols": 3,
-  "rows": 1
+  "rows": 1,
+  "v": "f2714e27"
  },
  "arena_douge_back_jump": {
   "file": "arena_douge_back_jump.webp",
@@ -1229,11 +1231,12 @@
  },
  "arena_margot_scared": {
   "file": "arena_margot_scared.webp",
-  "w": 474,
+  "w": 485,
   "h": 512,
   "cols": 1,
   "rows": 1,
-  "frames": 1
+  "frames": 1,
+  "v": "2d5efb1e"
  },
  "arena_margot_cheer": {
   "file": "arena_margot_cheer.webp",
@@ -1241,7 +1244,8 @@
   "h": 512,
   "cols": 1,
   "rows": 1,
-  "frames": 1
+  "frames": 1,
+  "v": "30a4b0f4"
  },
  "facu": {
   "file": "facu.webp",
@@ -1410,29 +1414,29 @@
  },
  "arena_margot_pacifier": {
   "file": "arena_margot_pacifier.webp",
-  "w": 374,
+  "w": 370,
   "h": 512,
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "1df4a670"
+  "v": "c677c204"
  },
  "arena_margot_papilla": {
   "file": "arena_margot_papilla.webp",
-  "w": 340,
+  "w": 335,
   "h": 512,
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "7848b4d0"
+  "v": "fb62b10e"
  },
  "arena_margot_crayons": {
   "file": "arena_margot_crayons.webp",
-  "w": 334,
+  "w": 327,
   "h": 512,
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "b1d34157"
+  "v": "111f0607"
  }
 }
