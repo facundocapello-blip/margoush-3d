@@ -27,6 +27,41 @@ function coinTexture() {
   return t;
 }
 
+// Tacho porteño de vereda (contenedor verde con tapa), dibujado: el emoji 🗑️ era una papelera de oficina
+// celeste en Android/Chrome y otra cosa en iPhone. `dent` = abollado después del primer golpe.
+function binTexture(dent = false) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  g.save();
+  if (dent) { g.translate(64, 120); g.rotate(-0.08); g.translate(-64, -120); }
+  // sombra de contacto
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(64, 118, 40, 7, 0, 0, Math.PI * 2); g.fill();
+  // cuerpo con luz de arriba a la izquierda
+  const body = g.createLinearGradient(26, 0, 102, 0);
+  body.addColorStop(0, '#2f7a3d'); body.addColorStop(0.35, '#4fae5c'); body.addColorStop(0.7, '#2d7238'); body.addColorStop(1, '#1b4a24');
+  g.fillStyle = body;
+  g.beginPath(); g.moveTo(30, 44); g.lineTo(98, 44); g.lineTo(92, 114); g.quadraticCurveTo(64, 120, 36, 114); g.closePath(); g.fill();
+  g.strokeStyle = '#123318'; g.lineWidth = 3; g.stroke();
+  // nervaduras
+  g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3;
+  for (const x of [48, 64, 80]) { g.beginPath(); g.moveTo(x, 52); g.lineTo(x - (x - 64) * 0.1, 108); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(36, 50, 6, 56);
+  // tapa
+  const lid = g.createLinearGradient(0, 28, 0, 48);
+  lid.addColorStop(0, '#5cc06a'); lid.addColorStop(1, '#25602f');
+  g.fillStyle = lid; g.beginPath(); g.roundRect(22, dent ? 26 : 32, 84, 14, 6); g.fill();
+  g.strokeStyle = '#123318'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#1b4a24'; g.fillRect(56, dent ? 20 : 26, 16, 7);
+  if (dent) {
+    // abolladura + bolsa asomando
+    g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(76, 80, 10, 14, 0.3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2b2b33'; g.beginPath(); g.ellipse(46, 40, 12, 7, -0.3, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
 function emojiTexture(emoji, tint = null) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -68,7 +103,8 @@ export function createProps(ctx) {
   };
   const crates = { list: [] };
   const bins = { list: [] };
-  const binMat = new THREE.SpriteMaterial({ map: emojiTexture('🗑️'), transparent: true, depthWrite: false });
+  const binMat = new THREE.SpriteMaterial({ map: binTexture(), transparent: true, depthWrite: false });
+  const binDentMat = new THREE.SpriteMaterial({ map: binTexture(true), transparent: true, depthWrite: false });
 
   function place(x, z, kind, seed) {
     const s = new THREE.Sprite(mats[kind]);
@@ -142,6 +178,7 @@ export function createProps(ctx) {
         b.hp--; n++;
         fx.hit(b.sprite.position.clone().setY(0.9), 0.8);
         b.sprite.position.x += facing * 0.12; // el golpe lo sacude
+        if (b.hp === 1) b.sprite.material = binDentMat; // primer golpe: queda abollado
         ctx.audio?.sfx('crate');
         if (b.hp <= 0) {
           b.broken = true;

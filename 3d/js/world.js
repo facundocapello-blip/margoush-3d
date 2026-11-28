@@ -273,13 +273,13 @@ function canvasTex(w, h, draw, repeatX = 1, repeatY = 1) {
 }
 
 function cobble(ctx, w, h) {
-  ctx.fillStyle = '#4a3a3c';
+  ctx.fillStyle = '#6e5c58'; // junta menos negra: a esta escala el contraste alto «vibra»
   ctx.fillRect(0, 0, w, h);
   const s = 32;
   for (let y = 0; y < h; y += s) {
     for (let x = -s; x < w; x += s) {
       const off = (y / s) % 2 ? s / 2 : 0;
-      const l = 120 + Math.random() * 45;
+      const l = 128 + Math.random() * 30;
       ctx.fillStyle = `rgb(${l + 30},${l + 4},${l - 18})`;
       ctx.beginPath();
       ctx.roundRect(x + off + 2, y + 2, s - 4, s - 4, 7);
@@ -401,7 +401,7 @@ export function buildStreet(scene, assets) {
     scene.add(zb);
   }
   const frLen = GALPON_X - BORDER_X;
-  const floorMat = new THREE.MeshLambertMaterial({ color: 0x9c8a94, map: canvasTex(512, 512, cobble, frLen / 7, 6) });
+  const floorMat = new THREE.MeshLambertMaterial({ color: 0x9c8a94, map: canvasTex(512, 512, cobble, frLen / 3.4, 14) }); // adoquín ≈ 21 × 10 cm (antes 44 × 23 cm: parecía pared de ladrillos)
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(frLen, 22), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(BORDER_X + frLen / 2, 0.002, 5.6);
@@ -461,7 +461,18 @@ export function buildStreet(scene, assets) {
   }, baLen / 2, 1);
   const curbBA = new THREE.Mesh(new THREE.BoxGeometry(baLen, 0.16, 1.4), new THREE.MeshLambertMaterial({ color: 0xc8c4cc, map: tiles }));
   curbBA.position.set(BORDER_X - baLen / 2, 0.08, -4.5);
-  const curbFR = new THREE.Mesh(new THREE.BoxGeometry(frLen + 20, 0.16, 1.4), new THREE.MeshLambertMaterial({ color: 0xc9a98a }));
+  // Vereda francesa: losas de piedra clara (antes color liso, se veía como una franja blanca vacía)
+  const slabs = canvasTex(256, 64, (c, w, h) => {
+    c.fillStyle = '#b79a80'; c.fillRect(0, 0, w, h);
+    for (let x = 0, k = 0; x < w; x += 64, k++) {
+      for (let y = 0; y < h; y += 32) {
+        const l = 196 + ((k * 7 + y) % 3) * 8;
+        c.fillStyle = `rgb(${l},${l - 22},${l - 46})`; c.fillRect(x + 2 + (y ? 32 : 0) % 64, y + 2, 60, 28);
+        c.fillStyle = 'rgba(255,245,225,0.18)'; c.fillRect(x + 4 + (y ? 32 : 0) % 64, y + 3, 56, 3);
+      }
+    }
+  }, (frLen + 20) / 2.4, 1);
+  const curbFR = new THREE.Mesh(new THREE.BoxGeometry(frLen + 20, 0.16, 1.4), new THREE.MeshLambertMaterial({ color: 0xb8a08c, map: slabs }));
   curbFR.position.set(BORDER_X + (frLen + 20) / 2, 0.081, -4.5);
   scene.add(curbBA, curbFR);
 
