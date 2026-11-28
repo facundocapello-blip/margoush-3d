@@ -3,7 +3,7 @@
 //  b) Postal Buenos Aires → París: las dos ciudades del juego; el idioma son los sellos de cada ciudad.
 //  c) Fileteado arcade: marco porteño, Margot en la «O» y la tabla de récords de los fichines.
 //  Propuestas 28/11 (Facu no quería más la A): d) Fichín de los 80 · e) Placa roja de último momento · f) Flyer MARGOUSH PARTY.
-// Facu eligió la A (20/11): es la portada por defecto. ?portada=b|c muestra las otras; ?portada=vieja la de antes. Cada propuesta usa los mismos ids que la actual
+// 28/11: Facu mandó el póster ilustrado (G) y es la portada por defecto. Antes (20/11) era la A. ?portada=b|c muestra las otras; ?portada=vieja la de antes. Cada propuesta usa los mismos ids que la actual
 // (btn-play, lang-pick, btn-ranking, podium-*, btn-continue): main.js no cambia.
 
 const PLANE = '<svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
@@ -64,6 +64,23 @@ const STAR_FRONT = `<svg class="pa-star-front" viewBox="0 0 240 240" aria-hidden
 </svg>`;
 
 const TEMPLATES = {
+  // G · Póster ilustrado (Facu, 28/11): la imagen manda; el ¡JUGAR! y el ES|FR dibujados tienen botones reales encima.
+  g: `
+    <div class="pg-blur" aria-hidden="true"></div>
+    <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
+    <div class="pg-layout">
+      <div class="pg-poster">
+        <img class="pg-art" src="assets/portada_poster.webp" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
+        ${LANG('pg-lang')}
+        <button id="btn-play" class="pg-play">¡JUGAR!</button>
+      </div>
+      <div class="pg-side">
+        ${CONTINUE}
+        ${PODIUM('pa-record pg-record')}
+        <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
+        ${BOSS_JUMP}
+      </div>
+    </div>`,
   a: `
     <div class="pa-bg" aria-hidden="true"></div>
     <div class="pa-plane-trail" aria-hidden="true">${PLANE}</div>
@@ -195,7 +212,7 @@ const TEMPLATES = {
 export const COVER_VARIANT = (() => {
   let v = null;
   try { v = new URLSearchParams(location.search).get('portada'); } catch (_) {}
-  v = (v || 'a').toLowerCase(); // la A (póster) es la portada elegida; ?portada=vieja muestra la anterior
+  v = (v || 'g').toLowerCase(); // la G (póster ilustrado, 28/11) es la portada elegida; ?portada=a|b|c|d|e|f las anteriores, ?portada=vieja la original
   return TEMPLATES[v] ? v : null;
 })();
 
