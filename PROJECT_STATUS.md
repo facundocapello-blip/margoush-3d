@@ -1067,3 +1067,4 @@ Candidata de Sites en /auditoria/. Rollback del sitio: versión 4, commit 944a6b
 - Rollback: `4d376aa`.
 - Spec: `docs/superpowers/specs/2026-11-29-margot-protagonista-design.md` · Plan: `docs/superpowers/plans/2026-11-29-margot-protagonista.md`.
 - 29/11 (2): portada con la Margot nueva (pelirroja, enojada, mismo lugar) generada en Gemini desde el Chrome de Facu; `portada_poster.webp?v=20261129`. Las poses `arena_margot_ball`/`arena_margot_bottle` no salieron bien en Gemini (rechazo y estilo realista): siguen los dibujos provisorios. Rollback de la portada: `e1b3147`.
+- 29/11 (3): portada con la Margot que mandó Facu (pelusa clarita, brazos arriba) montada sobre el póster original; `?v=20261129b`. Rollback: `c748eb6`.
