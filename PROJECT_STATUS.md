@@ -1066,3 +1066,4 @@ Candidata de Sites en /auditoria/. Rollback del sitio: versión 4, commit 944a6b
 - QA: `npm test` 133/133; e2e `tests/e2e/margot_remates.e2e.mjs` en Chromium 1280×720 y emulación iPhone 15 Pro Max 430×932 táctil: OK, sin errores de consola. No equivale a Safari físico.
 - Rollback: `4d376aa`.
 - Spec: `docs/superpowers/specs/2026-11-29-margot-protagonista-design.md` · Plan: `docs/superpowers/plans/2026-11-29-margot-protagonista.md`.
+- 29/11 (2): portada con la Margot nueva (pelirroja, enojada, mismo lugar) generada en Gemini desde el Chrome de Facu; `portada_poster.webp?v=20261129`. Las poses `arena_margot_ball`/`arena_margot_bottle` no salieron bien en Gemini (rechazo y estilo realista): siguen los dibujos provisorios. Rollback de la portada: `e1b3147`.
