@@ -17,7 +17,10 @@ export const MARGOT_GAGS = {
   mamadera: { asset: 'arena_margot_bottle' }
 };
 
-export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'papilla' }) {
+// baseY: altura del piso de la arena (tarima de Chaky) · idleVisible=false: Margot solo aparece durante el remate
+// (la arena ya dibuja su propia Margot en reposo)
+export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'papilla', baseY = 0, idleVisible = true }) {
+  const root = new T.Group(); root.position.y = baseY; scene.add(root);
   // Margot contenta en reposo: arena_margot_cheer (brazos arriba) o la celda «feliz» de margot_sheet;
   // durante el remate cambia a su pose gag dedicada: arena_margot_papilla o arena_margot_crayons.
   let idleMap = null, idleAsp = 1;
@@ -33,7 +36,7 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
   const gagMap = assets.has(gagKey) ? assets.texture(gagKey) : idleMap;
   const gagAsp = assets.has(gagKey) ? (assets.meta(gagKey).w / assets.meta(gagKey).h) : idleAsp;
   const mesh = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ map: idleMap, alphaTest: 0.4, side: T.DoubleSide })));
-  mesh.visible = false; scene.add(mesh);
+  mesh.visible = false; root.add(mesh);
   let usingGag = false;
   let aspect = idleAsp;
   const setPose = (gag) => {
@@ -50,7 +53,7 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
   };
   const spr = (map, sx, sy) => {
     const s = new T.Sprite(keep(new T.SpriteMaterial({ map, transparent: true, depthWrite: false })));
-    s.scale.set(sx, sy, 1); s.visible = false; scene.add(s); return s;
+    s.scale.set(sx, sy, 1); s.visible = false; root.add(s); return s;
   };
 
   // Plato de papilla de zapallo (con cuchara) y la plasta en la cara
@@ -123,7 +126,7 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
     setPose(active);
     const p = active ? 1 - mT / dur : 0; // 0 → 1
     if (!active) {
-      mesh.visible = true;
+      mesh.visible = idleVisible;
       const h = 1.85; mesh.scale.set(h * aspect, h, 1);
       mesh.position.set(idle.x, Math.abs(Math.sin(t * 5)) * 0.12, idle.z);
       bowl.visible = false; for (const c of crayons) c.visible = false;
