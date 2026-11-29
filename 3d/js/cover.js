@@ -70,7 +70,7 @@ const TEMPLATES = {
     <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
     <div class="pg-layout">
       <div class="pg-poster">
-        <img class="pg-art" src="assets/portada_poster.webp" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
+        <img class="pg-art" src="assets/portada_poster.webp?v=20261129" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
         ${LANG('pg-lang')}
         <button id="btn-play" class="pg-play">¡JUGAR!</button>
       </div>
