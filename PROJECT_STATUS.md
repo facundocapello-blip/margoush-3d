@@ -1078,3 +1078,8 @@ Fuente: `claude/margoush_auditoria_priorizada_20261129.md` (Gemini + ChatGPT, ha
 - QA (Chromium emulado, no Safari físico): `npm test` 136/136; e2e `margot_remates`, `cepi_pinky`, `arena`, `golpe_feel` OK sin errores de consola, en 1280×720 y 430×932 táctil; capturas de calle, Cepi (pelotas, poder de Douge, botón de Margot) y Lale (manteca, hiedra). `facu_galerista.e2e` no entra porque Facu ahora pide contraseña (ya pasaba antes de esta tanda).
 - Pendiente: pasada 4 de Gemini (QA/sonido) sobre los archivos que no leyó (de `arena_lale_logic.js` en adelante); performance (texturas clonadas por cuadro, pools); buffer de toques durante el hit stop.
 - Rollback: `git revert` del commit de esta entrada.
+
+## Para la próxima sesión (29/11, lo que vio Facu jugando)
+- **Bug: los tachos no frenan al personaje** (se lo atraviesa). Los tachos están en `3d/js/props.js` (`BINS`, línea 10; armado ~121) y no tienen colisión con el héroe ni con los enemigos. Arreglo: empujar al héroe fuera de un radio ~0,5 m del tacho mientras no esté roto (en el update del héroe o en `props.js`).
+- **La calle aburre: «solo caminar y pegar»**. La tanda del 29/11 tocó solo las arenas de jefes, por eso en la calle no se notó nada. Próximo paso: darle cosas para hacer a la calle (ideas a decidir con Facu: objetos para agarrar y tirar, enemigos con un truco distinto cada uno, eventos cortos por tramo, mini-objetivos con premio, atajos/secretos). Empezar con brainstorming antes de programar.
+- Sigue pendiente de la auditoría: pasada 4 de Gemini (QA/sonido) sobre los archivos que no leyó, performance (texturas clonadas por cuadro) y el buffer de toques durante el hit stop.
