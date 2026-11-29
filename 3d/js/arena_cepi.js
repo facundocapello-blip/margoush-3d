@@ -229,7 +229,11 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
 
     // Pelotas de pádel (esfera amarilla o dorada + halo + sombra en el piso)
     const ballG = keep(new T.SphereGeometry(BALL_R, 16, 12));
-    const ballNormM = keep(new T.MeshStandardMaterial({ color: L('#ffe44d'), emissive: L('#665200'), roughness: 0.35 }));
+    // pelota normal = verde lima de pádel; el dorado queda SOLO para la pelota de Punto de Oro (la que aturde)
+    const ballNormM = keep(new T.MeshStandardMaterial({ color: L('#b8f227'), emissive: L('#2b4400'), roughness: 0.35 }));
+    // aro verde en el piso: «acercate hasta acá y pegale» cuando Cepi está cansado o aturdido
+    const meleeRing = new T.Mesh(keep(new T.RingGeometry(1.5, 2.05, 28)), keep(new T.MeshBasicMaterial({ color: L('#6dff8a'), transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false })));
+    meleeRing.rotation.x = -Math.PI / 2; meleeRing.visible = false; scene.add(meleeRing);
     const ballGoldM = keep(new T.MeshStandardMaterial({ color: L('#ffd026'), emissive: L('#ff9900'), roughness: 0.2 }));
     const haloTex = radial([[0, 'rgba(255,220,80,.95)'], [0.45, 'rgba(255,175,30,.45)'], [1, 'rgba(255,140,20,0)']]);
     const liveBalls = new Map();
@@ -303,6 +307,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       flashE.style.background = col; flashE.style.opacity = String(flashAlpha(op));
       clearTimeout(flashTimer); flashTimer = setTimeout(() => { flashE.style.opacity = '0'; }, 120);
     };
+    const koFlash = (op = 0.55) => { flash('#ffffff', op); setTimeout(() => { if (flashE.isConnected) flash('#12081f', 0.45); }, 70); };
 
     let x = 0, z = -1.2, y = 0, vy = 0, t = 0;
     let phase = 'entrance', phaseT = 0, ended = false, closing = false, disposed = false;
@@ -314,7 +319,8 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     const delayed = [];
     const after = (secs, fn) => delayed.push({ left: secs, fn });
     renderLife();
-    const shake = (a) => { shaker.set(Math.min(1, a * 1.6)); };
+    let shakeX = 1; // Sakurai §7: golpe chico = solo vertical; fuerte y KO = X+Y
+    const shake = (a) => { if (a >= 0.25 || shaker.trauma < 0.08) shakeX = a >= 0.25 ? 1 : 0; shaker.set(Math.min(1, a * 1.6)); };
     const addPts = (n, px, py, pz) => {
       const before = game.score.total;
       game.score.addFlat(n);
@@ -446,7 +452,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
           case 'ko': {
             phase = 'ko'; phaseT = 0; setBar(); setBarName();
             const before = game.score.total; game.score.addKill('boss');
-            sfx('fanfare'); flash('#fff', 0.55); shake(0.5, 0.45);
+            sfx('fanfare'); koFlash(0.55); shake(0.5, 0.45);
             bossFrontFx(skillFx, FX.CEPI_SMASH, { x: logic.state.bossX, y: 2.6, z: CEPI_ARENA.bossZ + 0.6 }, { worldSize: 5.0, heroX: x });
             pop(logic.state.bossX, BOSS_H * 0.7, CEPI_ARENA.bossZ, '¡K.O.! +' + (game.score.total - before), '#ffe066', 32, 1.5);
             break;
@@ -464,7 +470,12 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     function usePower() {
       hero.power = 0; powT = 0.55; holdT = 0; freezeT = Math.max(freezeT, 0.085);
       sfx('power'); flash(isM ? '#78e08f' : '#ffd36e', 0.38); shake(0.42, 0.32);
-      heroPowerFx(skillFx, isM, { x, z }, { facing: facingToward(x, logic.state.bossX) });
+      if (!isM) {
+        // Douge: pega más fuerte que nadie — freno largo, temblor grande y destello blanco sobre el jefe
+        freezeT = Math.max(freezeT, 0.13); shake(0.65); bossHurtT = Math.max(bossHurtT, 0.6); sfx('slam');
+        setTimeout(() => { if (flashE.isConnected) flash('#ffffff', 0.5); }, 90);
+      }
+      heroPowerFx(skillFx, isM, { x, z }, { facing: facingToward(x, logic.state.bossX), target: { x: logic.state.bossX, z: CEPI_ARENA.bossZ } });
       pop(x, 3.3, z, isM ? '¡HIEDRA!' : '¡VERDADES A LOS GRITOS!', isM ? '#9bf7c4' : '#ffe066', 24, 1.2);
       handle(logic.power());
     }
@@ -570,7 +581,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       const sh = shaker.step(dt || 1 / 60);
       const k = phase === 'entrance' ? Math.max(0, 1 - phaseT / ENTRANCE) : 0, e = k * k * (3 - 2 * k);
       // Entrada propia de Cepi: barrido lateral rasante cruzando sobre la red de pádel
-      cam.position.set(x * (innerWidth < innerHeight * 0.9 ? 0.55 : 0.3) - e * 6.8 + sh.x, CAM.y - e * 2.6 + sh.y, z + CAM.back - e * 3.0);
+      cam.position.set(x * (innerWidth < innerHeight * 0.9 ? 0.55 : 0.3) - e * 6.8 + sh.x * shakeX, CAM.y - e * 2.6 + sh.y, z + CAM.back - e * 3.0);
       cam.lookAt(-e * 1.2, CAM.lookY + e * 0.3, CEPI_ARENA.bossZ);
       cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 0.9 ? CAM.fovPortrait : CAM.fov; cam.updateProjectionMatrix();
       if (M) {
@@ -635,6 +646,12 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
         if (m.userData.sh) m.userData.sh.visible = m.visible;
       }
 
+      meleeRing.visible = (S.mode === 'tired' || S.mode === 'stun') && S.phase !== 'ko';
+      if (meleeRing.visible) {
+        meleeRing.position.set(S.bossX, 0.04, CEPI_ARENA.meleeZ);
+        const k = 1 + Math.sin(t * 8) * 0.08; meleeRing.scale.set(k, k, 1);
+        meleeRing.material.opacity = 0.55 + Math.abs(Math.sin(t * 8)) * 0.35;
+      }
       // UI + aviso de piso del Duelo de la Flechita (Fase 2) — instrucción directa + botón seguro resaltado en verde
       const isDuel = S.mode === 'duel' && !!S.duel;
       if (isDuel !== duelOn) {
@@ -644,7 +661,8 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       }
       if (isDuel) {
         const d = S.duel;
-        const safeSide = d.stage === 'tell' ? -d.dir : 0;
+        // el botón seguro se pinta solo en la ronda 1 (tutorial); después hay que leer a Cepi y el piso rojo
+        const safeSide = d.stage === 'tell' && d.round <= 1 ? -d.dir : 0;
         for (const b of duelBtns) b.classList.toggle('safe', safeSide !== 0 && Number(b.dataset.side) === safeSide);
         if (d.stage === 'hide') {
           warnPlane.visible = false;

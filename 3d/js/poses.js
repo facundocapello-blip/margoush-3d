@@ -17,6 +17,10 @@ export function poseImpulseKind(poseName) {
   return 0;
 }
 
+export function isSnapPose(poseName) {
+  return /punch|smash|throw|hurt|power|ko|strike|slam|stun|hit/.test(String(poseName || '').toLowerCase());
+}
+
 const _blendOut = { w: 0, h: 0, ghostOpacity: 0 };
 export function poseScaleBlend(prevW, prevH, targetW, targetH, fadeT, impT = 0, impSign = 0, landT = 0) {
   const f = Math.max(0, Math.min(1, fadeT / CROSSFADE));
@@ -55,12 +59,15 @@ export function triggerSpriteBlend(m, prevMap, prevW, prevH, key, unitGeo, keep,
   g.visible = true;
   const kind = poseImpulseKind(key);
   const b = m.userData._blend || (m.userData._blend = { fadeT: 0, prevW: tw, prevH: th, impT: 0, impSign: 0, landT: 0, wasAir: false, lastMs: 0 });
-  b.fadeT = CROSSFADE;
-  b.prevW = prevW;
-  b.prevH = prevH;
+  // Sakurai §6: la pose de golpe entra en 1 cuadro (sin fundido); el fundido queda para poses tranquilas
+  const snap = isSnapPose(key);
+  if (snap) g.visible = false;
+  b.fadeT = snap ? 0 : CROSSFADE;
+  b.prevW = snap ? tw : prevW;
+  b.prevH = snap ? th : prevH;
   if (kind !== 0) { b.impT = 1; b.impSign = kind; }
   // Evita salto brusco de tamaño en el cuadro 0 de la nueva pose
-  const out = poseScaleBlend(prevW, prevH, tw, th, b.fadeT, b.impT, b.impSign, b.landT);
+  const out = poseScaleBlend(b.prevW, b.prevH, tw, th, b.fadeT, b.impT, b.impSign, b.landT);
   m.userData.w = out.w;
   m.userData.hh = out.h;
 }

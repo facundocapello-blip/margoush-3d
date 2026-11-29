@@ -22,8 +22,16 @@ export function facingToward(fromX, toX) {
 
 // Poder del héroe (Marine: hiedra, Douge: verdades). `pos` es la posición del héroe en la arena;
 // `facing` (opcional en `opts`) lo pasa la arena: normalmente hacia el jefe.
+// Marine: la hiedra va DETRÁS de ella (desde la cámara) y translúcida, para que no la tape (Sakurai §7).
+// Douge: además del golpe en el héroe, si se pasa `target` (el jefe) las verdades le estallan encima.
 export function heroPowerFx(skillFx, isMarine, pos, opts = {}) {
-  return skillFx.play(heroPowerPresetId(isMarine), { x: pos.x, y: 1.6, z: pos.z + 0.4 }, { worldSize: 4.6, ...opts });
+  const { target, ...rest } = opts;
+  if (isMarine) {
+    return skillFx.play(FX.IVY, { x: pos.x, y: 1.6, z: pos.z - 0.8 }, { worldSize: 4.2, opacity: 0.72, ...rest });
+  }
+  const h = skillFx.play(FX.TRUTH, { x: pos.x, y: 1.6, z: pos.z + 0.4 }, { worldSize: 4.6, ...rest });
+  if (target) skillFx.play(FX.TRUTH, { x: target.x, y: 2.2, z: target.z + 0.6 }, { worldSize: 6.2, facing: facingToward(target.x, pos.x) });
+  return h;
 }
 
 // FX que se dibuja sobre el jefe en KO o cambio de fase: sale suave (más chico y translúcido) y mirando

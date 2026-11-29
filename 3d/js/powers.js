@@ -102,7 +102,8 @@ export function createPowers(ctx) {
       const c = sprite(croissantMat, 1.1, x, 1.2, z);
       treats.push({ t: 0, x, z, hero, meshes: [c], c, healed: false });
       fx.hit(new THREE.Vector3(x, 0.8, z), 1.6);
-      fx.skill?.('marine_ivy_whirl', { x, y: 1.5, z: z + 0.35 }, { worldSize: 4.5, facing });
+      // la hiedra va detrás de Marine y translúcida: que se vea ella, no solo el efecto
+      fx.skill?.('marine_ivy_whirl', { x, y: 1.5, z: z - 0.6 }, { worldSize: 4.2, facing, opacity: 0.72 });
       ctx.audio?.sfx('whoosh');
     },
 
