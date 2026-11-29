@@ -239,7 +239,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     const ui = document.createElement('div'); ui.id = 'arena-ui';
     ui.innerHTML =
       '<div class="arena-flash"></div>' +
-      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT LE MUERDE LA PELOTA!') + '</span></button>' +
+      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT MUERDE LA PELOTA!') + '</span></button>' +
       '<div class="phase-card"><small></small><b></b><span></span></div>' +
       '<div class="cepi-duel hidden">' +
         '<div class="cepi-tell"></div>' +

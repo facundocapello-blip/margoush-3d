@@ -238,7 +238,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     // Capa de UI
     document.querySelector('#arena-ui')?.remove();
     const ui = document.createElement('div'); ui.id = 'arena-ui';
-    ui.innerHTML = '<div class="arena-flash"></div><button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT LE TIRA LA MAMADERA!') + '</span></button><div class="phase-card"><small></small><b></b><span></span></div>';
+    ui.innerHTML = '<div class="arena-flash"></div><button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT TIRA LA MAMADERA!') + '</span></button><div class="phase-card"><small></small><b></b><span></span></div>';
     document.body.append(ui);
     document.body.classList.add('arena-on');
     const flashE = ui.querySelector('.arena-flash');

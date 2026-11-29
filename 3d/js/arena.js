@@ -271,7 +271,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       '<div class="fever-pill hidden"></div>' +
       '<div class="dance-count hidden"></div>' +
       '<div class="arena-flash"></div>' +
-      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT LE TIRA EL CHUPETE!') + '</span></button>' +
+      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT TIRA EL CHUPETE!') + '</span></button>' +
       '<div class="chaky-sign hidden"><b class="ico"></b><span class="txt"></span><i class="timer"><i></i></i></div>' +
       '<div class="phase-card hidden"><small></small><b></b><span></span><em hidden></em></div>' +
       '<div class="chaky-intro"><small>BIG CHAKY</small><p class="l1"></p><b class="l2"></b><i class="skip"></i></div>';
