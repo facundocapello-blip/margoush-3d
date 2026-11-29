@@ -7,6 +7,7 @@ import { SWINGS } from './hero.js';
 import { CHASE } from './chase.js';
 import { fillText, tr } from './i18n.js';
 import { attachBossIntro } from './boss_intro.js';
+import { createMargotFinish } from './margot_finish.js';
 import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha, isReducedMotion } from './feedback.js';
@@ -238,6 +239,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     const ui = document.createElement('div'); ui.id = 'arena-ui';
     ui.innerHTML =
       '<div class="arena-flash"></div>' +
+      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT LE MUERDE LA PELOTA!') + '</span></button>' +
       '<div class="phase-card"><small></small><b></b><span></span></div>' +
       '<div class="cepi-duel hidden">' +
         '<div class="cepi-tell"></div>' +
@@ -246,6 +248,10 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     document.body.append(ui);
     document.body.classList.add('arena-on');
     const flashE = ui.querySelector('.arena-flash');
+    // Remate de Margot (fase 3): botón arriba y travesura (pelota)
+    const margotBtn = ui.querySelector('.margot-btn');
+    margotBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); handle(logic.triggerMargot()); });
+    const margotFx = createMargotFinish({ T, scene, assets, keep, unit, L, kind: 'pelota', idleVisible: false });
     const cardE = ui.querySelector('.phase-card');
     const duelE = ui.querySelector('.cepi-duel'), tellE = ui.querySelector('.cepi-tell');
     const duelBtns = [...ui.querySelectorAll('.cepi-btns button')];
@@ -398,6 +404,20 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
               sfx('hit'); shake(0.35, 0.25);
               pop(x, 3.2, z, '¡TE AGARRÓ!', '#ff8080', 24, 1.0);
             }
+            break;
+          case 'margotReady':
+            sfx('pickup');
+            pop(x, 3.6, z, '👶 ¡MARGOT ESTÁ LISTA!', '#ff99cc', 24, 1.4);
+            break;
+          case 'margotPelota':
+            addPts(500, 0, 3.5, CEPI_ARENA.bossZ);
+            sfx('power'); flash('#e6f53b', 0.35); shake(0.35);
+            pop(CEPI_ARENA.xMax - 0.55, 3.0, CEPI_ARENA.bossZ, '👶 ¡ÑAM!', '#ff99cc', 26, 0.8);
+            setTimeout(() => {
+              if (closing) return;
+              sfx('hit'); shake(0.5);
+              pop(logic.state.bossX, BOSS_H + 0.8, CEPI_ARENA.bossZ, '¡PFFFF! 🎾💨', '#e6f53b', 30, 1.6);
+            }, 750);
             break;
           case 'bossHit':
             bossFlash = 0.22; bossHurtT = 0.45; setBar();
@@ -556,7 +576,10 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       if (M) {
         setMargot(S.phase === 'ko' || S.mode === 'stun' ? 3 : 2);
         place(M, CEPI_ARENA.xMax - 0.55, Math.abs(Math.sin(t * 6)) * 0.1, CEPI_ARENA.bossZ + 0.8);
+        M.visible = S.margotT <= 0;
       }
+      margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));
+      margotFx.draw(dt, t, S.margotT, 2.0, { x: S.bossX, z: CEPI_ARENA.bossZ, h: BOSS_H }, { x: CEPI_ARENA.xMax - 0.55, z: CEPI_ARENA.bossZ + 0.8 });
 
       makeLale();
       if (LS) place(LS, LS_X, LS_Y + Math.abs(Math.sin(t * 5)) * 0.06, LS_Z);

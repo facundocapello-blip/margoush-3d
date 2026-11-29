@@ -132,3 +132,35 @@ test('D-3: balance de Lale (casual flojo 70–90 %, >= 1.5 golpes, 30–45 s; ma
   assert.ok(casual.avgHits >= 1.5, `casual flojo debe recibir >= 1.5 golpes (recibió ${casual.avgHits.toFixed(2)})`);
   assert.ok(casual.medDur >= 30 && casual.medDur <= 45, `duración mediana 30–45 s (fue ${casual.medDur.toFixed(1)} s)`);
 });
+
+test('Margot (lale): lista en fase 3, el remate saca 6, aturde y es una sola vez', () => {
+  const l = createLaleArenaLogic({ rand: () => 0.3 });
+  const hero = { x: 0, z: -1.5, y: 0, dodging: false, inv: true };
+  assert.equal(l.state.margotReady, false);
+  assert.deepEqual(l.triggerMargot(), []);
+  l._setHp(LALE_ARENA.p3At);
+  const evs = l.update(0.016, hero);
+  assert.equal(l.state.margotReady, true);
+  assert.ok(evs.some(e => e.type === 'margotReady'));
+  const hp = l.state.hp;
+  const out = l.triggerMargot();
+  assert.ok(out.some(e => e.type === 'margotMamadera'));
+  assert.equal(l.state.hp, hp - 6);
+  assert.equal(l.state.mode, 'floured');
+  assert.equal(l.state.margotT, 2);
+  assert.deepEqual(l.triggerMargot(), []);
+  l.update(2.1, hero);
+  assert.equal(l.state.margotT, 0);
+  assert.equal(l.state.margotReady, false);
+});
+
+test('Margot (lale): si el remate lo deja en 0 es KO y después no hace nada', () => {
+  const l = createLaleArenaLogic({ rand: () => 0.3 });
+  const hero = { x: 0, z: -1.5, y: 0, dodging: false, inv: true };
+  l._setHp(LALE_ARENA.p3At); l.update(0.016, hero);
+  l._setHp(4);
+  l.update(0.016, hero);
+  l.triggerMargot();
+  assert.equal(l.state.phase, 'ko');
+  assert.deepEqual(l.triggerMargot(), []);
+});

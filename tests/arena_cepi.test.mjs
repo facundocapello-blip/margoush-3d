@@ -241,3 +241,35 @@ test('D-2: balance de Cepi (casual flojo >= machacador, novato >= 40 %, fase 1 <
   assert.ok(casual.p1Hits <= 1.5, `golpes recibidos por casual en fase 1 <= 1.5 (recibió ${casual.p1Hits.toFixed(2)})`);
   assert.ok(novice.p1Hits <= 1.5, `golpes recibidos por novato en fase 1 <= 1.5 (recibió ${novice.p1Hits.toFixed(2)})`);
 });
+
+test('Margot (cepi): lista en fase 3, el remate saca 6, aturde y es una sola vez', () => {
+  const l = createCepiArenaLogic({ rand: () => 0.3 });
+  const hero = { x: 0, z: -1.5, y: 0, dodging: false, inv: true };
+  assert.equal(l.state.margotReady, false);
+  assert.deepEqual(l.triggerMargot(), []);
+  l._setHp(CEPI_ARENA.p3At);
+  const evs = l.update(0.016, hero);
+  assert.equal(l.state.margotReady, true);
+  assert.ok(evs.some(e => e.type === 'margotReady'));
+  const hp = l.state.hp;
+  const out = l.triggerMargot();
+  assert.ok(out.some(e => e.type === 'margotPelota'));
+  assert.equal(l.state.hp, hp - 6);
+  assert.equal(l.state.mode, 'stun');
+  assert.equal(l.state.margotT, 2);
+  assert.deepEqual(l.triggerMargot(), []);
+  l.update(2.1, hero);
+  assert.equal(l.state.margotT, 0);
+  assert.equal(l.state.margotReady, false);
+});
+
+test('Margot (cepi): si el remate lo deja en 0 es KO y después no hace nada', () => {
+  const l = createCepiArenaLogic({ rand: () => 0.3 });
+  const hero = { x: 0, z: -1.5, y: 0, dodging: false, inv: true };
+  l._setHp(CEPI_ARENA.p3At); l.update(0.016, hero);
+  l._setHp(4);
+  l.update(0.016, hero);
+  l.triggerMargot();
+  assert.equal(l.state.phase, 'ko');
+  assert.deepEqual(l.triggerMargot(), []);
+});
