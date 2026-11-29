@@ -60,7 +60,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     const tileTex = canvasTex(256, 256, (g, w, h) => {
       const n = 4, s = w / n;
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        g.fillStyle = (r + c) % 2 ? '#e9d8bc' : '#d5be9c';
+        g.fillStyle = (r + c) % 2 ? '#c9ae88' : '#b6976f'; // un tono más oscuro: la manteca amarilla se lee encima
         g.fillRect(c * s, r * s, s, s);
         g.strokeStyle = 'rgba(110,75,45,.25)'; g.lineWidth = 3;
         g.strokeRect(c * s + 1, r * s + 1, s - 2, s - 2);
@@ -218,9 +218,12 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     flourBagTex.wrapS = flourBagTex.wrapT = T.ClampToEdgeWrapping; flourBagTex.repeat.set(1, 1);
     const bagMat = keep(new T.MeshBasicMaterial({ map: flourBagTex, alphaTest: 0.25, transparent: true, side: T.DoubleSide }));
     const butterG = keep(new T.BoxGeometry(0.9, 0.42, 0.5));
-    const butterM = keep(new T.MeshStandardMaterial({ color: L('#ffe169'), emissive: L('#664c00'), roughness: 0.25 }));
+    const butterM = keep(new T.MeshStandardMaterial({ color: L('#ffe169'), emissive: L('#8a6400'), roughness: 0.25 }));
     const puddleG = keep(new T.CircleGeometry(LALE_ARENA.puddleR, 20)); puddleG.rotateX(-Math.PI / 2);
-    const puddleM = keep(new T.MeshBasicMaterial({ color: L('#ffd447'), transparent: true, opacity: 0.72, depthWrite: false }));
+    const puddleM = keep(new T.MeshBasicMaterial({ color: L('#ffb703'), transparent: true, opacity: 0.85, depthWrite: false }));
+    // borde marrón del charco: dice «acá se patina» aunque el piso sea claro
+    const puddleRimG = keep(new T.RingGeometry(LALE_ARENA.puddleR * 0.9, LALE_ARENA.puddleR * 1.04, 24)); puddleRimG.rotateX(-Math.PI / 2);
+    const puddleRimM = keep(new T.MeshBasicMaterial({ color: L('#5a2e0c'), transparent: true, opacity: 0.8, depthWrite: false }));
     const ringG = keep(new T.RingGeometry(0.8, 1.15, 24)); ringG.rotateX(-Math.PI / 2);
     const ringM = keep(new T.MeshBasicMaterial({ color: L('#ffffff'), transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
     // Banda dorada de aviso antes de cada patinada de Lale + aro de vulnerabilidad cuando está enharinado
@@ -295,6 +298,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       flashE.style.background = col; flashE.style.opacity = String(flashAlpha(op));
       clearTimeout(flashTimer); flashTimer = setTimeout(() => { flashE.style.opacity = '0'; }, 120);
     };
+    const koFlash = (op = 0.55) => { flash('#ffffff', op); setTimeout(() => { if (flashE.isConnected) flash('#12081f', 0.45); }, 70); };
 
     let x = 0, z = -1.2, y = 0, vy = 0, vxCur = 0, vzCur = 0, t = 0;
     let phase = 'entrance', phaseT = 0, closing = false, disposed = false;
@@ -306,7 +310,8 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     const delayed = [];
     const after = (secs, fn) => delayed.push({ left: secs, fn });
     renderLife();
-    const shake = (a) => { shaker.set(Math.min(1, a * 1.6)); };
+    let shakeX = 1; // Sakurai §7: golpe chico = solo vertical; fuerte y KO = X+Y
+    const shake = (a) => { if (a >= 0.25 || shaker.trauma < 0.08) shakeX = a >= 0.25 ? 1 : 0; shaker.set(Math.min(1, a * 1.6)); };
     const addPts = (n, px, py, pz) => {
       const before = game.score.total;
       game.score.addFlat(n);
@@ -404,7 +409,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
           case 'ko': {
             phase = 'ko'; phaseT = 0; setBar(); setBarName(); freezeT = 0.1;
             const before = game.score.total; game.score.addKill('boss');
-            sfx('fanfare'); flash('#fff', 0.55); shake(0.48, 0.45);
+            sfx('fanfare'); koFlash(0.55); shake(0.48, 0.45);
             burst(logic.state.bossX, 2.6, LALE_ARENA.bossZ + 0.4, '#ffe169', 16);
             bossFrontFx(skillFx, FX.LALE_FLARE, { x: logic.state.bossX, y: 2.6, z: LALE_ARENA.bossZ + 0.6 }, { worldSize: 5.2, heroX: x });
             pop(logic.state.bossX, BOSS_H * 0.7, LALE_ARENA.bossZ, '¡K.O.! +' + (game.score.total - before), '#ffe066', 32, 1.5);
@@ -423,7 +428,12 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     function usePower() {
       hero.power = 0; powT = 0.55; holdT = 0; freezeT = Math.max(freezeT, 0.085);
       sfx('power'); flash(isM ? '#78e08f' : '#ffd36e', 0.38); shake(0.4, 0.3);
-      heroPowerFx(skillFx, isM, { x, z }, { facing: facingToward(x, logic.state.bossX) });
+      if (!isM) {
+        // Douge: pega más fuerte que nadie — freno largo, temblor grande y destello blanco sobre el jefe
+        freezeT = Math.max(freezeT, 0.13); shake(0.65); sfx('slam');
+        setTimeout(() => { if (flashE.isConnected) flash('#ffffff', 0.5); }, 90);
+      }
+      heroPowerFx(skillFx, isM, { x, z }, { facing: facingToward(x, logic.state.bossX), target: { x: logic.state.bossX, z: LALE_ARENA.bossZ } });
       pop(x, 3.3, z, isM ? '¡HIEDRA!' : '¡VERDADES A LOS GRITOS!', isM ? '#9bf7c4' : '#ffe066', 24, 1.2);
       handle(logic.power());
     }
@@ -522,7 +532,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       const sh = shaker.step(dt || 1 / 60);
       const k = phase === 'entrance' ? Math.max(0, 1 - phaseT / ENTRANCE) : 0, e = k * k * (3 - 2 * k);
       // Entrada propia de Lale: paneo diagonal cálido desde los hornos a la derecha
-      cam.position.set(x * (innerWidth < innerHeight * 0.9 ? 0.55 : 0.3) + e * 6.5 + sh.x, CAM.y - e * 1.8 + sh.y, z + CAM.back - e * 2.2);
+      cam.position.set(x * (innerWidth < innerHeight * 0.9 ? 0.55 : 0.3) + e * 6.5 + sh.x * shakeX, CAM.y - e * 1.8 + sh.y, z + CAM.back - e * 2.2);
       cam.lookAt(e * 1.4, CAM.lookY + e * 0.4, LALE_ARENA.bossZ);
       cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 0.9 ? CAM.fovPortrait : CAM.fov; cam.updateProjectionMatrix();
       if (M) {
@@ -651,7 +661,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       for (const p of S.puddles) {
         pudIds.add(p.id);
         let m = livePuddles.get(p.id);
-        if (!m) { m = new T.Mesh(puddleG, puddleM); m.renderOrder = 1; scene.add(m); livePuddles.set(p.id, m); }
+        if (!m) { m = new T.Mesh(puddleG, puddleM); m.renderOrder = 1; const rim = new T.Mesh(puddleRimG, puddleRimM); rim.position.y = 0.005; rim.renderOrder = 1; m.add(rim); scene.add(m); livePuddles.set(p.id, m); }
         m.position.set(p.x, 0.025, p.z);
         m.scale.setScalar(Math.min(1, p.life));
       }

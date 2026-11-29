@@ -339,6 +339,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
 
     // Barra de vida de BIG CHAKY ubicada en la cabecera central durante todo el duelo
     const bar = document.querySelector('#boss-bar'), fill = document.querySelector('#boss-fill');
+    if (bar) { bar.style.setProperty('--p2', (ARENA.diceAt / ARENA.hp * 100) + '%'); bar.style.setProperty('--p3', (ARENA.rageAt / ARENA.hp * 100) + '%'); }
     const barHome = bar?.parentElement;
     const barName = bar?.querySelector('span');
     if (bar) {
@@ -449,6 +450,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       clearTimeout(flashTimer);
       flashTimer = setTimeout(() => { flashE.style.opacity = '0'; }, 110);
     };
+    const koFlash = (op = 0.55) => { flash('#ffffff', op); setTimeout(() => { if (flashE.isConnected) flash('#12081f', 0.45); }, 70); };
 
     // Estado del escenario y los bailarines
     let x = logic.state.heroX, z = STAGE_Z + 0.25, y = 0, vy = 0, t = 0;
@@ -458,7 +460,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     let heroPose = 'dance_idle', bossKey = initialBossKey, prevPose = 'dance_idle', poseT = 0, danceStep = 0;
     game.state = 'arena';
 
-    const shake = (a) => { shaker.set(Math.min(1, a * 1.5)); };
+    let shakeX = 1; // Sakurai §7: golpe chico = solo vertical; fuerte y KO = X+Y
+    const shake = (a) => { if (a >= 0.25 || shaker.trauma < 0.08) shakeX = a >= 0.25 ? 1 : 0; shaker.set(Math.min(1, a * 1.5)); };
     function addPts(n, px, py, pz) {
       const before = game.score.total;
       game.score.addFlat(n);
@@ -639,7 +642,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
             break;
           case 'ko': {
             setBar();
-            flash('#ffffff', 0.55);
+            koFlash(0.55);
             shake(0.5, 0.8);
             sfx('ko');
             const before = game.score.total;
@@ -740,7 +743,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
 
       // Cámara frontal enfocando a los dos bailarines y a Margot en el centro sin recortes
       cam.position.set(
-        focusX + sh.x,
+        focusX + sh.x * shakeX,
         STAGE_CAM.y - e * 0.45 + sh.y,
         baseZ + extraZ - e * (isPortrait ? 3.2 : 4.0)
       );
@@ -935,6 +938,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     function dispose() {
       if (disposed) return;
       disposed = true;
+      if (bar) { bar.style.removeProperty('--p2'); bar.style.removeProperty('--p3'); }
       clearTimeout(flashTimer);
       removeEventListener('keydown', onKey);
       document.body.classList.remove('arena-on', 'chaky-dance', 'piu-on', 'chaky-intro-on');

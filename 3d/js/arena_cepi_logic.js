@@ -22,7 +22,7 @@ export const CEPI_ARENA = {
   returnR: 1.35,   // hay que alinearse con la pelota (no devuelve desde media cancha al azar)
   returnZMin: -1.6,
   returnZMax: 1.1,
-  returnWhiffCd: 0.55, // golpear al aire bloquea brevemente la devolución para desalentar machacar 👊
+  returnWhiffCd: 0.35, // golpear al aire bloquea brevemente la devolución para desalentar machacar 👊
   meleeZ: -6.3,    // cerca de la red para pegarle de frente o voltear cartones
   meleeX: 2.2,
   lanes: [-2.65, 0, 2.65],
@@ -173,6 +173,8 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     } else if (d.stage === 'tell') {
       state.pose = 'point';
       const tellDur = d.round <= 1 ? A.duel.tell : A.duel.tellFast;
+      // si ya eligió lado, no lo hacemos esperar todo el aviso (ritmo arcade)
+      if (d.picked !== 0 && d.t >= 0.35) d.t = Math.max(d.t, tellDur);
       if (d.t >= tellDur) {
         // Chequea de qué lado quedó el héroe (o si eligió lado con tap/esquive)
         const heroSide = d.picked !== 0 ? d.picked : (hero.x < -0.35 ? -1 : hero.x > 0.35 ? 1 : 0);
@@ -248,6 +250,8 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     if (state.mode === 'stun' || state.mode === 'tired') {
       timer -= dt;
       if (timer <= 0) {
+        // en la fase 2 el aturdimiento (poder) no saltea el duelo: vuelve a la flechita
+        if (state.phase === 2) { startDuelRound(); return evs; }
         state.mode = 'attack';
         seriesLeft = 3;
         timer = 0.65;

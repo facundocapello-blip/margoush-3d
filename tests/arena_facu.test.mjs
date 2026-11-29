@@ -69,7 +69,7 @@ test('facu arena: pasar a la fase 2 abre el minijuego del cuadro verdadero', () 
   assert.equal(l.state.pick.frames.filter(f => f.real).length, 1);
 });
 
-test('facu arena: el cuadro verdadero saca 3 y se mezcla sin perderse (siempre queda uno solo)', () => {
+test('facu arena: el cuadro verdadero saca 4 (3 aciertos pasan la fase) y se mezcla sin perderse (siempre queda uno solo)', () => {
   const l = createFacuArenaLogic({ rand: () => 0.5 });
   l._setHp(FACU_ARENA.p2At);
   const realId = l.state.pick.frames.find(f => f.real).id;
@@ -80,7 +80,7 @@ test('facu arena: el cuadro verdadero saca 3 y se mezcla sin perderse (siempre q
   const real = P.frames.find(f => f.id === realId);
   const evs = l.punch({ x: real.x, z: FACU_ARENA.meleeZ });
   assert.ok(evs.some(e => e.type === 'pickRight'));
-  assert.equal(l.state.hp, FACU_ARENA.p2At - 3);
+  assert.equal(l.state.hp, FACU_ARENA.p2At - FACU_ARENA.pick.dmg);
 });
 
 test('facu arena: el cuadro falso no daña a Facu y mancha de pintura al héroe; fuera de tiempo no pasa nada', () => {
@@ -130,7 +130,7 @@ test('facu arena: los crayones de Margot lo derriten y el poder cierra el K.O.',
   assert.equal(l.state.pose, 'love');
   assert.equal(l.state.hp, FACU_ARENA.p3At - 6);
   step(l, 3.0);
-  assert.equal(l.state.margotReady, true);
+  assert.equal(l.state.margotReady, false, "el remate sale una sola vez");
   const ko = l.power();
   assert.ok(ko.some(e => e.type === 'ko'));
   assert.equal(l.state.phase, 'ko');
@@ -147,4 +147,15 @@ test('facu arena: en la fase 3 levanta el cuadro antes de revolearlo (gesto) y s
   }
   assert.ok(lifted && wind);
   assert.ok(l.state.cars.length <= 2);
+});
+
+test('Margot (facu): el remate sale una sola vez aunque Facu vuelva a cargar en la fase 3', () => {
+  const l = createFacuArenaLogic({ rand: () => 0.1 });
+  l._setHp(FACU_ARENA.p3At);
+  assert.equal(l.state.margotReady, true);
+  l.triggerMargot();
+  assert.equal(l.state.margotReady, false);
+  const evs = step(l, 15);
+  assert.equal(l.state.margotReady, false, 'no se rearma después de cargar');
+  assert.ok(!evs.some(e => e.type === 'margotReady'));
 });

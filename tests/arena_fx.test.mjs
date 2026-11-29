@@ -16,16 +16,21 @@ function fakeT() {
   return { T: { Mesh, MeshBasicMaterial }, scene };
 }
 
-test('heroPowerFx elige el preset por héroe y lo dibuja delante del héroe', () => {
+test('heroPowerFx elige el preset por héroe: la hiedra detrás de Marine y translúcida; Douge también le pega al jefe', () => {
   const calls = [];
   const skillFx = { play: (...a) => { calls.push(a); return {}; } };
   assert.equal(heroPowerPresetId(true), FX.IVY);
   assert.equal(heroPowerPresetId(false), FX.TRUTH);
   heroPowerFx(skillFx, true, { x: 1, z: 2 });
-  assert.deepEqual(calls[0], [FX.IVY, { x: 1, y: 1.6, z: 2.4 }, { worldSize: 4.6 }]);
+  assert.deepEqual(calls[0], [FX.IVY, { x: 1, y: 1.6, z: 1.2 }, { worldSize: 4.2, opacity: 0.72 }]);
   heroPowerFx(skillFx, false, { x: 0, z: 0 }, { facing: -1 });
   assert.equal(calls[1][0], FX.TRUTH);
   assert.equal(calls[1][2].facing, -1);
+  assert.equal(calls.length, 2, 'sin jefe, un solo efecto');
+  heroPowerFx(skillFx, false, { x: 0, z: 0 }, { facing: 1, target: { x: 2, z: -12 } });
+  assert.equal(calls.length, 4, 'con jefe: golpe en el héroe + estallido sobre el jefe');
+  assert.deepEqual(calls[3][1], { x: 2, y: 2.2, z: -11.4 });
+  assert.equal(calls[2][2].target, undefined, 'target no se pasa al reproductor');
 });
 
 test('createBurst reutiliza un material por color, y la variante billete usa su propia vida', () => {

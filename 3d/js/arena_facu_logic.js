@@ -33,7 +33,7 @@ export const FACU_ARENA = {
   meleeX: 2.3,
   pickZ: -8.6,         // dónde cuelgan los tres cuadros del minijuego
   pickReach: 1.5,
-  pick: { show: 1.5, swap: 0.42, swaps: 5, choose: 6, result: 0.9 },
+  pick: { show: 1.1, swap: 0.42, swaps: 5, choose: 6, result: 0.9, dmg: 4 }, // 3 aciertos pasan la fase; mezclas 3/4/5 según la ronda
   points: { melee: 220, dodge: 120, margot: 500, pick: 300, paintPenalty: 100 }
 };
 
@@ -149,7 +149,7 @@ export function createFacuArenaLogic({ rand = Math.random } = {}) {
     P.t += dt;
     if (P.stage === 'show') {
       if (P.t >= A.pick.show) {
-        P.stage = 'shuffle'; P.t = 0; P.swapsLeft = A.pick.swaps;
+        P.stage = 'shuffle'; P.t = 0; P.swapsLeft = Math.min(A.pick.swaps, 2 + P.round);
         evs.push({ type: 'pickStage', stage: 'shuffle' });
         startSwap(evs);
       }
@@ -253,7 +253,7 @@ export function createFacuArenaLogic({ rand = Math.random } = {}) {
       timer -= dt;
       if (timer <= 0) {
         startSeries();
-        if (state.phase === 3 && !state.margotReady) { state.margotReady = true; evs.push({ type: 'margotReady' }); }
+        if (state.phase === 3 && !state.margotReady && !margotUsed) { state.margotReady = true; evs.push({ type: 'margotReady' }); }
       }
     } else if (state.mode === 'wave') {
       const busy = state.blobs.length > 0 || state.cars.length > 0 || pendingFrames;
@@ -360,7 +360,7 @@ export function createFacuArenaLogic({ rand = Math.random } = {}) {
         setPose('hurt', 0.4);
         evs.push({ type: 'pickRight', x: best.x, id: best.id });
         evs.push({ type: 'voice', event: 'hurt' });
-        damage(3, 'pick', evs);
+        damage(A.pick.dmg, 'pick', evs);
       } else {
         evs.push({ type: 'pickWrong', x: best.x, id: best.id });
         evs.push({ type: 'hurt', source: 'paint', penalty: A.points.paintPenalty });
@@ -385,10 +385,12 @@ export function createFacuArenaLogic({ rand = Math.random } = {}) {
   }
 
   // Remate de Margot en la fase 3: garabatea el cuadro de Facu con crayones y él se derrite
+  let margotUsed = false; // el remate de Margot sale una sola vez por pelea
   function triggerMargot() {
     const evs = [];
     if (!state.margotReady || state.phase === 'ko') return evs;
     state.margotReady = false;
+    margotUsed = true;
     state.margotT = 2.2;
     state.cars.length = 0; state.blobs.length = 0; pendingFrames = null;
     state.mode = 'charge';

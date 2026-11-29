@@ -273,3 +273,24 @@ test('Margot (cepi): si el remate lo deja en 0 es KO y después no hace nada', (
   assert.equal(l.state.phase, 'ko');
   assert.deepEqual(l.triggerMargot(), []);
 });
+
+test('cepi arena: usar el poder en el duelo (fase 2) no saltea el duelo', () => {
+  const l = createCepiArenaLogic({ rand: () => 0.3 });
+  l._setHp(CEPI_ARENA.p2At);
+  assert.equal(l.state.mode, 'duel');
+  l.power();
+  assert.equal(l.state.mode, 'stun');
+  for (let t = 0; t < 2.5 && l.state.mode === 'stun'; t += 0.05) l.update(0.05, { x: 0, z: 0, y: 0, inv: true });
+  if (l.state.phase === 2) assert.equal(l.state.mode, 'duel', 'vuelve a la flechita');
+});
+
+test('cepi arena: en el duelo, elegir lado resuelve sin esperar todo el aviso', () => {
+  const l = createCepiArenaLogic({ rand: () => 0.3 });
+  l._setHp(CEPI_ARENA.p2At);
+  const hero = { x: 0, z: 0, y: 0, inv: true };
+  for (let t = 0; t < 5 && l.state.duel.stage !== 'tell'; t += 0.05) l.update(0.05, hero);
+  l.pickSide(-l.state.duel.dir);
+  let t = 0;
+  for (; t < 3 && l.state.duel.stage === 'tell'; t += 0.05) l.update(0.05, hero);
+  assert.ok(t <= 0.5, `resolvió en ${t.toFixed(2)} s`);
+});
