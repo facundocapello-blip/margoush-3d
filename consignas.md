@@ -1,7 +1,7 @@
 # Consignas de auditoría — MARGOUSH 3D
 
 ## GEMINI · Mensaje 0 (con el archivo adjunto)
-Te adjunto `margoush_auditoria_pack.txt`: todo el código de un juego web (beat 'em up 2.5D en Three.js, se juega en iPhone con Safari) más las reglas del proyecto, los auditores del equipo y una lista de principios de diseño de Masahiro Sakurai (skill "sakurai"). Vas a hacer una auditoría en 4 pasadas, una por mensaje. Por ahora solo respondé "LISTO" y un resumen de 5 líneas de cómo está armado el juego (actos, héroes, jefes, archivos principales). No audites todavía.
+Te adjunto `el repo importado`: todo el código de un juego web (beat 'em up 2.5D en Three.js, se juega en iPhone con Safari) más las reglas del proyecto, los auditores del equipo y una lista de principios de diseño de Masahiro Sakurai (skill "sakurai"). Vas a hacer una auditoría en 4 pasadas, una por mensaje. Por ahora solo respondé "LISTO" y un resumen de 5 líneas de cómo está armado el juego (actos, héroes, jefes, archivos principales). No audites todavía.
 
 Reglas para todas las pasadas:
 - Respondé en español rioplatense.

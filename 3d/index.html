@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#1a1433">
+  <title>MARGOUSH 3D · El rescate de Margot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;900&family=Lilita+One&family=Shrikhand&family=Rye&family=Press+Start+2P&family=Monoton&display=swap">
+  <link rel="stylesheet" href="css/game.css?v=7c930eeafd">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div id="hud-portrait"></div>
+        <div>
+          <div id="hud-name">DOUGE</div>
+          <div id="hud-hearts"></div>
+          <div id="hud-power" aria-label="Poder"><div id="hud-power-fill"></div><span id="hud-power-text">PODER</span></div>
+        </div>
+        <div id="hud-margot" data-mood="calm" aria-label="Margot"></div>
+      </div>
+      <div class="hud-center">
+        <div id="hud-score">0</div>
+        <div id="hud-mult"></div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" aria-label="Silenciar">♪</button>
+        <button id="btn-pause" class="icon-btn" aria-label="Pausa">Ⅱ</button>
+      </div>
+    </div>
+    <div id="boss-bar" class="hidden"><span>BIG CHAKY</span><div class="track"><div id="boss-fill"></div></div></div>
+    <div id="banner" class="hidden"></div>
+    <div id="border-wipe" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="curtain" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div id="level-card" class="hidden"><small id="level-done"></small><b id="level-name"></b><span id="level-pts"></span><em id="level-next"></em></div>
+    <div id="combo" class="hidden"><b id="combo-num">0</b><small>GOLPES</small></div>
+    <div id="labels"></div>
+    <div id="offscreen" aria-hidden="true"></div>
+    <div id="flash"></div>
+
+    <div id="touch" class="hidden">
+      <div id="stick-zone" aria-hidden="true"></div>
+      <div id="joystick"><div id="knob"></div></div>
+      <div id="actions">
+        <button class="act" id="act-attack" data-action="attack" aria-label="Golpe (mantené para el poder)"><span class="ico">👊</span><i class="ring"></i></button>
+        <button class="act" id="act-jump" data-action="jump" aria-label="Salto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg><small>SALTO</small></button>
+        <button class="act" id="act-dodge" data-action="dodge" aria-label="Esquivar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3" /><path d="M3 12h16a3 3 0 1 1-3 3" /><path d="M3 16h7" /></svg><small>ESQUIVE</small></button>
+      </div>
+    </div>
+
+
+    <!-- Pantallas -->
+    <section id="screen-loading" class="screen">
+      <h1 class="logo">MARGOUSH</h1>
+      <div class="bar"><div id="load-fill"></div></div>
+    </section>
+
+    <section id="screen-menu" class="screen hidden">
+      <div class="cover-bg" aria-hidden="true"></div>
+      <div class="beam beam-l" aria-hidden="true"></div>
+      <div class="beam beam-r" aria-hidden="true"></div>
+      <div class="cover-main">
+        <div class="cover-title">
+          <h1 class="logo">MARGOUSH</h1>
+        </div>
+        <div class="menu-col" id="menu-buttons">
+          <button id="btn-continue" class="big-btn alt hidden">▶ CONTINUAR<small id="continue-where"></small></button>
+          <div class="cta-row">
+            <button id="btn-play" class="big-btn">¡JUGAR!</button>
+            <div id="lang-pick" class="lang-pick" role="group" aria-label="Idioma">
+              <button data-lang="es" aria-label="Español"><i class="flag flag-ar" aria-hidden="true"></i><span class="lang-long">Español</span><span class="lang-short">ES</span></button>
+              <button data-lang="fr" aria-label="Français"><i class="flag flag-fr" aria-hidden="true"></i><span class="lang-long">Français</span><span class="lang-short">FR</span></button>
+            </div>
+          </div>
+          <div id="boss-jump" class="boss-jump" role="group" aria-label="Ir directo al jefe">
+            <span class="boss-jump-t">Jefes</span>
+            <div class="boss-jump-row">
+              <button data-probar="chaky">🕺 CHAKY</button>
+              <button data-probar="cepi">🎾 CEPI</button>
+              <button data-probar="lale">🧈 LALE</button>
+              <button data-probar="pinky">🅿️ PINKY</button>
+              <button data-probar="facu">🎨 FACU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside id="cover-podium" class="podium" aria-label="Ranking">
+        <h2 id="podium-title" class="podium-title">Podio de la semana</h2>
+        <ol id="podium-list"></ol>
+        <p id="podium-empty" class="podium-empty hidden">Todavía nadie en el podio. ¡El primer lugar es tuyo!</p>
+        <button id="btn-ranking" class="podium-more">Ver ranking completo</button>
+      </aside>
+    </section>
+
+    <section id="screen-select" class="screen hidden">
+      <h2>Elegí tu héroe</h2>
+      <div class="cards">
+        <button class="card" id="pick-douge" data-hero="douge"><b class="card-shout">¡DIUUUSHBAG!</b><img src="assets/douge_idle.webp" alt="Douge"><span>DOUGE</span></button>
+        <button class="card" id="pick-marine" data-hero="marine"><b class="card-shout">¡Messi Goku!</b><img src="assets/marine_idle.webp" alt="Marine"><span>MARINE</span></button>
+      </div>
+      <button id="btn-select-back" class="ghost-btn">← Volver</button>
+    </section>
+
+    <div id="pass-gate" class="pass-gate hidden" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+      <form id="pass-form" class="pass-box" autocomplete="off">
+        <h2 id="pass-title">🎨 Galería privada</h2>
+        <p class="pass-sub">Aquella noche en Campos de Crema, un récord fue batido…<br>El Duque lo sabe y nunca lo dijo.</p>
+        <p class="pass-riddle">¿Cuántos fueron?</p>
+        <input id="pass-input" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Respuesta" placeholder="Respuesta">
+        <p id="pass-error" class="pass-error hidden">Mmm… no fueron tantos. O fueron más.</p>
+        <div class="pass-row">
+          <button type="button" id="pass-cancel" class="ghost-btn">Cancelar</button>
+          <button type="submit" class="big-btn">ENTRAR</button>
+        </div>
+      </form>
+    </div>
+
+    <section id="screen-pause" class="screen hidden">
+      <h2>Pausa</h2>
+      <div id="pause-main" class="menu-col">
+        <button id="btn-resume" class="big-btn">SEGUIR</button>
+        <button id="btn-restart" class="ghost-btn">Reintentar este tramo</button>
+        <button id="btn-reduce-fx" class="ghost-btn">✨ Efectos: normales</button>
+        <button id="btn-home" class="ghost-btn">Salir al menú</button>
+      </div>
+      <div id="pause-confirm" class="menu-col hidden">
+        <p id="pause-confirm-text" class="confirm-text"></p>
+        <button id="btn-confirm-yes" class="big-btn alt">Sí</button>
+        <button id="btn-confirm-no" class="ghost-btn">No, seguir jugando</button>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen hidden"></section>
+    <section id="screen-ranking" class="screen hidden"></section>
+  </div>
+
+  <script>
+    // iPhone: sin zoom por doble toque ni por pellizco (Safari ignora user-scalable=no).
+    // Si igual quedó con zoom, se vuelve al tamaño normal solo.
+    (function () {
+      var lastT = 0, skip = function (t) { return t && t.closest && t.closest('input,textarea,button,a,.card'); };
+      document.addEventListener('touchend', function (e) {
+        var now = e.timeStamp;
+        if (now - lastT < 350 && !skip(e.target)) e.preventDefault();
+        lastT = now;
+      }, { passive: false });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+        document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
+      });
+      document.addEventListener('dblclick', function (e) { if (!skip(e.target)) e.preventDefault(); }, { passive: false });
+      var vv = window.visualViewport, meta = document.querySelector('meta[name=viewport]');
+      if (vv && meta) vv.addEventListener('resize', function () {
+        if (vv.scale > 1.01) { var c = meta.content; meta.content = c + ',minimum-scale=1'; setTimeout(function () { meta.content = c; }, 60); }
+      });
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "./js/arena.js": "./js/arena.js?v=7e9341463a",
+    "./js/arena_cepi.js": "./js/arena_cepi.js?v=c951393ff5",
+    "./js/arena_cepi_logic.js": "./js/arena_cepi_logic.js?v=20a27a6c41",
+    "./js/arena_facu.js": "./js/arena_facu.js?v=166e9fdb82",
+    "./js/arena_facu_logic.js": "./js/arena_facu_logic.js?v=59a1868767",
+    "./js/arena_fx.js": "./js/arena_fx.js?v=ad96fa8628",
+    "./js/arena_lale.js": "./js/arena_lale.js?v=459caf51ad",
+    "./js/arena_lale_logic.js": "./js/arena_lale_logic.js?v=2ae99e404e",
+    "./js/arena_logic.js": "./js/arena_logic.js?v=7f881cd2cb",
+    "./js/arena_pinky.js": "./js/arena_pinky.js?v=4f91464e0c",
+    "./js/arena_pinky_logic.js": "./js/arena_pinky_logic.js?v=7d40d65a19",
+    "./js/assets.js": "./js/assets.js?v=9559d611f1",
+    "./js/audio.js": "./js/audio.js?v=ab227e4cfd",
+    "./js/bonus.js": "./js/bonus.js?v=c0525f64cd",
+    "./js/boss_intro.js": "./js/boss_intro.js?v=1787b99865",
+    "./js/butter.js": "./js/butter.js?v=828a70bf26",
+    "./js/byd_margot.js": "./js/byd_margot.js?v=504fba7b1d",
+    "./js/cameos.js": "./js/cameos.js?v=61f7aa8179",
+    "./js/cast.js": "./js/cast.js?v=148b7acaaa",
+    "./js/chase.js": "./js/chase.js?v=07887ea599",
+    "./js/cine.js": "./js/cine.js?v=7b02913522",
+    "./js/config.js": "./js/config.js?v=bb2b804d27",
+    "./js/cover.js": "./js/cover.js?v=d241e17570",
+    "./js/enemies.js": "./js/enemies.js?v=19f1872b7f",
+    "./js/feedback.js": "./js/feedback.js?v=fcbe63dd9c",
+    "./js/fx.js": "./js/fx.js?v=9291bd7a3e",
+    "./js/hero.js": "./js/hero.js?v=df161ea331",
+    "./js/i18n.js": "./js/i18n.js?v=f5984fa35b",
+    "./js/input.js": "./js/input.js?v=0336a202ab",
+    "./js/items.js": "./js/items.js?v=744f5cdca9",
+    "./js/level.js": "./js/level.js?v=51960c40fd",
+    "./js/main.js": "./js/main.js?v=9ac82af749",
+    "./js/margot.js": "./js/margot.js?v=a2e597b1e5",
+    "./js/margot_finish.js": "./js/margot_finish.js?v=3c1c0f8b32",
+    "./js/music.js": "./js/music.js?v=56e13edfce",
+    "./js/pop_layout.js": "./js/pop_layout.js?v=643139670f",
+    "./js/poses.js": "./js/poses.js?v=d557470d21",
+    "./js/powers.js": "./js/powers.js?v=de335481bb",
+    "./js/props.js": "./js/props.js?v=5b9f8df12e",
+    "./js/psycho.js": "./js/psycho.js?v=d1498103b4",
+    "./js/ranking.js": "./js/ranking.js?v=d01e475eeb",
+    "./js/score.js": "./js/score.js?v=019ca51a0d",
+    "./js/skill_fx.js": "./js/skill_fx.js?v=9dfaef2dd9",
+    "./js/skill_fx_bake.js": "./js/skill_fx_bake.js?v=e4c2d0b333",
+    "./js/skill_fx_engine.js": "./js/skill_fx_engine.js?v=924efd5165",
+    "./js/skill_fx_player.js": "./js/skill_fx_player.js?v=51a2bd763d",
+    "./js/skill_fx_presets.js": "./js/skill_fx_presets.js?v=74f8a63b36",
+    "./js/skill_fx_three.js": "./js/skill_fx_three.js?v=ed4b517a7f",
+    "./js/skins.js": "./js/skins.js?v=089ee1748e",
+    "./js/sprites.js": "./js/sprites.js?v=2c54d77919",
+    "./js/story.js": "./js/story.js?v=517548b027",
+    "./js/telegraph.js": "./js/telegraph.js?v=ce8afce0ab",
+    "./js/traps.js": "./js/traps.js?v=2686614cf7",
+    "./js/ui.js": "./js/ui.js?v=b8330657a2",
+    "./js/voice.js": "./js/voice.js?v=cb140aea40",
+    "./js/world.js": "./js/world.js?v=d0eda385ef"
+  }
+}
+  </script>
+  <script type="module" src="js/main.js?v=9ac82af749"></script>
+</body>
+</html>
