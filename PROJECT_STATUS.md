@@ -1058,3 +1058,11 @@ Candidata de Sites en /auditoria/. Rollback del sitio: versión 4, commit 944a6b
 - QA (Chromium emulado, no Safari físico): calle con el héroe en los dos bordes de la franja (z ±3,6) en 1280×720, 932×430 y 430×932; las 3 arenas en 1280×720, 932×430 y 430×932, y el héroe llevado a las 4 esquinas con teclado: siempre en cuadro (en 932×430 a la derecha queda cerca del botón ESQUIVE pero visible). Sin errores de consola. `npm test` 125/126 (falla `assets` por `scipy`, ya fallaba); e2e `probar`, `combat`, `layout`, `golpe_feel`, `walk`, `cepi_pinky`, `etapa_d` OK; `level1_look` falla en banderines igual que sin el cambio.
 - Para afinar en el iPhone: `LAND` (dist/zOff/y) en `main.js` y `fov` de cada arena.
 - Rollback: `git revert` del commit de esta entrada.
+
+## Actualización 2026-11-29 · Margot protagonista
+- Remate de Margot también contra BIG CHAKY (ronda 3: chupete a la bola de espejos, Chaky congelado), Cepi (fase 3: le muerde y pincha la pelota, aturdido 2 s) y Lale (fase 3: mamadera, charco y culazo, enharinado 2 s). Cada uno: botón «¡TOCÁ: MARGOT …!» una sola vez, 6 de daño, +500, voces y FR.
+- `margot_finish.js`: kinds `chupete`, `pelota`, `mamadera`; `MARGOT_GAGS` con la pose de cada uno (fallback a `arena_margot_cheer` + objeto en canvas). Poses `arena_margot_ball` y `arena_margot_bottle` y la portada con la Margot nueva quedan pendientes de generar (ZIP de prompts entregado).
+- Botón de Margot en 2 líneas en el celular (antes se cortaba con textos largos).
+- QA: `npm test` 133/133; e2e `tests/e2e/margot_remates.e2e.mjs` en Chromium 1280×720 y emulación iPhone 15 Pro Max 430×932 táctil: OK, sin errores de consola. No equivale a Safari físico.
+- Rollback: `4d376aa`.
+- Spec: `docs/superpowers/specs/2026-11-29-margot-protagonista-design.md` · Plan: `docs/superpowers/plans/2026-11-29-margot-protagonista.md`.

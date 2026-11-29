@@ -255,3 +255,33 @@ test('D-1: un toque vacío corta combo; 3 vacíos en 1 s cuentan como fallo; pal
   assert.ok(casual.winRate >= 0.95, `jugador casual bueno debe ganar ≥ 95 % (ganó ${Math.round(casual.winRate * 100)} %)`);
 });
 
+
+test('Margot: en la ronda 3 queda lista y el chupete le saca 6 de vida a Chaky una sola vez', () => {
+  const l = createArenaLogic({ rand: () => 0.3 });
+  assert.equal(l.state.margotReady, false);
+  l._setHp(ARENA.rageAt);
+  const evs = l.update(0.016);
+  assert.equal(l.state.phase, 3);
+  assert.equal(l.state.margotReady, true);
+  assert.ok(evs.some(e => e.type === 'margotReady'));
+  const hp = l.state.hp;
+  const out = l.triggerMargot();
+  assert.ok(out.some(e => e.type === 'margotChupete'));
+  assert.equal(l.state.hp, hp - 6);
+  assert.equal(l.state.margotReady, false);
+  assert.equal(l.state.margotT, 2);
+  assert.deepEqual(l.triggerMargot(), []);
+  l.update(2.1);
+  assert.equal(l.state.margotT, 0);
+});
+
+test('Margot: sin ronda 3 no hay chupete; después del KO no hace nada; si lo deja en 0 es KO', () => {
+  const l = createArenaLogic({ rand: () => 0.3 });
+  assert.deepEqual(l.triggerMargot(), []);
+  l._setHp(ARENA.rageAt); l.update(0.016);
+  l._setHp(5);
+  const out = l.triggerMargot();
+  assert.equal(l.state.phase, 'ko');
+  assert.ok(out.some(e => e.type === 'ko'));
+  assert.deepEqual(l.triggerMargot(), []);
+});

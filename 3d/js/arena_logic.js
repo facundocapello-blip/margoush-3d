@@ -56,6 +56,8 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     heroX: -3.0,
     pose: 'dance_idle',
     heroPose: 'dance_idle',
+    margotReady: false, // ronda 3: aparece el botón de Margot (chupete a la bola de espejos)
+    margotT: 0,         // > 0 mientras dura el remate (Chaky congelado)
     shots: [],
     hand: { state: 'none', x: 0, z: 0, t: 0 },
     dice: null
@@ -93,8 +95,10 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     return notes;
   }
 
+  let margotUsed = false, margotPending = false;
   function startRound(r, lead = 0.25) {
     const idx = Math.max(0, Math.min(D.rounds.length - 1, r));
+    if (idx === 2 && !margotUsed && !state.margotReady) { state.margotReady = true; margotPending = true; }
     const prev = state.dice;
     state.phase = idx + 1;
     state.mode = 'dice';
@@ -193,7 +197,9 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     if (state.phase === 'ko') return evs;
     t += dt;
     if (poseT > 0) poseT -= dt;
-    state.bossX = A.stageX + Math.sin(t * 2.2) * A.bossSway;
+    if (margotPending) { margotPending = false; evs.push({ type: 'margotReady' }); }
+    if (state.margotT > 0) state.margotT = Math.max(0, state.margotT - dt);
+    if (state.margotT <= 0) state.bossX = A.stageX + Math.sin(t * 2.2) * A.bossSway; // con el chupete trabado no se mueve
     state.heroX = -A.stageX - Math.sin(t * 2.2) * (A.bossSway * 0.5);
 
     const d = state.dice;
@@ -318,5 +324,18 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     return evs;
   }
 
-  return { get state() { return state; }, update, punch, power, act, tap, useLife, _setHp };
+  // Remate de Margot (ronda 3): le revolea el chupete a la bola de espejos y Chaky queda congelado
+  function triggerMargot() {
+    const evs = [];
+    if (!state.margotReady || state.phase === 'ko') return evs;
+    state.margotReady = false;
+    margotUsed = true;
+    state.margotT = 2.0;
+    evs.push({ type: 'margotChupete' }, { type: 'voice', event: 'margot' });
+    damage(6, 'margot', evs);
+    if (state.phase !== 'ko') { poseName = 'dance_jump'; poseT = state.margotT; } // congelado en pose ridícula
+    return evs;
+  }
+
+  return { get state() { return state; }, update, punch, power, act, tap, useLife, _setHp, triggerMargot };
 }

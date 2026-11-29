@@ -36,6 +36,8 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
   const state = {
     hp: A.hpMax,
     hpMax: A.hpMax,
+    margotReady: false, // fase 3: aparece el botón del remate de Margot
+    margotT: 0,         // > 0 mientras dura el remate
     phase: 1,         // 1 | 2 | 3 | 'ko'
     mode: 'attack',   // 'attack' | 'tired' | 'stun' | 'transition' | 'duel' | 'ko'
     pose: 'idle',     // idle | smash | block | tired | stun | back | point | ko
@@ -201,6 +203,11 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
 
   function update(dt, hero) {
     const evs = [];
+    if (state.margotT > 0) state.margotT = Math.max(0, state.margotT - dt);
+    if (state.phase === 3 && state.mode !== 'transition' && !margotUsed && !state.margotReady) {
+      state.margotReady = true;
+      evs.push({ type: 'margotReady' });
+    }
     state.t += dt;
     state.windup = 0;
     if (poseT > 0) poseT = Math.max(0, poseT - dt);
@@ -419,6 +426,24 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     return evs;
   }
 
+  // Remate de Margot (fase 3): un toque, 6 de daño y el jefe queda aturdido 2 s
+  let margotUsed = false;
+  function triggerMargot() {
+    const evs = [];
+    if (!state.margotReady || state.phase === 'ko') return evs;
+    state.margotReady = false;
+    margotUsed = true;
+    state.margotT = 2.0;
+    state.shots.length = 0;
+    for (const c of state.decoys) c.alive = false;
+    setPose('stun', 2.0);
+    state.mode = 'stun';
+    timer = 2.0;
+    evs.push({ type: 'margotPelota' }, { type: 'voice', event: 'margot' });
+    damage(6, 'margot', evs);
+    return evs;
+  }
+
   function _setHp(hp) {
     state.hp = Math.max(0, Math.min(A.hpMax, hp));
     state.shots.length = 0;
@@ -437,5 +462,5 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     }
   }
 
-  return { state, update, punch, power, pickSide, _setHp };
+  return { state, update, punch, power, pickSide, _setHp, triggerMargot };
 }

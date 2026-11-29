@@ -11,6 +11,7 @@ import { fillText, tr } from './i18n.js';
 import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha } from './feedback.js';
+import { createMargotFinish } from './margot_finish.js';
 
 const HURT_POSE = 0.45;
 const INV = 0.8;
@@ -270,6 +271,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       '<div class="fever-pill hidden"></div>' +
       '<div class="dance-count hidden"></div>' +
       '<div class="arena-flash"></div>' +
+      '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT TIRA EL CHUPETE!') + '</span></button>' +
       '<div class="chaky-sign hidden"><b class="ico"></b><span class="txt"></span><i class="timer"><i></i></i></div>' +
       '<div class="phase-card hidden"><small></small><b></b><span></span><em hidden></em></div>' +
       '<div class="chaky-intro"><small>BIG CHAKY</small><p class="l1"></p><b class="l2"></b><i class="skip"></i></div>';
@@ -285,6 +287,10 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     const introE = ui.querySelector('.chaky-intro');
     fillText(introE.querySelector('.skip'), 'Tocá para empezar');
     const laneEls = [...piuE.querySelectorAll('.lane')], noteEls = new Map();
+    // Remate de Margot (ronda 3): botón arriba, lejos de los carriles; un toque y vuela el chupete
+    const margotBtn = ui.querySelector('.margot-btn');
+    margotBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); handle(logic.triggerMargot()); });
+    const margotFx = createMargotFinish({ T, scene, assets, keep, unit, L, kind: 'chupete', baseY: TARIMA_H, idleVisible: false });
 
     // Estrellas de 3 vidas extra (⭐⭐⭐) en el HUD junto al nombre del héroe
     const hudName = document.getElementById('hud-name');
@@ -584,6 +590,20 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
             setBar();
             bossFlash = 0.16;
             break;
+          case 'margotReady':
+            sfx('pickup');
+            pop(0, TARIMA_H + MARGOT_H + 0.6, STAGE_Z - 0.6, '👶 ¡MARGOT ESTÁ LISTA!', '#ff99cc', 24, 1.4);
+            break;
+          case 'margotChupete':
+            addPts(500, 0, TARIMA_H + 3.2, STAGE_Z);
+            sfx('power'); flash('#ff7eb8', 0.35); shake(0.35, 0.3);
+            pop(0, TARIMA_H + 3.4, STAGE_Z - 0.6, '👶 ¡AHÍ VA EL CHUPETE!', '#ff7eb8', 26, 0.8);
+            setTimeout(() => {
+              if (closing) return;
+              sfx('hit'); shake(0.5, 0.4);
+              pop(logic.state.bossX, TARIMA_H + BOSS_H + 0.8, STAGE_Z, '¡SE TRABÓ LA BOLA! 🪩', '#fff36b', 30, 1.6);
+            }, 650);
+            break;
           case 'phase':
             setBar();
             renderDots();
@@ -877,8 +897,13 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const msy = 1 + (margotCell === 3 ? 0 : Math.sin(beatPhase * 2) * 0.025);
         M.scale.set(mH, mH * msy, 1);
         place(M, mX, TARIMA_H + mb, mZ);
+        M.visible = S.margotT <= 0; // durante el remate la dibuja margotFx (pose del chupete)
+        if (M.userData.sh) M.userData.sh.visible = M.visible;
         M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : 0;
       }
+
+      margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));
+      margotFx.draw(dt, t, S.margotT, 2.0, { x: S.bossX, z: STAGE_Z, h: BOSS_H }, { x: mX, z: mZ });
 
       if (phase !== 'intro' && S.phase !== 'ko') piuDraw();
 

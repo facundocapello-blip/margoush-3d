@@ -7,6 +7,7 @@ import { SWINGS } from './hero.js';
 import { CHASE } from './chase.js';
 import { fillText, tr } from './i18n.js';
 import { attachBossIntro } from './boss_intro.js';
+import { createMargotFinish } from './margot_finish.js';
 import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha, isReducedMotion } from './feedback.js';
@@ -237,10 +238,14 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     // Capa de UI
     document.querySelector('#arena-ui')?.remove();
     const ui = document.createElement('div'); ui.id = 'arena-ui';
-    ui.innerHTML = '<div class="arena-flash"></div><div class="phase-card"><small></small><b></b><span></span></div>';
+    ui.innerHTML = '<div class="arena-flash"></div><button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT TIRA LA MAMADERA!') + '</span></button><div class="phase-card"><small></small><b></b><span></span></div>';
     document.body.append(ui);
     document.body.classList.add('arena-on');
     const flashE = ui.querySelector('.arena-flash');
+    // Remate de Margot (fase 3): botón arriba y travesura (mamadera)
+    const margotBtn = ui.querySelector('.margot-btn');
+    margotBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); handle(logic.triggerMargot()); });
+    const margotFx = createMargotFinish({ T, scene, assets, keep, unit, L, kind: 'mamadera', idleVisible: false });
     const cardE = ui.querySelector('.phase-card');
     const bossIntro = attachBossIntro(ui, {
       name: 'LALE «MANTECOSO»',
@@ -361,6 +366,20 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
           case 'dodge':
             addPts(LALE_ARENA.points.dodge, x, 2.8, z); charge(POWER.dodge); sfx('pickup');
             pop(x, 3.4, z, '¡JUSTO!', '#9bf7c4', 20);
+            break;
+          case 'margotReady':
+            sfx('pickup');
+            pop(x, 3.6, z, '👶 ¡MARGOT ESTÁ LISTA!', '#ff99cc', 24, 1.4);
+            break;
+          case 'margotMamadera':
+            addPts(500, 0, 3.5, LALE_ARENA.bossZ);
+            sfx('power'); flash('#ffffff', 0.35); shake(0.35);
+            pop(LALE_ARENA.xMax - 0.5, 3.0, LALE_ARENA.bossZ, '👶 ¡TOMÁ LECHITA!', '#ff99cc', 26, 0.8);
+            setTimeout(() => {
+              if (closing) return;
+              sfx('hit'); shake(0.5);
+              pop(logic.state.bossX, BOSS_H + 0.8, logic.state.bossZ, '¡CULAZO! 🍼💥', '#ffffff', 30, 1.6);
+            }, 750);
             break;
           case 'bossHit': bossFlash = 0.22; setBar(); break;
           case 'hurt':
@@ -509,7 +528,10 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       if (M) {
         setMargot(S.phase === 'ko' || S.mode === 'floured' ? 3 : 2);
         place(M, LALE_ARENA.xMax - 0.5, Math.abs(Math.sin(t * 6)) * 0.1, LALE_ARENA.bossZ + 0.6);
+        M.visible = S.margotT <= 0;
       }
+      margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));
+      margotFx.draw(dt, t, S.margotT, 2.0, { x: S.bossX, z: S.bossZ, h: BOSS_H }, { x: LALE_ARENA.xMax - 0.5, z: LALE_ARENA.bossZ + 0.6 });
 
       // Lale (camina en 6 cuadros reales al desplazarse + poses dedicadas arena_lale_idle/throw/skate/floured/hurt/ko)
       const bvx = dt > 0 ? (S.bossX - (B.userData.prevX ?? S.bossX)) / dt : 0;

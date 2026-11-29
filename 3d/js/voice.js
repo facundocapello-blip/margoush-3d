@@ -70,6 +70,7 @@ export const CATALOG = {
     good: ['¡Esa cadera!', '¡Con onda, eh!', '¡Mirá vos, sabe bailar!'],
     bad: ['¡Te falta calle!', '¡Eso no es bailar!', '¡Dos pies izquierdos!'],
     phase: ['¡Ahora sí me enojé!'],
+    margot: ['¡Mi bola! ¡Se me trabó la bola!', '¡Un chupete! ¡Me cortaste el ritmo!'],
     ko: ['¡Esto no termina acá! ¡Nos vemos en Francia!']
   },
   cepi: {
@@ -77,6 +78,7 @@ export const CATALOG = {
     attack: ['¡Bandeja!', '¡Por el vidrio!', '¡Punto de oro!'],
     hurt: ['¡Eso fue suerte!', '¡Ey, no vale!'],
     taunt: ['¡Comprate una paleta!', '¡Es eléctrico, che!'],
+    margot: ['¡Me la pinchó! ¡Era nueva!', '¡¿Quién te enseñó a morder así?!'],
     phase: ['Se terminó el calentamiento.', 'Ahora juego en serio, che.'],
     ko: ['¡Pido revancha!… ¿y me cargás el BYD?']
   },
@@ -85,6 +87,7 @@ export const CATALOG = {
     attack: ['¡Manteca para todos!', 'Untadito, untadito…'],
     hurt: ['¡No, harina no! ¡Me arruinás el peinado!'],
     taunt: ['Te derretiste como mi revés.', '¿Te resbalaste? Pasa.'],
+    margot: ['¡Leche en el piso! ¡Mi cadera!', 'Bueno… eso no fue suavecito.'],
     phase: ['Subí el horno… que se derrita todo.'],
     ko: ['Se me derritió todo… hasta el orgullo.']
   },

@@ -1002,7 +1002,7 @@ body.cepi-duel-on #touch { display: none; }
 /* Arena final de Pinky — anticipación y botón de remate heroico de Margot */
 #arena-ui .pinky-margot-cue { position: absolute; left: 50%; top: calc(152px + var(--safe-t)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 18px; border: 2px solid #ff99cc; background: rgba(46, 14, 42, 0.92); color: #ffe6f2; font: 700 clamp(13px, 3.8vw, 16px)/1.15 Fredoka, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); pointer-events: none; z-index: 6; max-width: 92vw; }
 #arena-ui .pinky-margot-cue.hidden { display: none; }
-#arena-ui .margot-btn { position: absolute; left: 50%; top: calc(152px + var(--safe-t)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px 10px 10px; border-radius: 22px; border: 3px solid #ffe066; background: linear-gradient(180deg, #ff5e99, #c82568); color: #fff; font: 700 clamp(16px, 4.4vw, 20px) Fredoka, sans-serif; box-shadow: 0 6px 0 #6e1036, 0 0 24px #ff77aa99; pointer-events: auto; touch-action: none; z-index: 6; animation: pulse-center .48s ease-in-out infinite alternate; white-space: nowrap; max-width: 94vw; }
+#arena-ui .margot-btn { position: absolute; left: 50%; top: calc(152px + var(--safe-t)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px 10px 10px; border-radius: 22px; border: 3px solid #ffe066; background: linear-gradient(180deg, #ff5e99, #c82568); color: #fff; font: 700 clamp(16px, 4.4vw, 20px) Fredoka, sans-serif; box-shadow: 0 6px 0 #6e1036, 0 0 24px #ff77aa99; pointer-events: auto; touch-action: none; z-index: 6; animation: pulse-center .48s ease-in-out infinite alternate; white-space: normal; text-align: center; line-height: 1.15; width: max-content; max-width: 92vw; }
 #arena-ui .margot-btn.hidden { display: none; }
 #arena-ui .margot-btn:active { transform: translateX(-50%) scale(.95); animation: none; }
 @keyframes pulse-center { to { transform: translateX(-50%) scale(1.08); } }
@@ -1011,7 +1011,7 @@ body.cepi-duel-on #touch { display: none; }
   #arena-ui .cepi-btns { bottom: calc(12px + var(--safe-b)); max-width: 440px; }
   #arena-ui .cepi-btns button { min-height: 54px; font-size: 20px; border-radius: 16px; }
   #arena-ui .pinky-margot-cue { top: calc(118px + var(--safe-t)); padding: 5px 12px 5px 7px; font-size: 14px; }
-  #arena-ui .margot-btn { top: calc(118px + var(--safe-t)); padding: 7px 16px 7px 8px; font-size: 16px; }
+  #arena-ui .margot-btn { top: calc(118px + var(--safe-t)); padding: 7px 16px 7px 8px; font-size: 16px; white-space: normal; text-align: center; line-height: 1.15; width: max-content; max-width: 92vw; }
 }
 /* Pantalla de victoria — arte de Grupo E cuando exista */
 .host.victory img { max-height: 240px; width: auto; object-fit: contain; filter: drop-shadow(0 10px 18px #0006); }
