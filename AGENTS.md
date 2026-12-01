@@ -8,7 +8,7 @@
   - **Auditores (solo lectura):** `margoush-qa` (calidad/continuidad/deploy), `margoush-gameplay` (jugabilidad/ritmo/ES-FR), `margoush-visual` (arte/UI/HUD iPhone), `margoush-perf` (performance Three.js/Safari).
   - **Productores (solo con OK del usuario):** `margoush-art` (imágenes faltantes/sprites/`manifest.json`), `margoush-dev` (código `3d/`, `stamp_versions.mjs`, `npm test`, `PROJECT_STATUS.md`, deploy).
 - Rama única de trabajo y publicación: `main` (GitHub Pages publica `main` en cada push). `feat-3d` se archivó el 2026-12-01 (tag `archivo/feat-3d`) y su workflow quedó desactivado: no recrearla. Tras editar JS o CSS de `3d/`, regenerá las versiones con `node tools/stamp_versions.mjs` y corré `npm test`.
-- Mantener controles táctiles (joystick flotante + botones en arco), idiomas español/francés (`ES`/`FR`), música/audio tras gesto del usuario y puntuaciones locales. No afirmar ranking compartido.
+- Mantener controles táctiles (joystick flotante + botones en arco), idiomas español/francés (`ES`/`FR`), música/audio tras gesto del usuario. Ranking **compartido y abierto** (Supabase, cualquiera con el link puede sumarse; decisión de Facu del 2026-12-01) con respaldo local sin conexión. No afirmar que está activo hasta que `3d/js/config.js` tenga URL y clave y se haya verificado.
 - Priorizar Safari iPhone (iPhone 15 Pro Max) y audio tras gesto del usuario. No confundir prueba de Chromium con Safari físico.
 - Cambios incrementales; preservar versiones y recursos. No modificar otros proyectos.
 - Publicar pruebas personales mediante GitHub Pages HTTPS con rollback, comprobar el despliegue si las herramientas lo permiten y entregar URL. No entregar solo HTML/ZIP.
