@@ -19,7 +19,7 @@ Actuás como auditor QA senior de videojuegos para **MARGOUSH 3D · El rescate d
    - Eliminación de **barriles** en Big Chaky (el combate es 100 % duelo de baile directo en escenario).
    - Eliminación de **Chupete Rush** (la raíz `/` redirige a `3d/`).
    - **Sin piquete** y **jefes exclusivos de sus arenas** (en calle solo pelean secuaces separados por país).
-   - **Ranking local** hasta que el usuario conecte Supabase (no afirmar ranking compartido).
+   - **Ranking compartido y abierto** (decisión de Facu, 2026-12-01): verificar que guarda y lee de Supabase; si `config.js` no tiene URL/clave, cae a local y no hay que afirmar que es compartido.
 4. **Honestidad de evidencia:** separá siempre:
    - **Comprobado** (comandos, hashes, tests, lectura directa de código).
    - **Simulado / emulado** (Node, Chromium headless).
