@@ -1,6 +1,6 @@
-# MARGOUSH · El rescate de Margot
+# MARGOUSH 3D · El rescate de Margot
 
-- **Jugar ahora (GitHub Pages):** [https://facundocapello-blip.github.io/margoush-party/3d/](https://facundocapello-blip.github.io/margoush-party/3d/) (la raíz `/` redirige directo a `/3d/` conservando parámetros como `?probar=`).
+- **Jugar ahora (GitHub Pages):** [https://facundocapello-blip.github.io/margoush-3d/3d/](https://facundocapello-blip.github.io/margoush-3d/3d/) (la raíz `/` redirige directo a `/3d/` conservando parámetros como `?probar=`).
 - **Código vigente:** rama `main` · carpeta `3d/`.
 
 ## Qué incluye

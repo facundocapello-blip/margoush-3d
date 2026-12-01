@@ -2,7 +2,7 @@
 //  a) Póster de película: la familia adelante, la sombra de BIG CHAKY atrás, atardecer porteño.
 //  b) Postal Buenos Aires → París: las dos ciudades del juego; el idioma son los sellos de cada ciudad.
 //  c) Fileteado arcade: marco porteño, Margot en la «O» y la tabla de récords de los fichines.
-//  Propuestas 28/11 (Facu no quería más la A): d) Fichín de los 80 · e) Placa roja de último momento · f) Flyer MARGOUSH PARTY.
+//  Propuestas 28/11 (Facu no quería más la A): d) Fichín de los 80 · e) Placa roja de último momento · f) Flyer MARGOUSH 3D.
 // 28/11: Facu mandó el póster ilustrado (G) y es la portada por defecto. Antes (20/11) era la A. ?portada=b|c muestra las otras; ?portada=vieja la de antes. Cada propuesta usa los mismos ids que la actual
 // (btn-play, lang-pick, btn-ranking, podium-*, btn-continue): main.js no cambia.
 
@@ -190,7 +190,7 @@ const TEMPLATES = {
     <div class="pf-top"><button id="btn-mute-menu" class="icon-btn pf-mute" aria-label="Silenciar">♪</button>${LANG('pf-lang')}</div>
     <div class="pf-head">
       <p class="pf-date">SÁBADO · HANGAR VIP · HASTA QUE APAREZCA MARGOT</p>
-      <h1 class="pf-logo">MARGOUSH<span>PARTY</span></h1>
+      <h1 class="pf-logo">MARGOUSH<span>3D</span></h1>
     </div>
     <div class="pf-guest" aria-hidden="true"><img src="assets/arena_margot_cheer.webp" alt=""><b>INVITADA ESPECIAL</b></div>
     <div id="boss-jump" class="pf-lineup" role="group" aria-label="Ir directo al jefe">

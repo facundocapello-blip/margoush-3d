@@ -2,7 +2,7 @@
 
 Lo armó Claude para que otro modelo (Gemini, Astra u otro) **haga cambios, genere el arte que falte, haga commit y push** mientras Facu no usa Claude.
 Base: `main` en `ed53fc4` (Etapa D parte 1). Juego: `3d/` (Three.js r128, sin build). Se publica en
-https://facundocapello-blip.github.io/margoush-party/3d/
+https://facundocapello-blip.github.io/margoush-3d/3d/
 
 ---
 
@@ -37,7 +37,7 @@ Además: sumá una sección al final de `PROJECT_STATUS.md` con el formato
 ## AAAA-MM-DD · <ID tarea>: <título corto> (hecho por <modelo>)
 - Qué cambió (archivos).
 - Verificación: npm test N/N; e2e que corriste; qué NO se pudo probar (Safari físico).
-- Prueba: https://facundocapello-blip.github.io/margoush-party/3d/?probar=<tramo>
+- Prueba: https://facundocapello-blip.github.io/margoush-3d/3d/?probar=<tramo>
 - Rollback: `git revert <hash de este commit>` en feat-3d y push.
 ```
 y marcá la tarea como `[x]` en este archivo (`docs/PLAN_TRABAJO.md`).
@@ -54,7 +54,7 @@ git push origin feat-3d
 
 **Después del push:** esperá ~2 min y comprobá que Pages sirve lo nuevo:
 ```bash
-curl -s https://facundocapello-blip.github.io/margoush-party/3d/ | grep -o '<archivo>.js?v=[a-z0-9]*'
+curl -s https://facundocapello-blip.github.io/margoush-3d/3d/ | grep -o '<archivo>.js?v=[a-z0-9]*'
 ```
 El hash tiene que coincidir con el de `3d/index.html` local. Recién ahí le pasás a Facu **el link de prueba que entra directo** (`?probar=<tramo>`).
 

@@ -1156,7 +1156,7 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
   .pe-play { height: 52px; font-size: 26px; }
 }
 
-/* ---------- F · Flyer MARGOUSH PARTY (propuesta 28/11) ---------- */
+/* ---------- F · Flyer MARGOUSH 3D (propuesta 28/11) ---------- */
 [data-v="f"] { background: #07040f; display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l)) !important; overflow: hidden; }
 .pf-bg { position: absolute; inset: 0; background: url(../assets/arena_fondo.webp) 50% 50% / cover; filter: brightness(0.35) saturate(1.4); }
 .pf-beams { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }

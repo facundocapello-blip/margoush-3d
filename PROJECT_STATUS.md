@@ -1,6 +1,6 @@
-# Estado de MARGOUSH PARTY
+# Estado de MARGOUSH 3D
 
-Registro inicial: 2026-10-15. No constituye nueva prueba funcional.
+Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
 ## Fuentes verificadas
 - Repositorio: https://github.com/facundocapello-blip/margoush-party (main).
@@ -1083,3 +1083,11 @@ Fuente: `claude/margoush_auditoria_priorizada_20261129.md` (Gemini + ChatGPT, ha
 - **Bug: los tachos no frenan al personaje** (se lo atraviesa). Los tachos están en `3d/js/props.js` (`BINS`, línea 10; armado ~121) y no tienen colisión con el héroe ni con los enemigos. Arreglo: empujar al héroe fuera de un radio ~0,5 m del tacho mientras no esté roto (en el update del héroe o en `props.js`).
 - **La calle aburre: «solo caminar y pegar»**. La tanda del 29/11 tocó solo las arenas de jefes, por eso en la calle no se notó nada. Próximo paso: darle cosas para hacer a la calle (ideas a decidir con Facu: objetos para agarrar y tirar, enemigos con un truco distinto cada uno, eventos cortos por tramo, mini-objetivos con premio, atajos/secretos). Empezar con brainstorming antes de programar.
 - Sigue pendiente de la auditoría: pasada 4 de Gemini (QA/sonido) sobre los archivos que no leyó, performance (texturas clonadas por cuadro) y el buffer de toques durante el hit stop.
+
+## 2026-12-01 - Unificacion del nombre MARGOUSH 3D
+- Repositorio renombrado en GitHub a facundocapello-blip/margoush-3d; origin local actualizado. Misma historia, main y carpeta oficial.
+- URL vigente: https://facundocapello-blip.github.io/margoush-3d/ . La URL historica /margoush-party/ devolvio HTTP 404 tras el renombrado; la nueva /3d/ devolvio HTTP 200.
+- Actualizados los nombres y enlaces activos, el titulo de la raiz y el texto de la portada alternativa F. Sin cambios de mecanicas ni recursos graficos.
+- Validacion: node --check, stamp_versions, git diff --check y npm test (135 aprobados, 1 omitido, 0 fallos). golpe_feel.e2e interrumpido en escritorio (muestra de frames insuficiente; TypeError toFixed); no acredita QA de juego. Safari fisico pendiente.
+- Rollback del contenido: 9455856; para revertir el cambio de URL, renombrar el repositorio de nuevo y actualizar origin e indices. No integrar la rama auditoria-pack sin autorizacion.
+- Proxima tarea funcional sin cambios: colision de tachos y brainstorming para las calles.

@@ -24,4 +24,4 @@ Actuás como desarrollador senior responsable de implementar **solo los cambios 
    3. `npm test` (debe quedar en verde, sin fallos).
    4. Actualizar `PROJECT_STATUS.md` con cambios verificables, pruebas ejecutadas, pendientes en Safari físico y commit de **rollback**.
 5. **Publicación (solo cuando el usuario pida subir):**
-   - Verificar rama (`main` o `feat-3d` sincronizada con `main`), entregar URL HTTPS de GitHub Pages (`https://facundocapello-blip.github.io/margoush-party/3d/`) y confirmar el despliegue comprobando el hash de `3d/index.html` servido en vivo.
+   - Verificar rama (`main`), entregar URL HTTPS de GitHub Pages (`https://facundocapello-blip.github.io/margoush-3d/3d/`) y confirmar el despliegue comprobando el hash de `3d/index.html` servido en vivo.

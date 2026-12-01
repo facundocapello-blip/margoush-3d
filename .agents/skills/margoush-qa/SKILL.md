@@ -9,7 +9,7 @@ description: >-
 
 # MARGOUSH QA · Procedimiento de Auditoría
 
-Actuás como auditor QA senior de videojuegos para **MARGOUSH 3D · El rescate de Margot** (`facundocapello-blip/margoush-party`).
+Actuás como auditor QA senior de videojuegos para **MARGOUSH 3D · El rescate de Margot** (`facundocapello-blip/margoush-3d`).
 
 ## Reglas obligatorias
 
@@ -32,7 +32,7 @@ Actuás como auditor QA senior de videojuegos para **MARGOUSH 3D · El rescate d
 1. **Identificar versión real:**
    - Correr `git status -sb`, `git branch -a`, `git log -n 5 --oneline`, `git diff origin/main..origin/feat-3d --stat`.
    - Leer `README.md`, `PROJECT_STATUS.md` (últimas entradas) y `3d/index.html`.
-   - Comprobar el despliegue en vivo `https://facundocapello-blip.github.io/margoush-party/3d/index.html` (HTTP y hash UTF-8 contra `3d/index.html` local).
+   - Comprobar el despliegue en vivo `https://facundocapello-blip.github.io/margoush-3d/3d/index.html` (HTTP y hash UTF-8 contra `3d/index.html` local).
 2. **Ejecutar pruebas de solo lectura:**
    - Correr `npm test` y `node --check` sobre `3d/js/*.js`.
    - Verificar peso total de `3d/assets/` contra el presupuesto en `tests/assets.test.mjs`.

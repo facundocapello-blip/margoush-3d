@@ -1,4 +1,4 @@
-# Instrucciones para agentes — MARGOUSH PARTY
+# Instrucciones para agentes — MARGOUSH 3D
 
 > **Continuidad entre IA (obligatorio):** seguir `docs/PROTOCOLO-IA.md`. Carpeta oficial: `C:\Users\fcapello\work\proyectos\margoush-3d`. Rama de trabajo: `main`. Estado de traspaso: bloque «Continuidad» de `ESTADO.md` (leerlo al empezar, reescribirlo al terminar).
 
