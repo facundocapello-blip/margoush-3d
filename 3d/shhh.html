@@ -22,6 +22,8 @@ const CFG = {
   kick: 2.6,         // [empujón de cada ruido]
   pointsPerSec: 10
 };
+// Ajuste rápido sin editar código: ?gravity=1.5&kick=3 (usa los nombres de CFG)
+new URLSearchParams(location.search).forEach((v, k) => { if (k in CFG && isFinite(+v)) CFG[k] = +v; });
 const KEY = 'shhh_scores';
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
