@@ -1091,3 +1091,9 @@ Fuente: `claude/margoush_auditoria_priorizada_20261129.md` (Gemini + ChatGPT, ha
 - Validacion: node --check, stamp_versions, git diff --check y npm test (135 aprobados, 1 omitido, 0 fallos). golpe_feel.e2e interrumpido en escritorio (muestra de frames insuficiente; TypeError toFixed); no acredita QA de juego. Safari fisico pendiente.
 - Rollback del contenido: 9455856; para revertir el cambio de URL, renombrar el repositorio de nuevo y actualizar origin e indices. No integrar la rama auditoria-pack sin autorizacion.
 - Proxima tarea funcional sin cambios: colision de tachos y brainstorming para las calles.
+
+## 2026-12-01 · Minijuego «Shhh… Margot duerme» (paso 1)
+- Nuevo `3d/shhh.html` (canvas, un solo archivo): se arrastra el dedo para compensar el balanceo de Margot; avisos de ruido (perro, moto, bombo, celular, Chaky) que empujan; barras de sueño y de chupete; puntaje con ranking **local** (`localStorage` `shhh_scores`) con corona al primero. Pendiente (paso 2): ranking online abierto en Supabase con columna `game` + URL/clave en `config.js`.
+- Arte provisorio: `margot_sheet.webp` + emojis/código. Los dibujos nuevos van en `3d/assets/shhh_*.webp`; al tenerlos, sumar su nombre al array `ART` de `shhh.html`.
+- Constantes de dificultad en `CFG` (arriba del script). QA: bot que compensa aguantó 40 s sin errores de consola en Chromium/Edge 1280×720 y 430×932 táctil emulado; no probado con dedo humano ni en Safari físico.
+- Rollback: `git revert` del commit de esta entrada.

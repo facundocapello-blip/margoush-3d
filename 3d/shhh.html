@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Shhh… Margot duerme · MARGOUSH 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a1f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas>
+<script>
+// Shhh… Margot duerme — minijuego (paso 1: puntaje local; el ranking online va en el paso 2)
+// Arte: se usan shhh_*.webp si existen en assets/; si no, dibujos provisorios (margot_sheet + código).
+const CFG = {
+  gravity: 1.1,      // [inestabilidad] cuánto se va de lado sola
+  control: 5.2,      // [fuerza del dedo]
+  damp: 1.6,         // [freno del balanceo]
+  noise: 0.9,        // [temblor base], sube con el tiempo
+  wake: 1.0,         // ángulo en el que se despierta
+  slipAt: 0.5,       // ángulo desde el que el chupete se resbala
+  slipRate: 0.55,    // [velocidad de resbalar]
+  slipRecover: 0.35, // [velocidad de recuperar]
+  warn: 0.95,        // segundos de aviso antes del golpe de ruido
+  kick: 2.6,         // [empujón de cada ruido]
+  pointsPerSec: 10
+};
+const KEY = 'shhh_scores';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', resize); resize();
+
+const img = {};
+function load(name, files) {
+  return new Promise(res => { let i = 0; const next = () => { if (i >= files.length) return res(); const im = new Image(); im.onload = () => { img[name] = im; res(); }; im.onerror = next; im.src = 'assets/' + files[i++]; }; next(); });
+}
+// Cuando estén listos los dibujos nuevos, agregar su nombre acá (así no se piden archivos que no existen):
+const ART = []; // 'fondo', 'margot_sheet', 'margot_llora'
+const has = n => ART.includes(n);
+const ready = Promise.all([
+  load('bg', has('fondo') ? ['shhh_fondo.webp'] : []),
+  load('sheet', [...(has('margot_sheet') ? ['shhh_margot_sheet.webp'] : []), 'margot_sheet.webp']),
+  load('cry', has('margot_llora') ? ['shhh_margot_llora.webp'] : [])
+]);
+
+// ---- Audio mínimo (arranca con el primer toque) ----
+let ac;
+function beep(f, d, type = 'sine', v = 0.12, f2) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.value = f;
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, ac.currentTime + d);
+    a.gain.value = v; a.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+    o.connect(a).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (_) {}
+}
+const SFX = { warn: () => beep(880, 0.12, 'square', 0.06), hit: () => beep(120, 0.25, 'sawtooth', 0.15, 60), cry: () => beep(900, 0.7, 'triangle', 0.15, 400), pop: () => beep(500, 0.08, 'sine', 0.1, 900) };
+
+// ---- Estado ----
+const NOISES = [['🐕', 'GUAU'], ['🏍️', 'BRRUM'], ['🥁', 'BUM BUM'], ['📱', 'RIIING'], ['😈', 'JUA JUA']];
+let S, input = 0, ptr = null, best = 0, board = [];
+try { board = JSON.parse(localStorage.getItem(KEY) || '[]'); best = board.reduce((m, r) => Math.max(m, r.score), 0); } catch (_) {}
+let mode = 'menu', lastName = '', lastScore = 0, lastRank = 0, endAt = 0;
+
+function newGame() {
+  S = { t: 0, th: 0, w: 0, slip: 0, score: 0, ev: [], next: 3, hit: 0, shake: 0, flash: 0 };
+  mode = 'play';
+}
+function spawnNoise() {
+  const n = NOISES[Math.floor(Math.random() * NOISES.length)];
+  const dir = Math.random() < 0.5 ? -1 : 1;
+  S.ev.push({ em: n[0], tx: n[1], dir, t: 0 });
+  SFX.warn();
+}
+function update(dt) {
+  if (mode !== 'play') return;
+  S.t += dt;
+  // ruidos cada vez más seguidos
+  S.next -= dt;
+  if (S.next <= 0) { spawnNoise(); if (S.t > 40 && Math.random() < 0.4) spawnNoise(); S.next = Math.max(1.6, 4.2 - S.t * 0.045) + Math.random() * 0.8; }
+  let kick = 0;
+  for (const e of S.ev) { e.t += dt; if (!e.done && e.t >= CFG.warn) { e.done = true; kick += e.dir * CFG.kick; S.hit = 0.35; S.shake = 0.35; SFX.hit(); } }
+  S.ev = S.ev.filter(e => e.t < CFG.warn + 0.7);
+  const noise = (Math.random() - 0.5) * 2 * (CFG.noise + Math.min(S.t * 0.012, 1.2));
+  const acc = CFG.gravity * S.th + noise + input * CFG.control - CFG.damp * S.w;
+  S.w += (acc) * dt + kick; // el empujón es un golpe de velocidad
+  S.th += S.w * dt;
+  S.hit = Math.max(0, S.hit - dt); S.shake = Math.max(0, S.shake - dt);
+  const a = Math.abs(S.th);
+  S.slip += (a > CFG.slipAt ? (a - CFG.slipAt) * 2 * CFG.slipRate * 2 : -CFG.slipRecover) * dt;
+  S.slip = Math.max(0, S.slip);
+  S.score += CFG.pointsPerSec * (1 + S.t / 30) * dt * (a < 0.25 ? 1.5 : 1);
+  if (a >= CFG.wake) end('se despertó');
+  else if (S.slip >= 1) end('se cayó el chupete');
+}
+function end(why) {
+  mode = 'over'; S.why = why; S.flash = 1; endAt = performance.now(); lastScore = Math.round(S.score); SFX.cry();
+  lastRank = board.filter(r => r.score > lastScore).length + 1;
+}
+function saveScore(name) {
+  board.push({ nick: name, score: lastScore, at: Date.now() });
+  board.sort((a, b) => b.score - a.score); board = board.slice(0, 50);
+  try { localStorage.setItem(KEY, JSON.stringify(board)); } catch (_) {}
+  best = board[0].score; lastName = name; mode = 'menu';
+}
+
+// ---- Dibujo ----
+const PLANTS = ['🪴', '🌿', '🌱', '🍃', '🌵', '🪴'];
+function drawBg() {
+  if (img.bg) { g.drawImage(img.bg, 0, 0, W, H); return; }
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b1442'); gr.addColorStop(1, '#3b2440');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // ventana con luna
+  g.fillStyle = '#12123a'; g.fillRect(W * 0.62, H * 0.1, W * 0.28, H * 0.2);
+  g.font = Math.round(W * 0.12) + 'px serif'; g.textAlign = 'center'; g.fillText('🌙', W * 0.76, H * 0.24);
+  // alfombra y plantas
+  g.fillStyle = 'rgba(255,200,140,.12)'; g.beginPath(); g.ellipse(W / 2, H * 0.86, W * 0.45, H * 0.07, 0, 0, 7); g.fill();
+  const sz = Math.round(Math.min(W, H) * 0.13);
+  g.font = sz + 'px serif'; g.textBaseline = 'alphabetic';
+  const spots = [[0.1, 0.9, 1.3], [0.9, 0.92, 1.1], [0.2, 0.72, 0.8], [0.82, 0.7, 0.9], [0.08, 0.15, 0.8], [0.5, 0.06, 0.7], [0.3, 0.05, 0.6], [0.93, 0.5, 0.8], [0.06, 0.45, 0.7]];
+  spots.forEach((s, i) => { g.font = Math.round(sz * s[2]) + 'px serif'; g.fillText(PLANTS[i % PLANTS.length], W * s[0], H * s[1]); });
+  g.fillStyle = 'rgba(255,190,110,.10)'; g.beginPath(); g.arc(W * 0.2, H * 0.3, W * 0.4, 0, 7); g.fill(); // luz del velador
+}
+function drawMargot(cell, x, y, h, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  const im = (cell === 2 && img.cry) ? img.cry : img.sheet;
+  if (im) {
+    if (im === img.sheet && im.width >= 700) { const c = im.width / 2; g.drawImage(im, (cell % 2) * c, Math.floor(cell / 2) * c, c, c, -h / 2, -h * 0.9, h, h); }
+    else g.drawImage(im, -h / 2, -h * 0.9, h, h);
+  } else { g.font = h * 0.8 + 'px serif'; g.textAlign = 'center'; g.fillText(cell === 2 ? '😭' : '👶', 0, 0); }
+  g.restore();
+}
+function bar(x, y, w, h, v, col, label) {
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, y, w, h);
+  g.fillStyle = col; g.fillRect(x, y, w * Math.max(0, Math.min(1, v)), h);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.strokeRect(x, y, w, h);
+  g.fillStyle = '#fff'; g.font = '600 ' + Math.round(h * 0.75) + 'px system-ui'; g.textAlign = 'left'; g.fillText(label, x + 6, y + h * 0.78);
+}
+function text(t, x, y, size, col = '#fff', align = 'center') {
+  g.font = '800 ' + size + 'px system-ui'; g.textAlign = align; g.lineWidth = size / 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
+}
+function drawBoard(x, y, w) {
+  const rows = board.slice(0, 5); const sz = Math.max(14, Math.min(22, W * 0.045));
+  text('🏆 RANKING', x, y, sz * 1.2, '#ffe08a');
+  rows.forEach((r, i) => {
+    const me = r.nick === lastName && r.score === lastScore;
+    text((i === 0 ? '👑 ' : (i + 1) + '. ') + r.nick + '  ' + r.score, x, y + (i + 1.4) * sz * 1.35, sz * (i === 0 ? 1.15 : 1), i === 0 ? '#ffd23f' : (me ? '#7dffb0' : '#fff'));
+  });
+  if (!rows.length) text('Todavía no hay puntajes', x, y + sz * 2, sz, '#ccc');
+}
+function frame() {
+  const m = Math.min(W, H * 0.62);
+  drawBg();
+  const cx = W / 2, floor = H * 0.72, mh = Math.min(H * 0.42, W * 0.8);
+  if (mode === 'play' || mode === 'over') {
+    const th = S.th, a = Math.abs(th);
+    const sx = S.shake > 0 ? (Math.random() - 0.5) * 8 : 0;
+    // cuna
+    g.fillStyle = '#7b4b2a'; g.fillRect(cx - mh * 0.55 + sx, floor, mh * 1.1, mh * 0.12);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx - mh * 0.55 + sx, floor + mh * 0.1, mh * 1.1, mh * 0.03);
+    const cell = mode === 'over' ? 2 : 1;
+    drawMargot(cell, cx + sx + th * mh * 0.18, floor, mh, th * 0.45);
+    // chupete que se resbala
+    const slipV = S.slip;
+    if (mode === 'play' || S.why !== 'se cayó el chupete') { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; g.fillText('🍼', cx + sx + th * mh * 0.18 + th * 30, floor - mh * (0.45 - slipV * 0.2)); }
+    else { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; const dt = (performance.now() - endAt) / 1000; g.fillText('🍼', cx + 20, floor - mh * 0.25 + dt * dt * mh * 1.5); }
+    // avisos de ruido
+    S.ev.forEach((e, i) => {
+      if (e.t < CFG.warn) { const k = 0.6 + 0.4 * Math.abs(Math.sin(e.t * 12)); g.globalAlpha = k; text('❗' + e.em, e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.32 + i * 56, Math.min(W * 0.14, 56)); text(e.dir < 0 ? '⬅' : '➡', e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.32 + i * 56 + 40, 30, '#ffdd55'); g.globalAlpha = 1; }
+      else { text(e.tx + '!', W / 2, H * 0.2 + i * 50, Math.min(W * 0.12, 54), '#ff7a7a'); }
+    });
+    // HUD
+    const bw = Math.min(W * 0.8, 380), bx = (W - bw) / 2, by = H * 0.04 + 6;
+    text('PUNTOS ' + Math.round(S.score), W / 2, by + 24, Math.min(36, W * 0.08), '#fff');
+    bar(bx, by + 40, bw, 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), '😴 Sueño');
+    bar(bx, by + 66, bw, 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', '🍼 Chupete');
+    if (mode === 'play') {
+      // marcador de dedo
+      g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, H * 0.93); g.lineTo(W * 0.9, H * 0.93); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(W / 2 + input * W * 0.4, H * 0.93, 14, 0, 7); g.fill();
+      if (S.t < 6) text('Arrastrá el dedo para compensar', W / 2, H * 0.89, Math.min(22, W * 0.05), '#fff');
+    }
+    if (S.hit > 0) { g.fillStyle = 'rgba(255,255,255,' + S.hit * 0.35 + ')'; g.fillRect(0, 0, W, H); }
+    if (mode === 'over') {
+      g.fillStyle = 'rgba(10,0,20,.62)'; g.fillRect(0, 0, W, H);
+      text('¡' + (S.why === 'se despertó' ? 'SE DESPERTÓ!' : 'SE CAYÓ EL CHUPETE!'), W / 2, H * 0.2, Math.min(W * 0.1, 46), '#ff7a7a');
+      text(lastScore + ' pts', W / 2, H * 0.29, Math.min(W * 0.14, 64), '#ffd23f');
+      text('Puesto #' + lastRank + (lastRank === 1 ? ' 👑 ¡NUEVO RÉCORD!' : ''), W / 2, H * 0.35, Math.min(W * 0.06, 26), '#7dffb0');
+      text('Tocá para guardar tu nombre', W / 2, H * 0.9, Math.min(W * 0.055, 24), '#fff');
+    }
+  } else {
+    text('Shhh…', W / 2, H * 0.17, Math.min(W * 0.18, 84), '#ffe08a');
+    text('Margot duerme', W / 2, H * 0.17 + Math.min(W * 0.12, 60), Math.min(W * 0.11, 52), '#fff');
+    drawMargot(0 === 0 ? 1 : 1, W / 2, H * 0.62, Math.min(H * 0.3, W * 0.7), Math.sin(performance.now() / 900) * 0.08);
+    drawBoard(W / 2, H * 0.68, W);
+    const pulse = 1 + Math.sin(performance.now() / 300) * 0.04;
+    g.save(); g.translate(W / 2, H * 0.92); g.scale(pulse, pulse); text('TOCÁ PARA JUGAR', 0, 0, Math.min(W * 0.075, 34), '#7dffb0'); g.restore();
+    if (best) text('Tu mejor: ' + best, W / 2, H * 0.31 + Math.min(W * 0.12, 60), Math.min(W * 0.05, 22), '#ffd23f');
+  }
+}
+
+// ---- Entrada: arrastrar horizontal ----
+function setInput(px) { input = Math.max(-1, Math.min(1, (px - W / 2) / (W * 0.4))); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume();
+  if (mode === 'menu') { newGame(); setInput(e.clientX); ptr = e.pointerId; input = 0; }
+  else if (mode === 'over' && performance.now() - endAt > 700) {
+    let n = (prompt('Tu nombre para el ranking:', lastName || '') || '').trim().slice(0, 16);
+    if (!n) n = lastName || 'Anónimo'; saveScore(n);
+  } else if (mode === 'play') { ptr = e.pointerId; setInput(e.clientX); }
+});
+cv.addEventListener('pointermove', e => { if (mode === 'play' && (ptr === e.pointerId || e.pointerType === 'mouse' && e.buttons)) { e.preventDefault(); setInput(e.clientX); } });
+const up = e => { if (ptr === e.pointerId) { ptr = null; input = 0; } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+addEventListener('keydown', e => { if (mode === 'play') { if (e.key === 'ArrowLeft') input = -1; if (e.key === 'ArrowRight') input = 1; } else if (e.key === ' ' || e.key === 'Enter') { if (mode === 'menu') newGame(); } });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') input = 0; });
+
+let last = performance.now();
+ready.then(() => { (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt); frame(); requestAnimationFrame(loop); })(last); });
+// ganchos para pruebas automáticas
+window.__shhh = { get s() { return S; }, get mode() { return mode; }, setInput: v => { input = v; }, start: newGame };
+</script></body></html>
