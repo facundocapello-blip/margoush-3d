@@ -16,7 +16,7 @@ function install() {
   document.body.classList.add('escena-viva');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => motion.matches;
-  const { cam, actors, fx, setFace } = createRig(frame, ARTE, { reduced });
+  const { rig, cam, actors, fx, setFace } = createRig(frame, ARTE, { reduced });
   let shake = 0, punch = 0, attract = 0;
 
   const dishAt = pad => ARTE.dishes[pad] || ARTE.dishes.cup;
@@ -89,6 +89,36 @@ function install() {
     if (mode === 'result') { fx.confetti(90); celebrate(1.2); setTimeout(() => celebrate(1), 900); }
     if (mode === 'play') punch = 1;
   });
+
+  // ---------- botones sobre la taza y el plato (pantalla vertical) ----------
+  // El CSS vertical lee --cup-*/--plate-* y --pill-bottom; en horizontal no se usan.
+  function layoutPads() {
+    if (rig.hidden) return;
+    const f = frame.getBoundingClientRect(), r = rig.getBoundingClientRect();
+    if (!r.width || !f.width) return;
+    const [W, H] = ARTE.base;
+    const k = r.width / W;
+    let top = Infinity;
+    for (const pad of ['cup', 'plate']) {
+      const [cx, cy] = ARTE.dishes[pad];
+      const [x0, y0, x1, y1] = ARTE.layers[pad].box;
+      const w = Math.max(88, (x1 - x0) * k * 0.85), h = Math.max(88, (y1 - y0) * k * 0.85);
+      const px = r.left - f.left + cx * k, py = r.top - f.top + cy * k;
+      const left = Math.min(Math.max(px - w / 2, 6), f.width - 6 - w);
+      const t = py - h / 2;
+      top = Math.min(top, t);
+      const st = stage.style;
+      st.setProperty(`--${pad}-left`, left.toFixed(1) + 'px');
+      st.setProperty(`--${pad}-top`, t.toFixed(1) + 'px');
+      st.setProperty(`--${pad}-w`, w.toFixed(1) + 'px');
+      st.setProperty(`--${pad}-h`, h.toFixed(1) + 'px');
+    }
+    stage.style.setProperty('--pill-bottom', (f.height - top + 10).toFixed(1) + 'px');
+  }
+  const observer = new ResizeObserver(layoutPads);
+  observer.observe(frame);
+  observer.observe(rig);
+  layoutPads();
 
   // ---------- bucle único ----------
   function beatPhase(t) {

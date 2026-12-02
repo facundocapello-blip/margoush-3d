@@ -10,7 +10,10 @@ export function createRig(frame, arte, { reduced = () => false } = {}) {
   rig.className = 'rig';
   const cam = document.createElement('div');
   cam.className = 'cam';
-  rig.append(cam);
+  // Relleno bajo la escena: en pantallas altas continúa la mesa con los colores del borde inferior del fondo.
+  const fill = document.createElement('div');
+  fill.className = 'rig-fill';
+  rig.append(fill, cam);
   let failed = false;
   const fail = () => {
     if (failed) return;
@@ -36,6 +39,19 @@ export function createRig(frame, arte, { reduced = () => false } = {}) {
 
   const bg = image(arte.fondo, 'bg');
   bg.style.cssText = 'left:0;top:0;width:100%;height:100%;z-index:0';
+  bg.addEventListener('load', () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 24; c.height = 1;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(bg, 0, bg.naturalHeight - 14, bg.naturalWidth, 14, 0, 0, 24, 1);
+      const px = g.getImageData(0, 0, 24, 1).data;
+      const stops = [];
+      for (let i = 0; i < 24; i++) stops.push(`rgb(${px[i * 4]},${px[i * 4 + 1]},${px[i * 4 + 2]}) ${(i / 23 * 100).toFixed(1)}%`);
+      fill.style.background = `repeating-linear-gradient(rgba(255,235,200,.05) 0 2px, rgba(0,0,0,0) 2px 11px), linear-gradient(rgba(0,0,0,0) 10%, rgba(0,0,0,.55)), linear-gradient(to right, ${stops.join(',')})`;
+    } catch { fill.style.background = '#6b3f1f'; }
+  }, { once: true });
   cam.append(bg);
   const glow = document.createElement('canvas');
   glow.width = W / 2; glow.height = H / 2;
