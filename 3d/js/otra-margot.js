@@ -16,7 +16,7 @@ export const DURATION = PHRASES.length * PHRASE_SECONDS;
 
 // Scoring reads song time directly; rendering cadence cannot change the result.
 export function createRound() {
-  const played = PHRASES.map(() => ({ hits: new Set(), extra: false }));
+  const played = PHRASES.map(() => ({ hits: new Set(), wrong: new Set(), extra: false }));
   let settled = 0;
   return {
     score: 0, perfect: 0, played,
@@ -45,6 +45,9 @@ export function createRound() {
         }
       });
       if (distance > GOOD + EPSILON) {
+        const expected = PHRASES[i].findIndex((note, index) =>
+          note.pad !== pad && !phrase.hits.has(index) && Math.abs(local - note.beat * BEAT) <= GOOD + EPSILON);
+        if (expected >= 0) phrase.wrong.add(expected);
         phrase.extra = true;
         return 0;
       }
@@ -61,14 +64,12 @@ const TEXT = {
   es: {
     call: 'Escuchá a Marine', reply: '¡Tu turno!', practice: 'Probá la taza y el plato',
     cup: 'Taza', plate: 'Plato', rest: 'Silencio', exact: 'Perfecto', good: 'Bien',
-    miss: 'Seguí el pulso', unmute: 'Activar sonido', mute: 'Silenciar',
-    stages: ['Primeros golpes', 'Golpes dobles', 'El amague'],
+    wrong: { cup: 'Era taza', plate: 'Era plato' }, omitted: 'Sin tocar', phrase: 'Frase', of: 'de', miss: 'Seguí el pulso', unmute: 'Activar sonido', mute: 'Silenciar',
   },
   fr: {
     call: 'Écoute Marine', reply: 'À toi !', practice: 'Essaie la tasse et l’assiette',
     cup: 'Tasse', plate: 'Assiette', rest: 'Silence', exact: 'Parfait', good: 'Bien',
-    miss: 'Suis le tempo', unmute: 'Activer le son', mute: 'Couper le son',
-    stages: ['Premiers coups', 'Coups doubles', 'La feinte'],
+    wrong: { cup: 'Tasse attendue', plate: 'Assiette attendue' }, omitted: 'Note manquée', phrase: 'Phrase', of: 'sur', miss: 'Suis le tempo', unmute: 'Activer le son', mute: 'Couper le son',
   },
 };
 
@@ -229,6 +230,11 @@ function install() {
         el.dataset.instrument = note.pad;
         el.setAttribute('role', 'img');
         el.setAttribute('aria-label', TEXT[lang][note.pad]);
+        if (note.pad !== 'rest') {
+          const image = pads[note.pad].querySelector('img').cloneNode();
+          image.alt = '';
+          el.append(image);
+        }
         group.append(el);
         dots.push({ el, note, idx: notes.indexOf(note) });
       }
@@ -281,7 +287,7 @@ function install() {
     const barTime = reply ? local - BAR : local;
     if (shownPhrase !== i) displaySequence(i);
     stage.dataset.turn = reply ? 'reply' : 'call';
-    output('phase', TEXT[lang].stages[Math.floor(i / 3)]);
+    output('phase', TEXT[lang].phrase + ' ' + (i + 1) + ' ' + TEXT[lang].of + ' ' + PHRASES.length);
     output('turn', TEXT[lang][reply ? 'reply' : 'call']);
     output('time', '0:' + String(Math.ceil(DURATION - safeTime)).padStart(2, '0'));
     output('score', round.score);
@@ -290,9 +296,22 @@ function install() {
     const upcoming = dots.find(d => d.note.beat >= beatPos - 0.08);
     stage.dataset.next = upcoming?.note.pad || 'rest';
     stage.style.setProperty('--note-progress', String(upcoming ? Math.max(0, Math.min(1, 1 - (upcoming.note.beat - beatPos))) : 0));
+    let active = dots[0];
     for (const d of dots) {
-      d.el.classList.toggle('current', d === upcoming);
-      d.el.classList.toggle('done', reply && round.played[i].hits.has(d.idx));
+      if (d.note.beat <= beatPos) active = d;
+    }
+    for (const d of dots) {
+      d.el.classList.toggle('current', d === active);
+      const phrase = round.played[i];
+      const hit = reply && phrase.hits.has(d.idx);
+      const wrong = reply && !hit && phrase.wrong.has(d.idx);
+      const omitted = reply && d.idx >= 0 && !hit && !wrong && barTime > d.note.beat * BEAT + GOOD;
+      d.el.classList.toggle('done', hit);
+      d.el.classList.toggle('omitted', omitted);
+      const caption = wrong ? TEXT[lang].wrong[d.note.pad] : '';
+      if (d.el.dataset.caption !== caption) d.el.dataset.caption = caption;
+      const label = caption || (omitted ? TEXT[lang].omitted + ' · ' : '') + TEXT[lang][d.note.pad];
+      if (d.el.getAttribute('aria-label') !== label) d.el.setAttribute('aria-label', label);
     }
     frame = requestAnimationFrame(tick);
   }
@@ -330,7 +349,10 @@ function install() {
     if (t - i * PHRASE_SECONDS < BAR - GOOD) return;
     const points = round.tap(pad, t);
     output('score', round.score);
-    output('feedback', TEXT[lang][points === 100 ? 'exact' : points ? 'good' : 'miss']);
+    const wrong = !points && PHRASES[i].find((note, idx) => round.played[i].wrong.has(idx) &&
+      !round.played[i].hits.has(idx) && note.pad !== pad &&
+      Math.abs(t - i * PHRASE_SECONDS - BAR - note.beat * BEAT) <= GOOD + EPSILON);
+    output('feedback', wrong ? TEXT[lang].wrong[wrong.pad] : TEXT[lang][points === 100 ? 'exact' : points ? 'good' : 'miss']);
     clearTimeout(feedbackTimer);
     feedbackTimer = setTimeout(() => output('feedback', ''), 450);
   }
