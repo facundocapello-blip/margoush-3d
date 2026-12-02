@@ -7,8 +7,7 @@ const pct = v => (v * 100).toFixed(4) + '%';
 export function createRig(frame, arte, { reduced = () => false } = {}) {
   const [W, H] = arte.base;
   const rig = document.createElement('div');
-  rig.className = 'rig' + (arte.vertical ? ' rig-v' : '');
-  rig.style.setProperty('--ar', `${W} / ${H}`);
+  rig.className = 'rig';
   const cam = document.createElement('div');
   cam.className = 'cam';
   // Relleno bajo la escena: en pantallas altas continúa la mesa con los colores del borde inferior del fondo.
@@ -68,12 +67,7 @@ export function createRig(frame, arte, { reduced = () => false } = {}) {
     const def = arte.layers[name];
     if (def.parent) place(def.parent);
     placed.add(name);
-    // contenedor con la caja y el movimiento; la imagen va dentro, así los hijos (brazos, caras) se anidan en él
-    const el = document.createElement('div');
-    el.className = 'actor ' + name;
-    const img = image(def.src, 'actor-img');
-    img.style.cssText = 'left:0;top:0;width:100%;height:100%;z-index:1';
-    el.append(img);
+    const el = image(def.src, 'actor ' + name);
     const [x0, y0, x1, y1] = def.box;
     // dentro del padre, la caja se mide contra la del padre; si no, contra la imagen base
     const [ox, oy, ow, oh] = def.parent
@@ -88,7 +82,7 @@ export function createRig(frame, arte, { reduced = () => false } = {}) {
     });
     (def.parent ? actors[def.parent].el : cam).append(el);
     const actor = new Actor(name, Math.random() * 6);
-    actor.el = el; actor.img = img; actor.def = def;
+    actor.el = el; actor.def = def;
     actors[name] = actor;
     for (const face of Object.values(def.faces || {})) new Image().src = face; // precarga
   };
@@ -105,7 +99,7 @@ export function createRig(frame, arte, { reduced = () => false } = {}) {
     const a = actors[name];
     if (!a) return;
     const src = face && a.def.faces?.[face] ? a.def.faces[face] : a.def.src;
-    if (a.img.getAttribute('src') !== src) a.img.src = src;
+    if (a.el.getAttribute('src') !== src) a.el.src = src;
   }
   return { rig, cam, actors, fx, setFace, get failed() { return failed; } };
 }

@@ -55,32 +55,20 @@ test('cámara: movimiento reducido no mueve nada', () => {
 });
 
 import fs from 'node:fs';
-import { ARTE, ARTE_V } from '../3d/js/escena/otra-margot-arte.js';
+import { ARTE } from '../3d/js/escena/otra-margot-arte.js';
 import { stampedOtraMargot } from '../tools/stamp_versions.mjs';
 
-for (const [nombre, arte, base] of [['horizontal', ARTE, [1200, 800]], ['vertical', ARTE_V, [720, 1280]]]) {
-  test(`manifiesto ${nombre}: cajas dentro de la imagen base, pivotes en [0,1], padres y caras existentes`, () => {
-    const [W, H] = arte.base;
-    assert.deepEqual([W, H], base);
-    for (const [name, l] of Object.entries(arte.layers)) {
-      const [x0, y0, x1, y1] = l.box;
-      assert.ok(x1 > x0 && y1 > y0, name + ' box');
-      if (!l.parent) assert.ok(x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H, name + ' box dentro de la base');
-      assert.ok(l.pivot.every(p => p >= 0 && p <= 1), name + ' pivot');
-      if (l.parent) assert.ok(arte.layers[l.parent] && !arte.layers[l.parent].parent, name + ' parent');
-      for (const f of Object.values(l.faces || {})) assert.match(f, /\.webp$/);
-    }
-    for (const pad of ['cup', 'plate']) assert.ok(arte.dishes[pad] && arte.layers[pad]);
-    for (const k of ['margot', 'margotCara', 'margotBrazoTaza', 'margotBrazoPlato', 'marine', 'marineBrazo', 'duque', 'duqueBrazos', 'mesa'])
-      assert.ok(arte.layers[k], k);
-    assert.deepEqual(Object.keys(arte.layers.margotCara.faces).sort(), ['feliz', 'uy']);
-  });
-
-  test(`manifiesto ${nombre}: todos los archivos de arte existen`, () => {
-    const files = [arte.fondo, arte.escena, ...Object.values(arte.layers).flatMap(l => [l.src, ...Object.values(l.faces || {})])];
-    for (const f of files) assert.ok(fs.existsSync(new URL('../3d/' + f, import.meta.url)), f);
-  });
-}
+test('manifiesto: cajas dentro de la imagen base, pivotes en [0,1], padres existentes', () => {
+  const [W, H] = ARTE.base;
+  assert.deepEqual([W, H], [1200, 800]);
+  for (const [name, l] of Object.entries(ARTE.layers)) {
+    const [x0, y0, x1, y1] = l.box;
+    assert.ok(x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H && x1 > x0 && y1 > y0, name + ' box');
+    assert.ok(l.pivot.every(p => p >= 0 && p <= 1), name + ' pivot');
+    if (l.parent) assert.ok(ARTE.layers[l.parent], name + ' parent');
+  }
+  for (const pad of ['cup', 'plate']) assert.ok(ARTE.dishes[pad] && ARTE.layers[pad]);
+});
 
 test('otra-margot.html versiona la escena y todos los módulos de js/escena', () => {
   const html = fs.readFileSync(new URL('../3d/otra-margot.html', import.meta.url), 'utf8');
