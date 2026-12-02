@@ -1097,3 +1097,6 @@ Fuente: `claude/margoush_auditoria_priorizada_20261129.md` (Gemini + ChatGPT, ha
 - Arte provisorio: `margot_sheet.webp` + emojis/código. Los dibujos nuevos van en `3d/assets/shhh_*.webp`; al tenerlos, sumar su nombre al array `ART` de `shhh.html`.
 - Constantes de dificultad en `CFG` (arriba del script). QA: bot que compensa aguantó 40 s sin errores de consola en Chromium/Edge 1280×720 y 430×932 táctil emulado; no probado con dedo humano ni en Safari físico.
 - Rollback: `git revert` del commit de esta entrada.
+
+## 2026-12-01 · Diseño de ¡Otra, Margot!
+Dirección 2.5D aprobada. Diseño escrito y maqueta de referencia en docs/superpowers/specs. Revisión de especificación completa. Tanda documental. Rollback al estado previo de esta tanda mediante revert del commit de diseño (padre 28f60b0).
