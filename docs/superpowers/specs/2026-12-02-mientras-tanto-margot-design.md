@@ -1,6 +1,6 @@
-# «Mientras tanto, Margot…» · interludios de Margot dentro de la campaña
+# «Mientras tanto, Margot…» · los jefes de niñeros, interludios dentro de la campaña
 
-Fecha: 2026-12-02 · Estado: borrador para aprobar por Facu
+Fecha: 2026-12-02 · Estado: aprobado por Facu (con los cambios del 2/12: jefes niñeros y un minijuego distinto por jefe)
 
 ## Por qué
 ¡Otra, Margot! gusta, pero suelto se siente como un minijuego aparte. La campaña (*El rescate de Margot*, 4 actos + Acto 5) ya tiene historia, y en ella Margot está secuestrada. Lo juega la familia de Douge y Marine, de a una persona. La idea: entre actos, la cámara se va a Margot en cautiverio, que vuelve locos a sus secuestradores con un minijuego, y **lo que logre ayuda a su propio rescate**.
@@ -27,22 +27,24 @@ Fecha: 2026-12-02 · Estado: borrador para aprobar por Facu
 3. Las dos cosas: el 1 más un menú de rejuego. Queda como segunda etapa del 1.
 
 ## Cómo se juega
-Flujo de cada acto con interludio:
+**Tono (pedido de Facu):** antes de cada jefe, «Mientras tanto…»: el jefe hace de niñero de Margot y, para entretenerla, la pone a jugar. Margot lo deja agotado: cuanto mejor juegue, más cansado llega el jefe a la pelea. Humor bien evidente. **No siempre el mismo minijuego.**
 
 ```
 … fin de la calle del acto → mini-escena actual («pre_<jefe>»)
-→ CORTE «MIENTRAS TANTO…» (tarjeta de 2-3 s, salteable)
-→ ¡Otra, Margot! con el tema del acto y el secuestrador mirando
-→ tarjeta de resultado: nota + efecto en el jefe («¡Cepi quedó mareado! −30 % de vida»)
+→ CORTE «MIENTRAS TANTO…» (el jefe con Margot + frase de niñero, 2-3 s, salteable)
+→ minijuego del jefe, con el jefe mirando en una esquina
+→ tarjeta de resultado: nota + efecto («¡Lale quedó agotado! −20 % de vida»)
 → arena del jefe, que arranca con la vida que corresponde
 ```
 
-| Acto | Secuestrador | Tema | Dificultad |
+| Acto | Niñero | Minijuego | Estado |
 |---|---|---|---|
-| 2 (antes de Cepi) | Cepi | Sueños de papilla | Fácil |
-| 3 (antes de Lale) | Lale | Bajo presión | Media |
-| 4 (antes de Pinky) | Pinky | Rastro | Difícil |
-| 1 (Chaky) y 5 (Facu) | — | sin interludio en esta etapa | — |
+| 2 (antes de Cepi) | Cepi | **¡Otra, Margot!** (le da sonajero, chupete y mamadera; ella arma una banda). Tema *Sueños de papilla* | Existe, adaptar a modo interludio |
+| 3 (antes de Lale) | Lale | **Torre de medialunas** (balance): una medialuna se balancea arriba; un toque la suelta; tiene que caer sobre la torre; lo que sobresale se cae; la torre se tambalea. Lale se agarra la cabeza; manteca volando | **Nuevo** |
+| 4 (antes de Pinky) | Pinky | ¡Atajala, Margot! (penales) | Segunda etapa; mientras tanto ¡Otra, Margot! con *Rastro* o sin interludio |
+| 1 (Chaky) y 5 (Facu) | — | sin interludio (Chaky ya es duelo de baile) | — |
+
+**Torre de medialunas · reglas propuestas (a afinar al construir):** partida de ~45 s o hasta que la torre se cae 3 veces; puntaje por medialuna apilada y bonus por caída perfecta (centrada); la velocidad del balanceo sube cada 5 pisos; nota S–D por altura/precisión con los mismos umbrales de nota que ¡Otra, Margot!; mismo contrato `postMessage({ type: 'om:result', grade, score })`. Página propia `3d/torre-medialunas.html`, con modo suelto y modo `?interludio=lale`. Arte: medialuna/manteca dibujadas en SVG hasta tener Gemini; fondo del obrador de Le Blé si existe en `3d/assets`.
 
 **Premio según la nota** (el jefe tiene 30 de vida y pasa de fase a 20 y a 10):
 
