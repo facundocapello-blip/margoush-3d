@@ -2,6 +2,9 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-02 · Revertido el arte por recortes de ¡Otra, Margot!
+- Se probó la escena con 11 piezas de Gemini (commits 5e2f061 y 2bfa2b6) y Facu la rechazó: parecía un collage o una portada, no un juego. Se revirtió a 3338da0 (74b4977). Próximo: rediseño de la escena centrado en Margot, con estilo de baile tipo Big Chaky.
+
 ## Fuentes verificadas
 - Repositorio: https://github.com/facundocapello-blip/margoush-party (main).
 - README describe el minijuego Chupete Rush, no el juego de plataformas completo.
