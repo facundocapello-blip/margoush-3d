@@ -1107,3 +1107,9 @@ QA: 141/141 en npm test con Python aislado y dependencias de sprites. Chrome 128
 
 ## 2026-12-02 · Cierre para continuar en otro chat
 Versión 31b0893 desplegada con éxito. HTML remoto de portada y minijuego coincide con checkout; ensayo y partida HTTPS con siete imágenes cargadas y consola limpia. Segunda pasada completa tras ajuste visual: Chrome 660 puntos y Chromium táctil 220 puntos, con récord, revancha e interrupción verificados. Pendiente Safari físico. Facu pidió parecido a los dueños y autorizó generar desde fotos; todavía debe adjuntar las tres fotos. Próximo paso: comparación de retratos y aprobación del parecido, luego poses. Avisos de ilustración a sangre y poses ocultas revisados con excepciones locales de Impeccable; estilos históricos de campaña conservados.
+
+## 2026-12-02 · Las cucharitas de Margot
+
+- Tres poses aportadas por Facu en las cinco escenas. Arte publicado en 8e685dd. Rollback en estable-20261202-pre-poses-margot (5944c6c).
+- Chrome 1280×720, 500 puntos. Chromium táctil emulado 430×932, 300 puntos. Ensayo, taza y plato, partida, revancha y récord. Capturas revisadas y consola sin errores en ambas partidas. Safari físico pendiente.
+- 140 pruebas aprobadas, una omitida. Recursos totales 9.823.366 bytes. Pages desplegó la versión y sirvió el HTML actualizado con HTTP 200.
