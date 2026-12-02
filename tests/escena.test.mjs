@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { strike, rebound, Actor, toCss } from '../3d/js/escena/moves.js';
+import { cameraTransform, clampDt } from '../3d/js/escena/camera.js';
+
+test('strike: anticipación, contacto y rebote a cero', () => {
+  assert.ok(strike(0) === 0);
+  assert.ok(strike(0.2) < 0);
+  assert.ok(Math.abs(strike(0.4) - 1) < 1e-9);
+  assert.ok(Math.abs(strike(1)) < 1e-6);
+});
+
+test('rebound: 1 al inicio, 0 al final', () => {
+  assert.equal(rebound(0), 1);
+  assert.ok(Math.abs(rebound(1)) < 1e-9);
+});
+
+test('Actor limita a 6 movimientos activos', () => {
+  const a = new Actor('margot');
+  for (let i = 0; i < 10; i++) a.add(1, () => ({}), 0);
+  assert.equal(a.active, 6);
+});
+
+test('Actor compone movimientos: suma x, multiplica sx', () => {
+  const a = new Actor('marine');
+  a.add(1, () => ({ x: 5, sx: 1.1 }), 0);
+  a.add(1, () => ({ x: 3, sx: 1.1 }), 0);
+  const T = a.sample(0.5);
+  assert.equal(T.x, 8);
+  assert.ok(Math.abs(T.sx - 1.21) < 1e-9);
+  assert.equal(T.sy, 1);
+});
+
+test('Actor descarta movimientos vencidos y respeta los futuros', () => {
+  const a = new Actor('duque');
+  a.add(0.5, () => ({ y: 4 }), 0);
+  a.add(0.5, () => ({ y: 9 }), 10);
+  assert.equal(a.sample(1).y, 0);
+  assert.equal(a.active, 1);
+});
+
+test('toCss expresa x/y como % de la caja de la capa', () => {
+  const css = toCss({ x: 12, y: 0, rot: 0, sx: 1, sy: 1 }, [0, 0, 120, 80]);
+  assert.ok(css.includes('translate(10.000%'));
+});
+
+test('clampDt recorta saltos grandes (pestaña oculta)', () => {
+  assert.equal(clampDt(3), 0.05);
+  assert.equal(clampDt(0.016), 0.016);
+});
+
+test('cámara: movimiento reducido no mueve nada', () => {
+  assert.equal(cameraTransform({ t: 5, pulse: 1, punch: 1, shake: 1, playing: true, reduced: true }), 'none');
+  assert.notEqual(cameraTransform({ t: 5, pulse: 1, punch: 0, shake: 0, playing: true, reduced: false }), 'none');
+});
