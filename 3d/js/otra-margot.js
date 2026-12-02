@@ -4,6 +4,8 @@
 // su partitura y su dificultad. La lógica (createRound, buildSong) es pura y se prueba en
 // tests/otra-margot.test.mjs; la interfaz vive en install().
 
+import { BOSS_LINES, interludeReward } from './interlude.js';
+
 export const PERFECT = 0.07;
 export const GOOD = 0.14;
 export const FEVER_AT = 12;
@@ -393,6 +395,11 @@ function install() {
   const bestKey = id => 'margoush_otra_margot_v3_' + id;
   const q = new URLSearchParams(location.search).get('lang');
   let lang = (q || read(langKey)) === 'fr' ? 'fr' : 'es';
+  // Modo interludio (?interludio=cepi): tema fijo, tarjeta «Mientras tanto…», resultado al juego padre.
+  const bossId = new URLSearchParams(location.search).get('interludio');
+  const boss = BOSS_LINES[bossId] || null;
+  const bossArt = pose => 'assets/arena_' + bossId + '_' + pose + '.webp';
+  let rewardKey = '';
   let muted = false, mode = 'menu', song = BUILT[0], round = createRound(song.notes);
   let origin = 0, frame = 0, nextStep = 0, totalSteps = 0, intent = 0, wasFever = false, missRun = 0;
   let poseTimer = 0, judgeTimer = 0, lastCount = '', both = new Set(), recY = 0;
@@ -424,6 +431,26 @@ function install() {
     const el = $(id);
     if (el && el.textContent !== String(value)) el.textContent = value;
   }
+  function bossPose(pose) {
+    const img = $('boss').querySelector('img');
+    const next = bossArt(boss.poses[pose] || pose);
+    if (!img.src.endsWith(next)) img.src = next;
+  }
+  function bossTexts() {
+    $('intro-kicker').dataset.es = boss.card.kicker.es; $('intro-kicker').dataset.fr = boss.card.kicker.fr;
+    $('intro-line').dataset.es = '«' + boss.card.line.es + '»'; $('intro-line').dataset.fr = '«' + boss.card.line.fr + '»';
+    $('intro-go').dataset.es = boss.card.go.es; $('intro-go').dataset.fr = boss.card.go.fr;
+    $('intro-skip').dataset.es = boss.card.skip.es; $('intro-skip').dataset.fr = boss.card.skip.fr;
+    $('back').dataset.es = boss.back.es; $('back').dataset.fr = boss.back.fr;
+    $('intro-boss').src = bossArt('idle');
+    $('intro-boss').alt = boss.name;
+    for (const p of new Set(Object.values(boss.poses))) new Image().src = bossArt(p);
+  }
+  function sendResult(grade, score, skipped) {
+    const msg = { type: 'om:result', grade, score, skipped };
+    window.__omResult = msg;
+    if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*');
+  }
   function songList() {
     $('songs').replaceChildren(...BUILT.map(s => {
       const b = document.createElement('button');
@@ -445,6 +472,7 @@ function install() {
     document.documentElement.lang = lang;
     if ($('lang')) $('lang').value = lang;
     document.querySelectorAll('[data-es][data-fr]').forEach(el => { el.textContent = el.dataset[lang]; });
+    if (boss && rewardKey) { $('effect').dataset.es = boss.results[rewardKey].es; $('effect').dataset.fr = boss.results[rewardKey].fr; $('effect').textContent = $('effect').dataset[lang]; }
     document.querySelectorAll('[data-mute]').forEach(el => {
       const label = TEXT[lang][muted ? 'unmute' : 'mute'];
       el.title = label;
@@ -568,6 +596,15 @@ function install() {
     output('grade-line', TEXT[lang].grades[grade]);
     clearNotes();
     songList();
+    if (boss) {
+      const r = interludeReward(grade, false);
+      rewardKey = r.key;
+      bossPose(r.key);
+      $('effect').hidden = false;
+      $('back').hidden = false;
+      $('back').onclick = () => sendResult(grade, round.score, false);
+      language(lang);
+    }
     setMode('result');
     setPose({ S: 'cheer', A: 'cheer', B: 'idle', C: 'scared', D: 'cry' }[grade]);
   }
@@ -599,6 +636,7 @@ function install() {
     output('time', Math.max(0, Math.ceil(song.duration - t)) + 's');
     if (round.fever !== wasFever) {
       wasFever = round.fever;
+      if (boss) bossPose(wasFever ? 'hurt' : 'idle');
       if (wasFever) { stage.dataset.fever = '1'; band.fever(); setPose('cheer'); restart($('fever'), 'pop'); }
       else delete stage.dataset.fever;
     }
@@ -624,6 +662,7 @@ function install() {
     both = new Set(song.notes.filter(n => song.notes.some(o => o !== n && o.t === n.t)).map(n => n.i));
     totalSteps = song.bars.length * 16;
     nextStep = 0; wasFever = false; missRun = 0; lastCount = '';
+    if (boss) bossPose('idle');
     clearNotes();
     origin = band.now() + 0.15;
     measure();
@@ -670,7 +709,15 @@ function install() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
   window.addEventListener('pagehide', interrupt);
 
-  setMode('menu');
+  if (boss) {
+    stage.dataset.interlude = bossId;
+    $('boss').hidden = false;
+    $('intro-go').addEventListener('click', () => start(BUILT[0]));
+    $('intro-skip').addEventListener('click', () => sendResult('C', 0, true));
+    bossTexts();
+    bossPose('idle');
+    setMode('intro');
+  } else setMode('menu');
   language(lang);
   window.__otraMargot = { get round() { return round; }, get mode() { return mode; }, get song() { return song; }, songTime, start: i => start(BUILT[i]) };
 }

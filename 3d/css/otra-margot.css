@@ -20,7 +20,7 @@ button, select { font: inherit; color: inherit; cursor: pointer; border: 0; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-#stage { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+#stage { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; overflow: clip; isolation: isolate; }
 
 /* ---------- fondo: el café desenfocado que late con el ritmo ---------- */
 .bg {
@@ -267,3 +267,65 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; max-width: 420px; }
 .actions .primary { margin-top: 6px; }
 .ghost { margin-top: 6px; min-height: 58px; padding: 0 16px; border-radius: 16px; background: transparent; color: var(--deck); font-weight: 700; border: 2px solid #0d1f2730; }
+
+/* ---------- modo interludio (?interludio=cepi|lale): «Mientras tanto…» ---------- */
+[hidden] { display: none !important; }
+[data-mode="intro"] .hud { visibility: hidden; }
+[data-mode="intro"] .progress { visibility: hidden; }
+[data-mode="intro"] .track { visibility: hidden; }
+[data-mode="intro"] .arena { grid-template-rows: minmax(0, 1fr) 0; }
+[data-mode="intro"] .margot { animation: idle-bob 1s ease-in-out infinite; }
+[data-interlude] .brand { visibility: hidden; pointer-events: none; }
+[data-interlude] [data-screen="result"] .stats, [data-interlude] [data-screen="result"] .meta, [data-interlude] [data-screen="result"] .actions,
+[data-interlude] [data-screen="interrupted"] [data-menu], [data-interlude] #result-song { display: none; }
+[data-interlude] [data-screen="interrupted"] .actions { grid-template-columns: 1fr; }
+
+.intro {
+  position: absolute; z-index: 8; inset: 0; display: none; place-items: center; padding: 16px;
+  background: radial-gradient(90% 70% at 50% 45%, #0d1f2766, #0d1f27ee);
+}
+[data-mode="intro"] .intro { display: grid; }
+.comic {
+  position: relative; width: min(100%, 440px); display: grid; gap: 10px; justify-items: center; padding: 18px 18px 14px;
+  background: #ffe27a radial-gradient(#e8a92a55 1.4px, transparent 1.6px) 0 0 / 9px 9px;
+  color: var(--deck); border: 5px solid var(--deck); border-radius: 6px; transform: rotate(-1.2deg);
+  box-shadow: 8px 8px 0 #000b; animation: comic-in .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes comic-in { from { transform: rotate(-6deg) scale(.6); opacity: 0; } }
+.comic-kicker {
+  margin: -34px 0 0; padding: 8px 18px; background: var(--deck); color: #ffe27a; border: 3px solid #ffe27a; outline: 4px solid var(--deck);
+  font: italic 900 clamp(20px, 6vw, 28px)/1 "Avenir Next", system-ui, sans-serif; letter-spacing: .02em; transform: rotate(-2deg);
+}
+.comic-panel { position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); align-items: center; gap: 10px; }
+.comic-panel img { width: 100%; max-height: 220px; object-fit: contain; filter: drop-shadow(0 6px 0 #0004); }
+.bubble {
+  position: relative; margin: 0; padding: 14px 14px; border: 4px solid var(--deck); border-radius: 22px; background: #fff;
+  font: 800 clamp(17px, 5vw, 22px)/1.2 "Avenir Next", system-ui, sans-serif; text-align: center; overflow-wrap: anywhere;
+}
+.bubble::before { content: ""; position: absolute; left: -17px; top: 44%; width: 20px; height: 20px; background: #fff; border-left: 4px solid var(--deck); border-bottom: 4px solid var(--deck); transform: rotate(45deg); }
+.comic .primary { margin-top: 2px; }
+.comic-skip { min-height: 44px; padding: 0 20px; background: transparent; color: var(--deck); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* el niñero mira desde la esquina de arriba, sin tapar carriles ni HUD */
+.boss { position: absolute; z-index: 4; top: 2%; right: 2%; height: min(46%, 104px); aspect-ratio: 1; pointer-events: none; }
+.boss img { width: 100%; height: 100%; object-fit: contain; object-position: right top; filter: drop-shadow(0 4px 6px #0008); }
+[data-mode="play"][data-fever] .boss img { animation: boss-hit .3s steps(2) infinite; }
+@keyframes boss-hit { 50% { transform: translateX(-3px) rotate(-3deg); } }
+[data-mode="menu"] .boss, [data-mode="intro"] .boss { display: none; }
+.effect {
+  margin: 2px 0 0; padding: 10px 14px; border-radius: 14px; background: #ffe27a; border: 3px solid var(--deck); color: var(--deck);
+  font: 900 clamp(16px, 4.8vw, 20px)/1.2 "Avenir Next", system-ui, sans-serif; transform: rotate(-1deg); overflow-wrap: anywhere;
+}
+@media (min-aspect-ratio: 1/1) {
+  .boss { height: min(40%, 150px); right: 4%; }
+  .comic { width: 560px; }
+  .comic-panel { grid-template-columns: 38% 1fr; }
+  .comic-panel img { max-height: 190px; }
+}
+@media (max-height: 560px) {
+  .comic { padding: 12px; gap: 6px; }
+  .comic-panel img { max-height: 120px; }
+  .comic-kicker { margin-top: -26px; }
+}
+[data-interlude] .count { right: 26%; }
+[data-interlude] .fever { left: 38%; }

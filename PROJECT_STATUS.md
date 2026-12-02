@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-02 · Interludios «Mientras tanto, Margot…» (etapa 1: Cepi y Lale)
+- Antes de Cepi: tarjeta «Mientras tanto…» y ¡Otra, Margot! (`otra-margot.html?interludio=cepi`, tema Sueños de papilla, Cepi en la esquina idle → golpeado en fiebre → KO/mareado). Antes de Lale: minijuego nuevo **Torre de medialunas** (`torre-medialunas.html`, un toque, suelto o `?interludio=lale`).
+- La nota debilita al jefe (`3d/js/interlude.js`): S 24 · A 26 · B 28 · C/D/Saltar 30. Se abre en iframe sobre la campaña (`game.state = 'interlude'`), `bossHp` queda en el checkpoint; Reintentar/CONTINUAR no repiten el interludio. Prueba directa: `?probar=interludio-cepi` / `?probar=interludio-lale`.
+- QA: `npm test` 171/171; e2e `interludio_cepi`, `torre_medialunas`, `interludios_campana` y `probar` OK en Chromium 1280×720 y 430×932 táctil (emulado, no Safari físico), consola limpia. `checkpoint.e2e.mjs` ya fallaba antes de este cambio (timeout esperando 'francia').
+- Rollback: `git revert` de este commit (vuelve a 646d39f).
+
 ## 2026-12-02 · Revertido el arte por recortes de ¡Otra, Margot!
 - Se probó la escena con 11 piezas de Gemini (commits 5e2f061 y 2bfa2b6) y Facu la rechazó: parecía un collage o una portada, no un juego. Se revirtió a 3338da0 (74b4977). Próximo: rediseño de la escena centrado en Margot, con estilo de baile tipo Big Chaky.
 

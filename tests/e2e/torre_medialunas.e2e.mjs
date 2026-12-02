@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { launch, shot } from './harness.mjs';
+
+// Bot dentro de la página: mira el estado expuesto (window.__torre) y toca con eventos pointerdown reales.
+const BOT = ({ jitter, wild }) => {
+  const stage = document.getElementById('stage');
+  const tap = () => stage.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }));
+  let stop = false;
+  window.__botStop = () => { stop = true; };
+  const loop = () => {
+    if (stop) return;
+    requestAnimationFrame(loop);
+    const t = window.__torre;
+    if (t.mode !== 'play' || t.busy || t.game.over) return;
+    const dx = t.swingX() - t.top().x;
+    const target = wild ? 168 : jitter;
+    if (wild ? Math.abs(t.swingX()) > target : Math.abs(dx) < Math.max(2, jitter)) tap();
+  };
+  loop();
+};
+
+async function session(name, viewport, mobile, interlude) {
+  const { browser, page, errors } = await launch({ viewport, mobile });
+  const tag = `torre_${name}_${interlude ? 'int' : 'suelto'}`;
+  try {
+    await page.addInitScript(() => { window.__msgs = []; addEventListener('message', e => { if (e.data && e.data.type === 'om:result') window.__msgs.push(e.data); }); });
+    await page.goto('http://game.local/3d/torre-medialunas.html' + (interlude ? '?interludio=lale' : ''));
+    await page.waitForFunction(() => window.__torre);
+    await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => document.getElementById('stage').dataset.mode), interlude ? 'card' : 'cover');
+    await shot(page, tag + '_1_inicio');
+    if (!interlude) {
+      await page.locator('.lang-sel').first().selectOption('fr');
+      assert.equal(await page.locator('[data-screen="cover"] [data-play]').innerText(), 'Jouer');
+      await page.locator('.lang-sel').first().selectOption('es');
+    }
+    const play = page.locator('[data-mode] [data-play]:visible').first();
+    if (mobile) await play.tap(); else await play.click();
+    await page.waitForFunction(() => window.__torre.mode === 'play');
+    // un toque real (touch/Espacio) antes del bot
+    if (mobile) await page.touchscreen.tap(viewport.width / 2, viewport.height * 0.6); else await page.keyboard.press('Space');
+    // 1) bot fino hasta tener torre alta
+    await page.evaluate(BOT, { jitter: 5, wild: false });
+    await page.waitForFunction(() => window.__torre.game.floors.length >= 9 || window.__torre.game.over, null, { timeout: 40000 });
+    await page.waitForTimeout(500);
+    await shot(page, tag + '_2_torre_alta');
+    // 2) bot salvaje: provoca derrumbes
+    await page.evaluate(() => window.__botStop());
+    await page.evaluate(BOT, { jitter: 0, wild: true });
+    await page.waitForFunction(() => window.__torre.game.collapses >= 1 || window.__torre.game.over, null, { timeout: 30000 });
+    await page.waitForTimeout(450);
+    await shot(page, tag + '_3_derrumbe');
+    // 3) de nuevo fino hasta que termine por tiempo (o derrumbes)
+    await page.evaluate(() => window.__botStop());
+    await page.evaluate(BOT, { jitter: 5, wild: false });
+    await page.waitForFunction(() => window.__torre.mode === 'result', null, { timeout: 60000 });
+    await page.waitForTimeout(400);
+    await shot(page, tag + '_4_final');
+    const info = await page.evaluate(() => ({ g: document.getElementById('grade').textContent, s: window.__torre.game.score, c: window.__torre.game.collapses }));
+    console.log(tag, JSON.stringify(info));
+    assert.ok(info.s > 0 && info.c >= 1);
+    if (interlude) {
+      assert.equal(await page.locator('[data-screen="result"] .primary:visible').count(), 1);
+      await page.locator('[data-rescue]').click();
+      const msgs = await page.evaluate(() => window.__msgs);
+      assert.equal(msgs.length, 1);
+      assert.equal(msgs[0].type, 'om:result');
+      assert.ok('SABCD'.includes(msgs[0].grade) && msgs[0].skipped === false && msgs[0].score === info.s, JSON.stringify(msgs));
+    } else {
+      assert.ok(Number(await page.evaluate(() => localStorage.getItem('margoush_torre_medialunas_v1'))) > 0);
+    }
+  } finally { await browser.close(); }
+  assert.deepEqual(errors, [], tag + ' errores de consola: ' + errors.join(' | '));
+}
+
+async function skip(viewport, mobile) {
+  const { browser, page, errors } = await launch({ viewport, mobile });
+  try {
+    await page.addInitScript(() => { window.__msgs = []; addEventListener('message', e => { if (e.data && e.data.type === 'om:result') window.__msgs.push(e.data); }); });
+    await page.goto('http://game.local/3d/torre-medialunas.html?interludio=lale');
+    await page.waitForFunction(() => window.__torre);
+    await page.locator('[data-skip]').click();
+    await page.waitForTimeout(100);
+    assert.deepEqual(await page.evaluate(() => window.__msgs), [{ type: 'om:result', grade: 'C', score: 0, skipped: true }]);
+  } finally { await browser.close(); }
+  assert.deepEqual(errors, []);
+}
+
+const D = { width: 1280, height: 720 }, M = { width: 430, height: 932 };
+await Promise.all([
+  session('desk', D, false, false), session('desk', D, false, true),
+  session('mob', M, true, false), session('mob', M, true, true),
+  skip(D, false),
+]);
+console.log('torre e2e OK');

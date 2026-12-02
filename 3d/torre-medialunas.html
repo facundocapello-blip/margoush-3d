@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2a170a">
+  <title>Margot apila… · Torre de medialunas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="assets/arena_lale_fondo.webp">
+  <style>
+    :root { --gold:#ffd27a; --ink:#3b1d06; --paper:#fff4d6; --red:#e2452f; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin:0; height:100%; overflow:hidden; background:#2a170a; overscroll-behavior:none; }
+    body { font-family:"Trebuchet MS", "Segoe UI", system-ui, sans-serif; color:var(--paper); -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    #stage { position:fixed; inset:0; touch-action:none; overflow:hidden; }
+    #cv { position:absolute; inset:0; display:block; touch-action:none; }
+    .bar { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 8px calc(env(safe-area-inset-left) + 10px); pointer-events:none; }
+    .bar > * { pointer-events:auto; }
+    [data-mode="cover"] .bar, [data-mode="card"] .bar, [data-mode="sent"] .bar { display:none; }
+    .who { display:flex; align-items:center; gap:8px; background:rgba(40,20,6,.72); border:2px solid var(--gold); border-radius:999px; padding:3px 12px 3px 3px; pointer-events:none; }
+    .who img { width:42px; height:42px; border-radius:50%; object-fit:cover; object-position:50% 18%; background:#f7d9a4; border:2px solid var(--ink); }
+    .who b { font-size:14px; line-height:1.1; text-shadow:0 1px 0 var(--ink); }
+    .who small { display:block; font-size:11px; opacity:.85; }
+    .hud { display:flex; gap:12px; margin-left:auto; margin-right:96px; font-size:11px; text-transform:uppercase; letter-spacing:.04em; background:rgba(40,20,6,.72); border:2px solid var(--gold); border-radius:14px; padding:4px 12px; }
+    .hud div { text-align:center; } .hud b { text-transform:none; display:block; font-size:20px; color:var(--gold); letter-spacing:0; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .dots { display:flex; gap:4px; justify-content:center; height:20px; align-items:center; }
+    .dots i { width:12px; height:12px; border-radius:50%; background:#5d4a38; border:2px solid #2b1608; }
+    #collapses[data-n="1"] i:nth-child(1), #collapses[data-n="2"] i:nth-child(-n+2), #collapses[data-n="3"] i { background:var(--red); }
+    .mini { display:flex; gap:6px; position:absolute; right:calc(env(safe-area-inset-right) + 10px); top:calc(env(safe-area-inset-top) + 8px); z-index:3; }
+    button, select, .btn { font:inherit; }
+    .iconbtn, select.lang-sel { height:34px; min-width:34px; border-radius:10px; border:2px solid var(--gold); background:rgba(40,20,6,.8); color:var(--paper); font-weight:700; padding:0 8px; }
+    .iconbtn svg { width:18px; height:18px; display:block; margin:auto; }
+    .iconbtn[aria-pressed="true"] .waves { display:none; } .iconbtn .silent { display:none; } .iconbtn[aria-pressed="true"] .silent { display:inline; }
+    /* Lale en la esquina */
+    .lale { position:absolute; right:calc(env(safe-area-inset-right) + 6px); top:calc(env(safe-area-inset-top) + 52px); width:88px; pointer-events:none; z-index:2; }
+    .lale img { width:100%; display:block; filter:drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+    #lale-bubble { position:absolute; right:4px; top:100%; margin-top:-6px; width:max-content; max-width:150px; padding:6px 10px; border-radius:14px; background:#fff; color:var(--ink); font:900 14px/1.15 "Trebuchet MS",sans-serif; border:3px solid var(--ink); opacity:0; transform:scale(.7) rotate(-3deg); transition:.12s; text-align:center; }
+    #lale-bubble.on { opacity:1; transform:scale(1) rotate(-3deg); }
+    [data-mode="cover"] .lale, [data-mode="card"] .lale, [data-mode="sent"] .lale { display:none; }
+    /* pantallas */
+    .sheet { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(92vw,440px); max-height:92%; overflow:auto; display:none; text-align:center; padding:20px 18px 18px;
+      background:linear-gradient(#fff4d6,#ffe2a1); color:var(--ink); border:4px solid var(--ink); border-radius:20px; box-shadow:0 10px 0 rgba(0,0,0,.35), 0 0 0 3px var(--gold); z-index:4; }
+    [data-mode="cover"] [data-screen="cover"], [data-mode="card"] [data-screen="card"], [data-mode="result"] [data-screen="result"] { display:block; }
+    [data-mode="sent"] [data-screen="sent"] { display:block; }
+    .kicker { margin:0 0 4px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.7; font-weight:700; }
+    h1 { margin:0; font:900 38px/1 "Arial Black",Impact,sans-serif; color:var(--red); text-shadow:2px 2px 0 var(--ink); -webkit-text-stroke:1px var(--ink); }
+    h2 { margin:2px 0 8px; font:900 22px/1.1 "Arial Black",Impact,sans-serif; }
+    .sub { margin:6px 0 10px; font-weight:800; font-size:18px; }
+    .how { margin:8px 0 14px; font-size:15px; line-height:1.35; }
+    .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; align-items:center; }
+    .primary, .ghost { min-height:48px; padding:10px 22px; border-radius:14px; border:3px solid var(--ink); font-weight:900; font-size:18px; cursor:pointer; touch-action:manipulation; }
+    .primary { background:var(--red); color:#fff; box-shadow:0 4px 0 var(--ink); } .primary:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+    .ghost { background:#fff; color:var(--ink); box-shadow:0 4px 0 var(--ink); text-decoration:none; display:inline-flex; align-items:center; }
+    .meta { margin:12px 0 0; font-size:14px; } .meta b { font-size:18px; }
+    .toprow { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .toprow a { color:var(--ink); font-weight:800; text-decoration:none; } 
+    /* tarjeta comic */
+    [data-screen="card"] { background:#fff9e3; transform:translate(-50%,-50%) rotate(-1.2deg); }
+    [data-screen="card"] .banner { display:inline-block; background:var(--ink); color:var(--gold); font:900 20px/1 "Arial Black",Impact,sans-serif; padding:7px 14px; transform:rotate(-2deg); margin:-4px 0 8px; letter-spacing:.03em; }
+    .panel { position:relative; display:flex; align-items:flex-end; gap:6px; border:3px solid var(--ink); border-radius:10px; background:radial-gradient(circle at 30% 30%, #ffe9a8, #f2b45a); padding:10px 8px 0; min-height:200px; overflow:hidden; }
+    .panel::before { content:""; position:absolute; inset:0; background:repeating-radial-gradient(circle at 25% 80%, rgba(255,255,255,.18) 0 4px, transparent 4px 12px); opacity:.5; }
+    .panel img { position:relative; width:46%; max-width:170px; display:block; }
+    .panel .say { position:relative; flex:1; align-self:center; background:#fff; border:3px solid var(--ink); border-radius:18px; padding:10px 12px; font:900 17px/1.2 "Trebuchet MS",sans-serif; text-align:left; }
+    .panel .say::before { content:""; position:absolute; left:-14px; bottom:20px; border:9px solid transparent; border-right:14px solid var(--ink); }
+    .who2 { margin:8px 0 12px; font-weight:800; font-size:14px; }
+    /* resultado */
+    .grade { font:900 92px/1 "Arial Black",Impact,sans-serif; color:var(--red); text-shadow:3px 3px 0 var(--ink); -webkit-text-stroke:2px var(--ink); margin:0; }
+    .grade[data-g="S"] { color:#ffd21f; } .grade[data-g="A"] { color:#7ad94a; } .grade[data-g="B"] { color:#4cc6e0; }
+    .grade-line { margin:2px 0 2px; font:900 20px/1.15 "Trebuchet MS",sans-serif; } .grade-sub { margin:0 0 8px; font-size:14px; opacity:.85; }
+    .total { margin:6px 0; font-size:16px; } .total strong { font-size:30px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0 14px; }
+    .stats div { background:rgba(59,29,6,.1); border-radius:10px; padding:6px 2px; } .stats dt { font-size:11px; text-transform:uppercase; opacity:.7; } .stats dd { margin:0; font:900 20px/1.1 sans-serif; }
+    [data-interlude="1"] [data-standalone], [data-interlude="0"] [data-inter-only] { display:none !important; }
+    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    @media (max-width:640px) {
+      .bar { flex-wrap:wrap; padding-right:calc(env(safe-area-inset-right) + 100px); row-gap:6px; }
+      .who { padding-right:10px; } .who img { width:34px; height:34px; } .who b { font-size:13px; white-space:nowrap; } .who small { display:none; }
+      .hud { margin:0; width:calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)); margin-right:-90px; justify-content:space-around; gap:6px; padding:3px 8px; }
+      .hud b { font-size:18px; }
+      .lale { top:calc(env(safe-area-inset-top) + 112px); width:84px; }
+    }
+    @media (max-height:520px) { .sheet { padding:12px; } h1 { font-size:30px; } .grade { font-size:60px; } .panel { min-height:130px; } .how { margin:4px 0 8px; } }
+    @media (min-width:900px) { .lale { width:120px; top:64px; } #lale-bubble { font-size:16px; max-width:190px; } }
+  </style>
+</head>
+<body>
+  <main id="stage" data-mode="cover">
+    <canvas id="cv" aria-label="Torre de medialunas"></canvas>
+
+    <header class="bar">
+      <div class="who"><img id="margot-av" src="assets/arena_margot_cheer.webp" alt="" draggable="false"><div><b data-es="Margot apila…" data-fr="Margot empile…">Margot apila…</b><small data-es="Torre de medialunas" data-fr="Tour de croissants">Torre de medialunas</small></div></div>
+      <div class="hud" aria-live="off">
+        <div><span data-es="Puntos" data-fr="Points">Puntos</span><b id="score">0</b></div>
+        <div><span data-es="Pisos" data-fr="Étages">Pisos</span><b id="floors">0</b></div>
+        <div><span data-es="Tiempo" data-fr="Temps">Tiempo</span><b id="time">45s</b></div>
+        <div><span data-es="Derrumbes" data-fr="Chutes">Derrumbes</span><span class="dots" id="collapses" data-n="0" role="img"><i></i><i></i><i></i></span></div>
+      </div>
+    </header>
+    <div class="mini">
+      <button class="iconbtn" data-mute type="button" aria-label="Silenciar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="silent" d="m16 9 5 6m0-6-5 6"/></svg></button>
+      <select class="lang-sel" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
+    </div>
+
+    <div class="lale" aria-hidden="true"><img id="lale" src="assets/arena_lale_idle.webp" alt="" draggable="false"><div id="lale-bubble"></div></div>
+
+    <!-- portada (modo suelto) -->
+    <section class="sheet" data-screen="cover" data-standalone>
+      <div class="toprow"><a href="./index.html" data-es="‹ Volver" data-fr="‹ Retour">‹ Volver</a><span></span></div>
+      <p class="kicker" data-es="Le Blé · obrador" data-fr="Le Blé · fournil">Le Blé · obrador</p>
+      <h1 data-es="Margot apila…" data-fr="Margot empile…">Margot apila…</h1>
+      <p class="sub" data-es="Torre de medialunas" data-fr="Tour de croissants">Torre de medialunas</p>
+      <p class="how" data-es="Una medialuna se balancea arriba. Tocá la pantalla (o Espacio) para soltarla justo sobre la torre. Lo que sobresale se corta. ¡Centrada = PERFECTA!" data-fr="Un croissant se balance en haut. Touche l’écran (ou Espace) pour le lâcher pile sur la tour. Ce qui dépasse est coupé. Centré = PARFAIT !">Una medialuna se balancea arriba. Tocá la pantalla (o Espacio) para soltarla justo sobre la torre. Lo que sobresale se corta. ¡Centrada = PERFECTA!</p>
+      <div class="row"><button class="primary" data-play type="button" data-es="Jugar" data-fr="Jouer">Jugar</button></div>
+      <p class="meta"><span data-es="Récord" data-fr="Record">Récord</span> <b id="best">0</b></p>
+    </section>
+
+    <!-- tarjeta «Mientras tanto…» (modo interludio) -->
+    <section class="sheet" data-screen="card" data-inter-only>
+      <span class="banner" data-es="Mientras tanto…" data-fr="Pendant ce temps…">Mientras tanto…</span>
+      <div class="panel"><img src="assets/arena_lale_idle.webp" alt="" draggable="false"><p class="say" id="lale-line"></p></div>
+      <p class="who2" data-es="Margot apila medialunas en Le Blé." data-fr="Margot empile des croissants au Blé.">Margot apila medialunas en Le Blé.</p>
+      <div class="row"><button class="primary" data-play type="button" data-es="¡A apilar!" data-fr="On empile !">¡A apilar!</button><button class="ghost" data-skip type="button" data-es="Saltar" data-fr="Passer">Saltar</button></div>
+    </section>
+
+    <section class="sheet" data-screen="sent"><h2 data-es="…" data-fr="…">…</h2></section>
+
+    <!-- resultado -->
+    <section class="sheet" data-screen="result">
+      <p id="result-over" class="kicker"></p>
+      <div id="grade" class="grade" data-g="S">S</div>
+      <p id="grade-line" class="grade-line"></p>
+      <p id="grade-sub" class="grade-sub"></p>
+      <p class="total"><strong id="result-score">0</strong> <span data-es="puntos" data-fr="points">puntos</span></p>
+      <dl class="stats">
+        <div><dt data-es="Pisos" data-fr="Étages">Pisos</dt><dd id="r-floors">0</dd></div>
+        <div><dt data-es="Perfectas" data-fr="Parfaites">Perfectas</dt><dd id="r-perfect">0</dd></div>
+        <div><dt data-es="Precisión" data-fr="Précision">Precisión</dt><dd id="r-acc">0%</dd></div>
+      </dl>
+      <div class="row">
+        <button class="primary" data-rescue data-inter-only type="button" data-es="Volver al rescate" data-fr="Retour au sauvetage">Volver al rescate</button>
+        <button class="primary" data-play data-standalone type="button" data-es="Otra vez" data-fr="Encore">Otra vez</button>
+        <a class="ghost" data-standalone href="./index.html" data-es="Volver" data-fr="Retour">Volver</a>
+      </div>
+      <p class="meta" data-standalone><span data-es="Récord" data-fr="Record">Récord</span> <b id="best2"></b></p>
+    </section>
+  </main>
+  <script type="module" src="js/torre-medialunas.js"></script>
+</body>
+</html>

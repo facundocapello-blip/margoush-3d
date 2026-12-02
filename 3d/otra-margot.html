@@ -7,7 +7,7 @@
   <title>¡Otra, Margot! · Le Concept</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="image" href="assets/arena_margot_papilla.webp">
-  <link rel="stylesheet" href="css/otra-margot.css?v=8e8a48bd4a">
+  <link rel="stylesheet" href="css/otra-margot.css?v=0e3d8015a4">
 </head>
 <body>
   <main id="stage" data-mode="menu">
@@ -39,6 +39,7 @@
           <img class="pose cry" src="assets/arena_margot_hero.webp" alt="" draggable="false">
         </div>
         <div id="count" class="count" aria-live="polite"></div>
+        <div id="boss" class="boss" aria-hidden="true" hidden><img alt="" draggable="false"></div>
         <div id="fever" class="fever" data-es="¡FIEBRE DE PAPILLA! ×2" data-fr="FIÈVRE DE PURÉE ! ×2">¡FIEBRE DE PAPILLA! ×2</div>
       </div>
 
@@ -47,6 +48,18 @@
         <div id="highway" class="highway"></div>
       </div>
     </div>
+
+    <section class="intro" data-screen="intro">
+      <div class="comic">
+        <p id="intro-kicker" class="comic-kicker"></p>
+        <div class="comic-panel">
+          <img id="intro-boss" alt="" draggable="false">
+          <p id="intro-line" class="bubble"></p>
+        </div>
+        <button id="intro-go" class="primary" type="button"></button>
+        <button id="intro-skip" class="comic-skip" type="button"></button>
+      </div>
+    </section>
 
     <section class="sheet" data-screen="menu">
       <p class="kicker" data-es="Le Concept · ritmo" data-fr="Le Concept · rythme">Le Concept · ritmo</p>
@@ -61,6 +74,7 @@
       <p id="result-song" class="kicker"></p>
       <div id="grade" class="grade">S</div>
       <p id="grade-line" class="grade-line"></p>
+      <p id="effect" class="effect" hidden></p>
       <p class="total"><strong id="result-score">0</strong> <span data-es="puntos" data-fr="points">puntos</span></p>
       <dl class="stats">
         <div><dt data-es="Perfectos" data-fr="Parfaits">Perfectos</dt><dd id="r-perfect">0</dd></div>
@@ -69,6 +83,7 @@
         <div><dt data-es="Combo máx." data-fr="Combo max.">Combo máx.</dt><dd id="r-combo">0</dd></div>
       </dl>
       <p class="meta"><span data-es="Récord en este equipo" data-fr="Record sur cet appareil">Récord en este equipo</span> <b id="best">0</b></p>
+      <button id="back" class="primary back" type="button" hidden></button>
       <div class="actions"><button class="primary" data-again type="button" data-es="¡Otra!" data-fr="Encore !">¡Otra!</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button></div>
     </section>
 
@@ -90,6 +105,6 @@
   }
 }
   </script>
-  <script type="module" src="js/otra-margot.js?v=e005f37dcf"></script>
+  <script type="module" src="js/otra-margot.js?v=bea28e3378"></script>
 </body>
 </html>

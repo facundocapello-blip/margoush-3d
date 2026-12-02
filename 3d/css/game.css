@@ -1209,3 +1209,6 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
   .pf-vip { display: none; }
   .pf-play { height: 52px; font-size: 26px; }
 }
+
+/* Interludio «Mientras tanto…»: ¡Otra, Margot! a pantalla completa sobre la campaña */
+#interlude-frame { position: fixed; inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; border: 0; z-index: 90; background: #100a1e; }

@@ -30,6 +30,7 @@ import { tr, fillText, translateDom, setLang, getLang, onLangChange } from './i1
 import { isReducedMotion, setReducedMotion } from './feedback.js';
 import { createMargot } from './margot.js';
 import { SpriteActor } from './sprites.js';
+import { interludeReward } from './interlude.js';
 
 const freshWaves = () => Object.fromEntries(WAVES.map(w => [w.id, 'idle']));
 
@@ -280,8 +281,9 @@ const CHECKPOINTS = {
   francia: { label: 'ACTO 3 · PARÍS (BOULANGERIE)', short: 'París' },
   boss:    { label: '¡LLEGASTE AL HANGAR VIP!', short: 'Hangar · BIG CHAKY' }
 };
-function saveCheckpoint(id) {
+function saveCheckpoint(id, bossHp = null) {
   game.checkpoint = { id, heroId: game.heroId, score: game.score?.total ?? 0, time: Math.round(game.time || 0) };
+  if (bossHp != null) game.checkpoint.bossHp = bossHp;
   if (PROBAR) return;
   try { localStorage.setItem(CP_KEY, JSON.stringify(game.checkpoint)); } catch (_) {}
 }
@@ -378,7 +380,7 @@ function resumeAt(cp) {
   }
   if (id === 'cepi') {
     game.chakyDone = true;
-    spawnCepi();
+    spawnCepi({ hp: cp.bossHp ?? null });
     return;
   }
   world.border?.raise?.();
@@ -400,7 +402,7 @@ function resumeAt(cp) {
     clearWavesBefore(WAVES.findIndex(w => w.id === 'boulevard-2'));
     p.set(206, 0, 0);
     updateCamera(0, true);
-    spawnLale();
+    spawnLale({ hp: cp.bossHp ?? null });
     return;
   }
   game.laleDone = true;
@@ -468,9 +470,9 @@ function endIntro() {
   input.reset();
   if (kind === 'pre_chaky') { spawnBoss(); return; }
   if (kind === 'post_chaky') { startChaseRun(); return; }
-  if (kind === 'pre_cepi' || kind === 'byd') { spawnCepi(); return; }
+  if (kind === 'pre_cepi' || kind === 'byd') { openInterlude('cepi', hp => spawnCepi({ hp })); return; }
   if (kind === 'post_cepi') { enterAct3Street(); return; }
-  if (kind === 'pre_lale') { spawnLale(); return; }
+  if (kind === 'pre_lale') { openInterlude('lale', hp => spawnLale({ hp })); return; }
   if (kind === 'post_lale') { enterAct4Street(); return; }
   if (kind === 'pre_pinky') { spawnPinky(); return; }
   if (kind === 'post_pinky') { spawnFacu(); return; }
@@ -511,6 +513,31 @@ function startBydLevel() {
   continueTransition(wait, () => game.bonus.start());
 }
 game.startBydLevel = startBydLevel;
+// Interludio «Mientras tanto…»: ¡Otra, Margot! en un iframe a pantalla completa; la campaña queda congelada debajo.
+// Al terminar (om:result) se quita el iframe y done(hp) arranca al jefe con la vida que ganó Margot.
+function openInterlude(boss, done) {
+  input.reset();
+  game.state = 'interlude';
+  audio.pauseMusic();
+  const frame = document.createElement('iframe');
+  frame.id = 'interlude-frame';
+  frame.setAttribute('allow', 'autoplay');
+  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
+  const onMsg = (ev) => {
+    if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'om:result') return;
+    removeEventListener('message', onMsg);
+    frame.remove();
+    const { hp } = interludeReward(ev.data.grade, !!ev.data.skipped);
+    game.interludeHp = hp;
+    input.reset();
+    last = 0;
+    audio.resumeMusic();
+    done(hp);
+  };
+  addEventListener('message', onMsg);
+  document.body.appendChild(frame);
+}
+game.openInterlude = openInterlude;
 // Mini-escena cinematográfica entre nivel y jefe o pase de posta (salteable con 1 toque; en ?probar= entra directo)
 function playMiniScene(kind, fallback) {
   if (PROBAR) { fallback(); return; }
@@ -762,7 +789,7 @@ function spawnCepi({ instant = false, hp = null } = {}) {
     if (hp != null) { game.arenaCepi.logic._setHp(hp); game.arenaCepi.syncBar?.(); }
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'cepi') saveCheckpoint('cepi');
+  if (game.checkpoint?.id !== 'cepi') saveCheckpoint('cepi', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.cepi.label, wait });
 }
@@ -778,7 +805,7 @@ function spawnLale({ instant = false, hp = null } = {}) {
     if (hp != null) { game.arenaLale.logic._setHp(hp); game.arenaLale.syncBar?.(); }
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'lale') saveCheckpoint('lale');
+  if (game.checkpoint?.id !== 'lale') saveCheckpoint('lale', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.lale.label, wait });
 }
@@ -922,6 +949,8 @@ const QUICK_TESTS = {
   'chaky-cartel': { stage: 'galpon', bossHp: 21 },
   'chaky-enojado': { stage: 'galpon', bossHp: 11 },
   cepi: { run: () => spawnCepi({ instant: true }) },
+  'interludio-cepi': { run: () => openInterlude('cepi', hp => spawnCepi({ instant: true, hp })) },
+  'interludio-lale': { run: () => openInterlude('lale', hp => spawnLale({ instant: true, hp })) },
   'cepi-duelo': { run: () => spawnCepi({ instant: true, hp: 20 }) },
   'cepi-carton': { run: () => spawnCepi({ instant: true, hp: 10 }) },
   lale: { run: () => spawnLale({ instant: true }) },

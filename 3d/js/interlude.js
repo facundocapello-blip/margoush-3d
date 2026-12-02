@@ -1,0 +1,56 @@
+// Interludios «Mientras tanto…»: el secuestrador hace de niñero de Margot y la pone a jugar.
+// Módulo puro (sin DOM): premio según la nota, textos ES/FR y poses por jefe.
+// Lo usan ¡Otra, Margot! (3d/js/otra-margot.js), la torre de medialunas y la campaña.
+
+// Vida con la que arranca el jefe (tiene 30; pasa de fase a 20 y a 10).
+export const INTERLUDE_HP = { S: 24, A: 26, B: 28, C: 30, D: 30 };
+export const FULL_HP = 30;
+
+const KEY_OF = { S: 'ko', A: 'mareado', B: 'aturdido', C: 'intento', D: 'intento' };
+
+// grade: 'S'..'D'; skipped: true si el jugador salteó el interludio (cuenta como intento, sin premio).
+export function interludeReward(grade, skipped = false) {
+  if (skipped || !(grade in INTERLUDE_HP)) return { hp: FULL_HP, key: 'intento' };
+  return { hp: INTERLUDE_HP[grade], key: KEY_OF[grade] };
+}
+
+// Porcentaje de vida que se le saca al jefe (para el cartel).
+export const lifeCut = hp => Math.round((1 - hp / FULL_HP) * 100);
+
+// Poses del jefe (assets/arena_<jefe>_<pose>.webp): reposo, golpeado (fiebre) y la del final según el premio.
+export const BOSS_LINES = {
+  cepi: {
+    name: 'Cepi',
+    poses: { idle: 'idle', hurt: 'hurt', ko: 'ko', mareado: 'stun', aturdido: 'idle', intento: 'idle' },
+    card: {
+      kicker: { es: 'Mientras tanto…', fr: 'Pendant ce temps…' },
+      line: { es: '¿Esta nena no se cansa nunca?', fr: 'Cette petite ne se fatigue jamais ?' },
+      go: { es: '¡A molestar!', fr: 'Au charbon !' },
+      skip: { es: 'Saltar', fr: 'Passer' },
+    },
+    results: {
+      ko: { es: '¡Cepi quedó KO de los nervios! −20 % de vida', fr: 'Cepi est K.O. à force de nerfs ! −20 % de vie' },
+      mareado: { es: '¡Lo dejó mareado! −13 % de vida', fr: 'Il en a la tête qui tourne ! −13 % de vie' },
+      aturdido: { es: 'Cepi quedó medio aturdido. −7 % de vida', fr: 'Cepi est un peu sonné. −7 % de vie' },
+      intento: { es: 'Margot lo intentó… Cepi sigue fresco como una lechuga', fr: 'Margot a essayé… Cepi est frais comme un gardon' },
+    },
+    back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
+  },
+  lale: {
+    name: 'Lale',
+    poses: { idle: 'idle', hurt: 'hurt', ko: 'ko', mareado: 'floured', aturdido: 'idle', intento: 'idle' },
+    card: {
+      kicker: { es: 'Mientras tanto…', fr: 'Pendant ce temps…' },
+      line: { es: '¡Mis medialunas, Margot! ¡Me dejás sin manteca!', fr: 'Mes croissants, Margot ! Tu me laisses sans beurre !' },
+      go: { es: '¡A amasar!', fr: 'À la pâte !' },
+      skip: { es: 'Saltar', fr: 'Passer' },
+    },
+    results: {
+      ko: { es: '¡Lale quedó KO, tirado sobre la manteca! −20 % de vida', fr: 'Lale est K.O., écroulé sur le beurre ! −20 % de vie' },
+      mareado: { es: '¡Lo dejó mareado y enharinado! −13 % de vida', fr: 'Il est étourdi et tout enfariné ! −13 % de vie' },
+      aturdido: { es: 'Lale quedó medio aturdido. −7 % de vida', fr: 'Lale est un peu sonné. −7 % de vie' },
+      intento: { es: 'Margot lo intentó… Lale sigue entero, con manteca y todo', fr: 'Margot a essayé… Lale est intact, beurre compris' },
+    },
+    back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
+  },
+};
