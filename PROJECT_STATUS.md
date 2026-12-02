@@ -1128,3 +1128,11 @@ QA en Chrome 1280×720 y Chromium táctil 430×932: partida, revancha, interrupc
 
 ## 2026-12-02 · Legibilidad de los rótulos del HUD
 Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calculado. Dos hallazgos corregidos sin excepciones. Chrome 1280×720 y Chromium táctil 430×932: partida, récord y revancha, 400 puntos en ambos. Capturas de golpes dobles revisadas. 140 pruebas aprobadas y una omitida. Safari físico pendiente. Versión 09cbd0a, rollback estable-20261202-pre-rotulos (64e4088).
+
+## Actualización 2026-12-02 · Prueba «escena viva» de ¡Otra, Margot! (Claude)
+- Crítica de diseño: la escena era una foto fija que se cambiaba por otras fotos enteras en cada golpe (0,32 s); las poses de Marine y Duque casi no cambian. Detalle en el doc del proyecto claude.ai `margoush_critica_otra_margot_20261202`.
+- Facu eligió la opción A: personajes en capas animadas en código (2.5D), taza y plato posiblemente en 3D con Three.js.
+- Prueba descartable en página aparte: `3d/otra-margot-prueba.html` + `3d/js/otra-margot-escena.js` + `3d/assets/otra-margot/prueba/` (recortes hechos con rembg de escena.webp; el fondo es el original suavizado, por eso se ve un halo borroso cuando se mueven). No toca `otra-margot.html` ni su lógica: escucha los atributos que ya escribe el juego.
+- QA: Chromium emulado 430×932 táctil y 1280×720; frases 1 y 2 jugadas, remate de Duque, +100/+60, sin errores de consola. No es Safari físico. `npm test` 141/141.
+- Rollback: borrar los tres archivos de la prueba (o `git revert c5b07e0`).
+- Siguiente: diseño corto para aprobar + ZIP de prompts para Gemini (fondo limpio sin gente, personajes sin fondo, brazos aparte).
