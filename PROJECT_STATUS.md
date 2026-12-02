@@ -1125,3 +1125,6 @@ QA: 140 pruebas aprobadas y una omitida. Partida, revancha y récord en Chrome d
 HUD en la barra superior, carta crema y secuencia con la vajilla del juego. Borde ámbar en el pulso activo, instrumento esperado al equivocarse dentro de la ventana y círculo vacío al omitir una nota. ES/FR.
 Versión df1ec9c en main. Rollback estable-20261202-pre-carta (6fe8c52).
 QA en Chrome 1280×720 y Chromium táctil 430×932: partida, revancha, interrupción y récord local (160 y 380 puntos). Capturas revisadas. Verificación específica en la primera frase: Perfecto, Era plato y omisión. Suite: 140 aprobadas, una omitida. Safari físico pendiente.
+
+## 2026-12-02 · Legibilidad de los rótulos del HUD
+Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calculado. Dos hallazgos corregidos sin excepciones. Chrome 1280×720 y Chromium táctil 430×932: partida, récord y revancha, 400 puntos en ambos. Capturas de golpes dobles revisadas. 140 pruebas aprobadas y una omitida. Safari físico pendiente. Versión 09cbd0a, rollback estable-20261202-pre-rotulos (64e4088).
