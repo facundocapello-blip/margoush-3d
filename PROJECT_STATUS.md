@@ -1119,3 +1119,9 @@ Versión 31b0893 desplegada con éxito. HTML remoto de portada y minijuego coinc
 Marine y Douge acompañan las tres poses de Margot en el nuevo café. La taza y el plato de la fila superior sirven para la escena y los botones. Encuadre vertical ajustado para las tres caras.
 Arte 3d64b0e. Rollback estable-20261202-pre-arte-concept (ebff1ac). Recursos totales 9.776.626 bytes.
 QA: 140 pruebas aprobadas y una omitida. Partida, revancha y récord en Chrome de escritorio 1280×720 (400 puntos) y Chromium táctil emulado 430×932 (460 puntos). Capturas revisadas. Pages HTTP 200, siete imágenes cotejadas por SHA-256 y ensayo con los dos controles sin errores de consola. Pendiente Safari físico.
+
+## 2026-12-02 · Carta de Le Concept
+
+HUD en la barra superior, carta crema y secuencia con la vajilla del juego. Borde ámbar en el pulso activo, instrumento esperado al equivocarse dentro de la ventana y círculo vacío al omitir una nota. ES/FR.
+Versión df1ec9c en main. Rollback estable-20261202-pre-carta (6fe8c52).
+QA en Chrome 1280×720 y Chromium táctil 430×932: partida, revancha, interrupción y récord local (160 y 380 puntos). Capturas revisadas. Verificación específica en la primera frase: Perfecto, Era plato y omisión. Suite: 140 aprobadas, una omitida. Safari físico pendiente.
