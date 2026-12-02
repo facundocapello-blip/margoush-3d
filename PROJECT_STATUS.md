@@ -1100,3 +1100,7 @@ Fuente: `claude/margoush_auditoria_priorizada_20261129.md` (Gemini + ChatGPT, ha
 
 ## 2026-12-01 · Diseño de ¡Otra, Margot!
 Dirección 2.5D aprobada. Diseño escrito y maqueta de referencia en docs/superpowers/specs. Revisión de especificación completa. Tanda documental. Rollback al estado previo de esta tanda mediante revert del commit de diseño (padre 28f60b0).
+
+## 2026-12-02 · ¡Otra, Margot! jugable
+Publicado el prototipo de ritmo para jugar en un mismo dispositivo. Implementación a4dfde1, ajuste de favicon y respuesta visual 17451bb. Acceso por portada y por /3d/otra-margot.html. Rollback anterior a la tanda: tag estable-20261201-pre-otra-margot (ac14951).
+QA: 141/141 en npm test con Python aislado y dependencias de sprites. Chrome 1280×720 (320 puntos) y Chromium táctil 430×932 (360 puntos): menú, ensayo, partida completa, récord persistente, revancha, interrupción y consola sin errores. Horizontal 932×430 y compacto 360×640 revisados. Siete WebP, 561.182 bytes; total de assets 9.890.607 bytes. Pendientes: Safari físico y retratos con fotos aportadas por Facu.
