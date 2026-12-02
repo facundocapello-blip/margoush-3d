@@ -3,7 +3,7 @@
 import { strike, rebound, toCss } from './escena/moves.js';
 import { cameraTransform, clampDt } from './escena/camera.js';
 import { createRig } from './escena/rig.js';
-import { ARTE } from './escena/otra-margot-arte.js';
+import { ARTE, ARTE_V } from './escena/otra-margot-arte.js';
 
 const BEAT = 60 / 96;
 const GOLD = '#ffd27a';
@@ -14,12 +14,19 @@ function install() {
   const frame = stage?.querySelector('.frame');
   if (!frame) return;
   document.body.classList.add('escena-viva');
+  // composición según la orientación: vertical (celular) u horizontal; si cambia, se rearma la escena en el menú
+  const portrait = matchMedia('(max-aspect-ratio: 1/1)');
+  const arte = portrait.matches ? ARTE_V : ARTE;
+  portrait.addEventListener('change', () => {
+    const rearm = () => { if (portrait.matches !== (arte === ARTE_V)) location.reload(); };
+    if (stage.dataset.mode !== 'play') rearm(); else stage.addEventListener('om:mode', rearm, { once: true });
+  });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => motion.matches;
-  const { rig, cam, actors, fx, setFace } = createRig(frame, ARTE, { reduced });
+  const { rig, cam, actors, fx, setFace } = createRig(frame, arte, { reduced });
   let shake = 0, punch = 0, attract = 0;
 
-  const dishAt = pad => ARTE.dishes[pad] || ARTE.dishes.cup;
+  const dishAt = pad => arte.dishes[pad] || arte.dishes.cup;
   const move = (name, dur, fn) => actors[name]?.add(dur, fn);
   const face = (name, f, ms) => { setFace(name, f); setTimeout(() => setFace(name, null), ms); };
 
@@ -32,9 +39,12 @@ function install() {
         const k = shape(u);
         return { rot: 5 * dir * k, y: 10 * k, sx: 1 + 0.05 * k, sy: 1 - 0.07 * k };
       });
+      // el brazo con cuchara baja de verdad sobre la pieza (hombro como pivote)
+      move(pad === 'cup' ? 'margotBrazoTaza' : 'margotBrazoPlato', player ? 0.42 : 0.5, u => ({ rot: dir * 22 * shape(u) }));
     }
     if (actor === 'marine') {
       move('marine', 0.55, u => { const k = rebound(u); return { rot: 4 * k, x: 10 * k, y: 4 * k }; });
+      move('marineBrazo', 0.55, u => ({ rot: (pad === 'cup' ? -1 : 1) * 12 * rebound(u) }));
       move('margot', 0.6, u => ({ rot: 2 * dir * rebound(u) * 0.5 })); // Margot mira
     }
     const amp = actor === 'margot' ? 1 : 0.6;
@@ -58,15 +68,16 @@ function install() {
       const k = strike(u, 0.25);
       return { y: -22 * k, rot: -4 * k, sx: 1 + 0.03 * k, sy: 1 + 0.03 * k };
     });
-    const [tx, ty] = ARTE.tray;
+    move('duqueBrazos', 0.9, u => ({ y: -14 * strike(u, 0.25), rot: 2 * strike(u, 0.25) }));
+    const [tx, ty] = arte.tray;
     fx.ring(tx, ty, '#ffe9a8', 2, 0.12);
     setTimeout(() => { fx.sparks(tx, ty - 10, 22, [GOLD, '#fff5df', '#8de4d8'], 1.3); shake = 1; punch = 1; }, 120);
     celebrate(0.9);
-    face('margot', 'feliz', 1000);
+    face('margotCara', 'feliz', 1000);
   }
   function oops() {
     move('margot', 0.5, u => ({ rot: 3 * Math.sin(u * 28) * (1 - u), y: 3 * (1 - u) }));
-    face('margot', 'uy', 500);
+    face('margotCara', 'uy', 500);
   }
 
   // ---------- escucha al juego ----------
@@ -96,12 +107,12 @@ function install() {
     if (rig.hidden) return;
     const f = frame.getBoundingClientRect(), r = rig.getBoundingClientRect();
     if (!r.width || !f.width) return;
-    const [W, H] = ARTE.base;
+    const [W, H] = arte.base;
     const k = r.width / W;
     let top = Infinity;
     for (const pad of ['cup', 'plate']) {
-      const [cx, cy] = ARTE.dishes[pad];
-      const [x0, y0, x1, y1] = ARTE.layers[pad].box;
+      const [cx, cy] = arte.dishes[pad];
+      const [x0, y0, x1, y1] = arte.layers[pad].box;
       const w = Math.max(88, (x1 - x0) * k * 0.85), h = Math.max(88, (y1 - y0) * k * 0.85);
       const px = r.left - f.left + cx * k, py = r.top - f.top + cy * k;
       const left = Math.min(Math.max(px - w / 2, 6), f.width - 6 - w);
@@ -170,6 +181,7 @@ function install() {
         base.rot -= 2.5 * w; base.y -= 4 * w;
       }
       if (name === 'duque' && playing && !still) base.y -= 2 * pulse;
+      if (a.def.rest) base.rot += a.def.rest;
       a.el.style.transform = toCss(a.sample(t, base), a.def.box);
     }
 
