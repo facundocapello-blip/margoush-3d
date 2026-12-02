@@ -5,6 +5,11 @@ Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antigu
 ## 2026-12-02 · Revertido el arte por recortes de ¡Otra, Margot!
 - Se probó la escena con 11 piezas de Gemini (commits 5e2f061 y 2bfa2b6) y Facu la rechazó: parecía un collage o una portada, no un juego. Se revirtió a 3338da0 (74b4977). Próximo: rediseño de la escena centrado en Margot, con estilo de baile tipo Big Chaky.
 
+## 2026-12-02 · ¡Otra, Margot! rediseñado: «Pump de vajilla»
+- Lectura pura: notas que bajan por 2 carriles (taza/plato) hasta receptores; juicio PERFECTO/BIEN/¡UPS!, combo, fiebre ×2 (combo 12), nota final S–D, récord local `margoush_otra_margot_v2_best`. Margot sola, con 4 poses (papilla, festejo, susto, llanto). Música sintetizada 120 BPM. ES/FR.
+- QA: `npm test` 153/153; bot que toca con eventos reales en Chromium 1280×720 y 430×932 táctil (emulado, no Safari físico): partida completa, fallas, llanto, fiebre y resultado; consola limpia.
+- Rollback: `git revert` de este commit (vuelve a 6b02ee9).
+
 ## Fuentes verificadas
 - Repositorio: https://github.com/facundocapello-blip/margoush-party (main).
 - README describe el minijuego Chupete Rush, no el juego de plataformas completo.
