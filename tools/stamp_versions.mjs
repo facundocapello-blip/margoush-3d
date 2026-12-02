@@ -30,7 +30,16 @@ export function stampedHtml(html) {
 }
 
 export function stampedOtraMargot(html) {
-  return html.replace(/(href|src)="((?:css|js)\/otra-margot\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
+  const eol = html.includes('\r\n') ? '\r\n' : '\n';
+  const dir = path.join(DIR, 'js', 'escena');
+  const imports = {};
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) {
+    imports['./js/escena/' + f] = './js/escena/' + f + '?v=' + hash(path.join(dir, f));
+  }
+  const map = ('<script type="importmap">\n' + JSON.stringify({ imports }, null, 2) + '\n  </script>').replace(/\n/g, eol);
+  html = html.replace(/\s*<script type="importmap">[\s\S]*?<\/script>/, '');
+  html = html.replace(/(\s*)(<script type="module")/, (_, sp, tag) => eol + '  ' + map + eol + '  ' + tag);
+  return html.replace(/(href|src)="((?:css|js)\/otra-margot(?:-escena)?\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
     (_, attr, file) => `${attr}="${file}?v=${hash(path.join(DIR, file))}"`);
 }
 

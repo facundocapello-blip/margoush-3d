@@ -53,3 +53,29 @@ test('cámara: movimiento reducido no mueve nada', () => {
   assert.equal(cameraTransform({ t: 5, pulse: 1, punch: 1, shake: 1, playing: true, reduced: true }), 'none');
   assert.notEqual(cameraTransform({ t: 5, pulse: 1, punch: 0, shake: 0, playing: true, reduced: false }), 'none');
 });
+
+import fs from 'node:fs';
+import { ARTE } from '../3d/js/escena/otra-margot-arte.js';
+import { stampedOtraMargot } from '../tools/stamp_versions.mjs';
+
+test('manifiesto: cajas dentro de la imagen base, pivotes en [0,1], padres existentes', () => {
+  const [W, H] = ARTE.base;
+  assert.deepEqual([W, H], [1200, 800]);
+  for (const [name, l] of Object.entries(ARTE.layers)) {
+    const [x0, y0, x1, y1] = l.box;
+    assert.ok(x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H && x1 > x0 && y1 > y0, name + ' box');
+    assert.ok(l.pivot.every(p => p >= 0 && p <= 1), name + ' pivot');
+    if (l.parent) assert.ok(ARTE.layers[l.parent], name + ' parent');
+  }
+  for (const pad of ['cup', 'plate']) assert.ok(ARTE.dishes[pad] && ARTE.layers[pad]);
+});
+
+test('otra-margot.html versiona la escena y todos los módulos de js/escena', () => {
+  const html = fs.readFileSync(new URL('../3d/otra-margot.html', import.meta.url), 'utf8');
+  assert.equal(html, stampedOtraMargot(html), 'correr: node tools/stamp_versions.mjs');
+  assert.match(html, /js\/otra-margot-escena\.js\?v=[0-9a-f]{10}"/);
+  assert.match(html, /<script type="importmap">/);
+  for (const f of fs.readdirSync(new URL('../3d/js/escena/', import.meta.url)).filter(f => f.endsWith('.js'))) {
+    assert.ok(new RegExp('"\\./js/escena/' + f.replace('.', '\\.') + '\\?v=[0-9a-f]{10}"').test(html), f);
+  }
+});

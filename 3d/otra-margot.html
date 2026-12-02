@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#112c35">
   <title>¡Otra, Margot! · Le Concept</title>
   <link rel="icon" type="image/webp" href="assets/otra-margot/taza-control.webp?v=63d44f49">
-  <link rel="preload" as="image" href="assets/otra-margot/escena.webp?v=29bfcc14">
-  <link rel="stylesheet" href="css/otra-margot.css?v=07aa6dca7a">
+  <link rel="preload" as="image" href="assets/otra-margot/prueba/fondo.webp">
+  <link rel="stylesheet" href="css/otra-margot.css?v=20be3b63e9">
 </head>
 <body>
   <main id="stage" data-mode="menu">
@@ -26,14 +26,7 @@
     </header>
     <div class="set">
       <div class="picture">
-        <div class="frame">
-          <img class="scene-base" src="assets/otra-margot/escena.webp?v=29bfcc14" alt="" fetchpriority="high">
-          <img class="scene-pose" data-pose="marine" src="assets/otra-margot/marine.webp?v=48874680" alt="">
-          <img class="scene-pose" data-pose="cup" src="assets/otra-margot/taza.webp?v=c31dbe95" alt="">
-          <img class="scene-pose" data-pose="plate" src="assets/otra-margot/plato.webp?v=69d67e76" alt="">
-          <img class="scene-pose" data-pose="duque" src="assets/otra-margot/duque.webp?v=8141eacc" alt="">
-        </div>
-
+        <div class="frame"></div>
       </div>
       <div class="desk">
         <section class="screen welcome" data-screen="menu">
@@ -70,6 +63,18 @@
       </div>
     </div>
   </main>
-  <script type="module" src="js/otra-margot.js?v=82c196c05c"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "./js/escena/camera.js": "./js/escena/camera.js?v=c7ca3cf899",
+    "./js/escena/fx.js": "./js/escena/fx.js?v=f816c531db",
+    "./js/escena/moves.js": "./js/escena/moves.js?v=9249b55d9a",
+    "./js/escena/otra-margot-arte.js": "./js/escena/otra-margot-arte.js?v=14a2fc652e",
+    "./js/escena/rig.js": "./js/escena/rig.js?v=0e7f76a65c"
+  }
+}
+  </script>
+  <script type="module" src="js/otra-margot.js?v=406ce1112e"></script>
+  <script type="module" src="js/otra-margot-escena.js?v=21d7b6e832"></script>
 </body>
 </html>

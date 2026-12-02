@@ -30,13 +30,15 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .picture { position: relative; display: grid; align-items: center; isolation: isolate; overflow: hidden; background: #132321; }
 .picture::before { content: ""; position: absolute; z-index: -1; inset: -28px; background: linear-gradient(#142323aa,#352d25a8), url(../assets/otra-margot/escena.webp?v=29bfcc14) center/cover; filter: blur(26px); }
 .frame { width: 100%; position: relative; aspect-ratio: 3 / 2; }
-.frame img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
-.scene-pose { position: absolute; inset: 0; opacity: 0; }
-.perform[data-actor="marine"] [data-pose="marine"],
-.perform[data-actor="margot"][data-instrument="cup"] [data-pose="cup"],
-.perform[data-actor="margot"][data-instrument="plate"] [data-pose="plate"],
-.perform[data-actor="duque"] [data-pose="duque"] { animation: contact .32s both; }
-@keyframes contact { 0%, 64% { opacity: 1; } 100% { opacity: 0; } }
+.escena-viva .frame { container-type: size; overflow: hidden; }
+.rig { position: absolute; left: 50%; top: 50%; width: min(100cqw, 150cqh); height: min(100cqh, 66.667cqw); transform: translate(-50%, -50%); }
+.cam { position: absolute; inset: 0; transform-origin: 50% 62%; will-change: transform; }
+.frame .layer { position: absolute; display: block; pointer-events: none; user-select: none; object-fit: fill; }
+.frame .glow, .frame .fx { left: 0; top: 0; width: 100%; height: 100%; }
+.frame .glow { z-index: 1; mix-blend-mode: screen; }
+.frame .fx { z-index: 10; }
+.frame .actor { will-change: transform; }
+.frame .scene-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .match-hud { display: none; align-items: center; gap: clamp(8px, 2vw, 24px); margin-left: auto; margin-right: 12px; font-variant-numeric: tabular-nums; }
 .match-hud > div { display: grid; justify-items: center; }
 .match-hud span { font-size: 12px; color: #e4dac8; }
@@ -91,7 +93,8 @@ h2 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.0
   .set { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .picture { align-self: start; }
   .frame { aspect-ratio: 1.32; max-height: 50svh; }
-  .frame img { object-fit: cover; object-position: 50% 46%; }
+  .rig { width: max(100cqw, 150cqh); height: max(100cqh, 66.667cqw); top: 46%; transform: translate(-50%, -46%); }
+  .frame .scene-fallback { object-fit: cover; object-position: 50% 46%; }
   .desk { align-content: start; padding: clamp(17px, 5vw, 32px) max(20px, 6vw) max(16px, env(safe-area-inset-bottom)); box-shadow: inset 0 1px #aaa67b44; }
   .screen, .console { max-width: 520px; }
   h1 { font-size: clamp(47px, 11.2vw, 76px); }
@@ -125,7 +128,6 @@ h2 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.0
   #feedback { min-height: 1.35em; margin-top: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .perform .scene-pose { animation-timing-function: steps(1) !important; }
   .pad.struck { animation-timing-function: steps(1); }
   .primary:active { transform: none; }
 }

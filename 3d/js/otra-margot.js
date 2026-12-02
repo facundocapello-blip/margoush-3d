@@ -175,6 +175,7 @@ function install() {
   function setMode(value) {
     mode = value;
     stage.dataset.mode = value;
+    announce('om:mode', { mode: value });
     if (value !== 'play') {
       cancelAnimationFrame(frame);
       stage.style.removeProperty('--beat-progress');
@@ -199,7 +200,11 @@ function install() {
     shownPhrase = -1;
     if (mode === 'practice') output('turn', TEXT[lang].practice);
   }
+  function announce(name, detail) {
+    stage.dispatchEvent(new CustomEvent(name, { detail }));
+  }
   function cue(actor, pad) {
+    announce('om:cue', { actor, pad });
     stage.dataset.actor = actor;
     stage.dataset.instrument = pad;
     stage.classList.remove('perform');
@@ -342,7 +347,7 @@ function install() {
     if (mode !== 'play' && mode !== 'practice') return;
     band.hit(pad);
     cue('margot', pad);
-    if (mode !== 'play') return;
+    if (mode !== 'play') { announce('om:tap', { pad, points: null, wrong: false }); return; }
     const t = elapsed();
     if (t < 0 || t >= DURATION) return;
     const i = Math.floor(t / PHRASE_SECONDS);
@@ -355,6 +360,7 @@ function install() {
     output('feedback', wrong ? TEXT[lang].wrong[wrong.pad] : TEXT[lang][points === 100 ? 'exact' : points ? 'good' : 'miss']);
     clearTimeout(feedbackTimer);
     feedbackTimer = setTimeout(() => output('feedback', ''), 450);
+    announce('om:tap', { pad, points, wrong: Boolean(wrong) });
   }
 
   for (const [pad, el] of Object.entries(pads)) {
