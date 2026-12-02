@@ -98,9 +98,9 @@ h2 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.0
   .picture::before { background: linear-gradient(#0e242cb0, #0e242c10 45%, #1b171233), url(../assets/otra-margot/escena.webp?v=29bfcc14) center/cover; filter: blur(18px); }
   .frame { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
   /* Escena anclada arriba (bajo la barra), centrada entre taza y plato; si sobra alto, la mesa continúa hacia abajo. */
-  .rig { left: 50%; top: 0; bottom: auto; width: min(150cqh, 250cqw); height: auto; aspect-ratio: 3 / 2; transform: translateX(-52.1%); }
+  .rig { left: 50%; top: 0; bottom: auto; width: 119cqw; height: auto; aspect-ratio: 3 / 2; transform: translateX(-51.2%); }
   .frame .bg { -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
-  .rig-fill { display: block; position: absolute; left: 0; right: 0; top: 88%; height: 80%; background: #6b3f1f; pointer-events: none; }
+  .rig-fill { display: block; position: absolute; left: 0; right: 0; top: 88%; height: 300%; background: #6b3f1f; pointer-events: none; }
   .frame .scene-fallback { object-fit: cover; object-position: 50% 62%; }
   .desk { position: absolute; inset: 0; display: block; padding: 0; background: none; pointer-events: none; }
   .screen, .console { max-width: none; margin: 0; }
@@ -117,7 +117,7 @@ h2 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.0
   .pad.struck { animation: none; }
   [data-mode="play"][data-next="cup"] #cup::after, [data-mode="play"][data-next="plate"] #plate::after { inset: 0; border: 3px solid #fff2cf; border-radius: 50%; box-shadow: 0 0 14px #ffd27a, inset 0 0 12px #ffd27a88; opacity: calc(.3 + .7 * var(--note-progress, 0)); }
   /* píldora con frase, turno y secuencia: encima de los botones */
-  .live-head, .practice-head { position: absolute; left: 50%; bottom: var(--pill-bottom, 38%); transform: translateX(-50%); width: min(94%, 440px); padding: 9px 14px 6px; border-radius: 20px; background: #0b1c22bd; color: var(--cream); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 18px #0006; text-align: center; pointer-events: none; }
+  .live-head, .practice-head { position: absolute; left: 50%; top: calc(48px + 81vw); bottom: auto; transform: translateX(-50%); width: min(94%, 440px); padding: 9px 14px 6px; border-radius: 20px; background: #0b1c22bd; color: var(--cream); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 18px #0006; text-align: center; pointer-events: none; }
   [data-mode="practice"] .practice-head, [data-mode="play"] .live-head { display: block; }
   .live-head #phase { margin-bottom: 2px; font-size: 12px; color: var(--mint); }
   #turn { font-size: clamp(24px, 6.4vw, 34px); }

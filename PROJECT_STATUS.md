@@ -1136,3 +1136,10 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - QA: Chromium emulado 430×932 táctil y 1280×720; frases 1 y 2 jugadas, remate de Duque, +100/+60, sin errores de consola. No es Safari físico. `npm test` 141/141.
 - Rollback: borrar los tres archivos de la prueba (o `git revert c5b07e0`).
 - Siguiente: diseño corto para aprobar + ZIP de prompts para Gemini (fondo limpio sin gente, personajes sin fondo, brazos aparte).
+
+## Actualización 2026-12-02 · Escena viva en ¡Otra, Margot! (Claude dirige, Sonnet implementa)
+- Motor reutilizable `3d/js/escena/` (moves, camera, rig, fx, manifiesto `otra-margot-arte.js`). `otra-margot.js` solo emite `om:cue`, `om:tap`, `om:mode`; puntaje y ritmo sin cambios.
+- Celular: escena arriba con los tres personajes visibles, taza y plato de la escena como botones, píldora de turno sobre la mesa. El encuadre vertical definitivo espera el fondo vertical de Gemini (carpeta 01b del ZIP).
+- Arte: todavía recortes de `assets/otra-margot/prueba/`. Se reemplaza editando el manifiesto. Página de prueba borrada.
+- QA: Chromium emulado 430×932 y 390×844 táctil, 1280×720; frase 1 con toques reales, resultado, sin errores de consola. No es Safari físico. `npm test` 151/151.
+- Rollback: `git revert` de los commits desde 2ea6ff7, o volver a 0ffd2f8.
