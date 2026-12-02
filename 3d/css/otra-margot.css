@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .settings [aria-pressed="true"] .waves, .settings [aria-pressed="false"] .silent { display: none; }
 .set { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); }
 .picture { position: relative; display: grid; align-items: center; isolation: isolate; overflow: hidden; background: #132321; }
-.picture::before { content: ""; position: absolute; z-index: -1; inset: -28px; background: linear-gradient(#142323aa,#352d25a8), url(../assets/otra-margot/escena.webp?v=77e63791) center/cover; filter: blur(26px); }
+.picture::before { content: ""; position: absolute; z-index: -1; inset: -28px; background: linear-gradient(#142323aa,#352d25a8), url(../assets/otra-margot/escena.webp?v=29bfcc14) center/cover; filter: blur(26px); }
 .frame { width: 100%; position: relative; aspect-ratio: 3 / 2; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
 .scene-pose { position: absolute; inset: 0; opacity: 0; }
@@ -90,7 +90,7 @@ h2 { font-size: clamp(32px, 3.8vw, 56px); line-height: 1.04; letter-spacing: -.0
 @media (max-aspect-ratio: 1/1) {
   .set { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .picture { align-self: start; }
-  .frame { aspect-ratio: 1.05; max-height: 50svh; }
+  .frame { aspect-ratio: 1.32; max-height: 50svh; }
   .frame img { object-fit: cover; object-position: 50% 46%; }
   .desk { align-content: start; padding: clamp(17px, 5vw, 32px) max(20px, 6vw) max(16px, env(safe-area-inset-bottom)); box-shadow: inset 0 1px #aaa67b44; }
   .screen, .console { max-width: 520px; }

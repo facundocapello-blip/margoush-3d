@@ -1446,7 +1446,7 @@
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "77e63791"
+  "v": "29bfcc14"
  },
  "otra_margot_marine": {
   "file": "otra-margot/marine.webp",
@@ -1455,7 +1455,7 @@
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "3b378fe0"
+  "v": "48874680"
  },
  "otra_margot_duque": {
   "file": "otra-margot/duque.webp",
@@ -1464,7 +1464,7 @@
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "aedebad0"
+  "v": "8141eacc"
  },
  "otra_margot_taza": {
   "file": "otra-margot/taza.webp",
@@ -1473,7 +1473,7 @@
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "9bba11b6"
+  "v": "c31dbe95"
  },
  "otra_margot_plato": {
   "file": "otra-margot/plato.webp",
@@ -1482,24 +1482,24 @@
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "31beaadc"
+  "v": "69d67e76"
  },
  "otra_margot_taza_control": {
   "file": "otra-margot/taza-control.webp",
   "w": 320,
-  "h": 210,
+  "h": 248,
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "7d1c3689"
+  "v": "63d44f49"
  },
  "otra_margot_plato_control": {
   "file": "otra-margot/plato-control.webp",
   "w": 320,
-  "h": 144,
+  "h": 136,
   "frames": 1,
   "cols": 1,
   "rows": 1,
-  "v": "36e7e97e"
+  "v": "8b1b0140"
  }
 }
