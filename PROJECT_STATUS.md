@@ -2,6 +2,11 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-02 · Arte final de la escena viva de ¡Otra, Margot!
+- Integradas las 11 piezas de Gemini (sin fondo) en `3d/assets/otra-margot/escena/`; manifiestos `ARTE` (1200×800) y `ARTE_V` (720×1280) con brazos hijos y caras feliz/uy; eliminados `prueba/` y los 4 stills viejos (marine, duque, taza, plato) para respetar el tope de 10 MB.
+- QA: `npm test` 154/154, capturas 1280×720 y 430×932 táctil en Chromium emulado (no Safari físico), consola sin errores.
+- Rollback: `git revert` del commit de esta tanda o tag `estable-20261202-pre-arte-final` (3338da0).
+
 ## Fuentes verificadas
 - Repositorio: https://github.com/facundocapello-blip/margoush-party (main).
 - README describe el minijuego Chupete Rush, no el juego de plataformas completo.

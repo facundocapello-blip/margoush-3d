@@ -1448,42 +1448,6 @@
   "rows": 1,
   "v": "29bfcc14"
  },
- "otra_margot_marine": {
-  "file": "otra-margot/marine.webp",
-  "w": 1200,
-  "h": 800,
-  "frames": 1,
-  "cols": 1,
-  "rows": 1,
-  "v": "48874680"
- },
- "otra_margot_duque": {
-  "file": "otra-margot/duque.webp",
-  "w": 1200,
-  "h": 800,
-  "frames": 1,
-  "cols": 1,
-  "rows": 1,
-  "v": "8141eacc"
- },
- "otra_margot_taza": {
-  "file": "otra-margot/taza.webp",
-  "w": 1200,
-  "h": 800,
-  "frames": 1,
-  "cols": 1,
-  "rows": 1,
-  "v": "c31dbe95"
- },
- "otra_margot_plato": {
-  "file": "otra-margot/plato.webp",
-  "w": 1200,
-  "h": 800,
-  "frames": 1,
-  "cols": 1,
-  "rows": 1,
-  "v": "69d67e76"
- },
  "otra_margot_taza_control": {
   "file": "otra-margot/taza-control.webp",
   "w": 320,
