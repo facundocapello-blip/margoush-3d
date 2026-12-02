@@ -78,6 +78,7 @@ const TEMPLATES = {
         ${CONTINUE}
         ${PODIUM('pa-record pg-record')}
         <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
+        <a class="pg-rhythm-link" href="otra-margot.html">♫ ¡Otra, Margot!</a>
         ${BOSS_JUMP}
       </div>
     </div>`,

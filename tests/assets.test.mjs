@@ -30,7 +30,13 @@ test('manifest lists every asset and each file exists', () => {
 
 test('assets weigh less than 10.0 MB in total', () => {
   // 10,0 MB con monumentos a Maradona y Zidane + Roland Garros + villanos Pixar (con carga diferida por acto/arena)
-  const total = fs.readdirSync(dir).reduce((s, f) => s + fs.statSync(path.join(dir, f)).size, 0);
+  function bytesIn(folder) {
+    return fs.readdirSync(folder, { withFileTypes: true }).reduce((sum, entry) => {
+      const file = path.join(folder, entry.name);
+      return sum + (entry.isDirectory() ? bytesIn(file) : fs.statSync(file).size);
+    }, 0);
+  }
+  const total = bytesIn(dir);
   assert.ok(total < 10_000_000, `total ${total}`);
 });
 

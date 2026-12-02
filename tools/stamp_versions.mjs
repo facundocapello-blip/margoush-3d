@@ -29,9 +29,18 @@ export function stampedHtml(html) {
   return html;
 }
 
+export function stampedOtraMargot(html) {
+  return html.replace(/(href|src)="((?:css|js)\/otra-margot\.(?:css|js))(?:\?v=[a-f0-9]+)?"/g,
+    (_, attr, file) => `${attr}="${file}?v=${hash(path.join(DIR, file))}"`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const f = path.join(DIR, 'index.html');
   const before = fs.readFileSync(f, 'utf8'), after = stampedHtml(before);
   fs.writeFileSync(f, after);
   console.log(before === after ? 'index.html ya estaba al día' : 'index.html actualizado con las versiones');
+  const mini = path.join(DIR, 'otra-margot.html');
+  const page = fs.readFileSync(mini, 'utf8');
+  const stamped = stampedOtraMargot(page);
+  if (stamped !== page) fs.writeFileSync(mini, stamped);
 }

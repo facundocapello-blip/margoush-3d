@@ -8,7 +8,7 @@ const DEFERRED = [
   'arena_douge_back_', 'arena_marine_back_',
   'arena_fondo', 'arena_aeropuerto_fondo', 'arena_margot_',
   'arena_douge_victory', 'arena_marine_victory', 'arena_familia_festejo',
-  'douge_dance_sheet', 'marine_dance_sheet',
+  'douge_dance_sheet', 'marine_dance_sheet', 'otra_margot_',
   'chase_', 'cepi_walk_sheet', 'cepi_actions_sheet',
   'lale_walk_sheet', 'lale_actions_sheet', 'pinky_walk_sheet', 'pinky_actions_sheet'
 ];

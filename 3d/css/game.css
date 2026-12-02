@@ -532,6 +532,8 @@ body.cine-on #hud, body.cine-on #touch, body.cine-on #boss-bar { opacity: 0; poi
 .pg-side .pg-record h2 { max-width: none; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
 .pg-side .pg-record .podium-empty { font-size: 13px; }
 .pg-side .boss-jump { justify-content: center; min-width: 0; }
+.pg-rhythm-link { align-self: center; padding: 6px 15px; border-radius: 18px; background: #192a37; color: #ffe6b8; border: 1px solid #ccaa72; font: 700 15px/1.2 Fredoka, sans-serif; text-decoration: none; text-align: center; }
+.pg-rhythm-link:focus-visible { outline: 3px solid white; }
 .pg-side .boss-jump-row { flex-wrap: wrap; justify-content: center; }
 .pg-side .boss-jump-row button { flex: 0 1 auto; }
 @media (max-width: 360px) { .pg-side .boss-jump-t { display: none; } .pg-side .boss-jump-row button { padding: 4px 6px; font-size: 11px; } }

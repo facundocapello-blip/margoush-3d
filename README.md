@@ -4,6 +4,7 @@
 - **Código vigente:** rama `main` · carpeta `3d/`.
 
 ## Qué incluye
+- [¡Otra, Margot!](https://facundocapello-blip.github.io/margoush-3d/3d/otra-margot.html) es el minijuego de ritmo de Le Concept. Repetí las nueve frases de Marine tocando la taza y el plato, o con A y L en el teclado. La partida dura 45 segundos y conserva el récord en el dispositivo.
 - **Campaña completa de 4 Actos (beat 'em up 2.5D + persecución 3D + 4 arenas de jefes):**
   - **Acto 1 (Buenos Aires → Aeropuerto):** Intro en *Le Concept* → Calle porteña → **BIG CHAKY** (duelo de baile disco en escenario con 3 rondas y 3 vidas extra `⭐⭐⭐`).
   - **Acto 2 (Francia):** Persecución 3D del BYD en París → Bonus *¡Rompé el BYD!* → **Cepi «el Niño»** (Arena de pádel en 3 fases: peloteo/Punto de Oro, duelo de flechita y señuelos de cartón).

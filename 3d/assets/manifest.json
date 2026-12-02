@@ -1438,5 +1438,68 @@
   "cols": 1,
   "rows": 1,
   "v": "111f0607"
+ },
+ "otra_margot_escena": {
+  "file": "otra-margot/escena.webp",
+  "w": 1200,
+  "h": 800,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "a5814505"
+ },
+ "otra_margot_marine": {
+  "file": "otra-margot/marine.webp",
+  "w": 1200,
+  "h": 800,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "1667fb5c"
+ },
+ "otra_margot_duque": {
+  "file": "otra-margot/duque.webp",
+  "w": 1200,
+  "h": 800,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "20f498c0"
+ },
+ "otra_margot_taza": {
+  "file": "otra-margot/taza.webp",
+  "w": 1200,
+  "h": 800,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "118ebe97"
+ },
+ "otra_margot_plato": {
+  "file": "otra-margot/plato.webp",
+  "w": 1200,
+  "h": 800,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "2661dc0c"
+ },
+ "otra_margot_taza_control": {
+  "file": "otra-margot/taza-control.webp",
+  "w": 320,
+  "h": 210,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "7d1c3689"
+ },
+ "otra_margot_plato_control": {
+  "file": "otra-margot/plato-control.webp",
+  "w": 320,
+  "h": 144,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "v": "36e7e97e"
  }
 }

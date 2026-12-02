@@ -12,6 +12,7 @@ try { lang = localStorage.getItem(KEY) === 'fr' ? 'fr' : 'es'; } catch (_) {}
 const listeners = new Set();
 
 export const TEXTOS = {
+  '♫ ¡Otra, Margot!': '♫ Encore, Margot !',
   // ---------- Menús ----------
   'TOCÁ PARA EMPEZAR': 'TOUCHE POUR COMMENCER',
   '▶ CONTINUAR': '▶ CONTINUER',
