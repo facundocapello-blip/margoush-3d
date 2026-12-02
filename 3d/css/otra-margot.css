@@ -106,7 +106,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 
 .fever {
   position: absolute; left: 50%; top: 6%; transform: translateX(-50%) rotate(-4deg); white-space: nowrap;
-  padding: 6px 14px; border-radius: 10px; background: var(--papilla); color: var(--deck);
+  padding: 9px 16px; border-radius: 12px; background: var(--papilla); color: var(--deck);
   font: 900 clamp(15px, 4.4vw, 22px)/1 "Avenir Next", system-ui, sans-serif; letter-spacing: .02em; opacity: 0;
 }
 [data-fever] .fever { opacity: 1; }
@@ -219,7 +219,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .total { margin: 0; font-size: 16px; color: #4b6169; }
 .total strong { font-size: 30px; color: var(--deck); font-variant-numeric: tabular-nums; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; margin: 4px 0; }
-.stats div { padding: 8px 2px; border-radius: 12px; background: #0d1f270d; }
+.stats div { padding: 10px 8px; border-radius: 12px; background: #0d1f270d; }
 .stats dt { font-size: 11px; color: #4b6169; }
 .stats dd { margin: 2px 0 0; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
