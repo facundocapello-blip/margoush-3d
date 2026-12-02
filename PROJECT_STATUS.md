@@ -1113,3 +1113,9 @@ Versión 31b0893 desplegada con éxito. HTML remoto de portada y minijuego coinc
 - Tres poses aportadas por Facu en las cinco escenas. Arte publicado en 8e685dd. Rollback en estable-20261202-pre-poses-margot (5944c6c).
 - Chrome 1280×720, 500 puntos. Chromium táctil emulado 430×932, 300 puntos. Ensayo, taza y plato, partida, revancha y récord. Capturas revisadas y consola sin errores en ambas partidas. Safari físico pendiente.
 - 140 pruebas aprobadas, una omitida. Recursos totales 9.823.366 bytes. Pages desplegó la versión y sirvió el HTML actualizado con HTTP 200.
+
+## 2026-12-02 · Escena familiar de Le Concept
+
+Marine y Douge acompañan las tres poses de Margot en el nuevo café. La taza y el plato de la fila superior sirven para la escena y los botones. Encuadre vertical ajustado para las tres caras.
+Arte 3d64b0e. Rollback estable-20261202-pre-arte-concept (ebff1ac). Recursos totales 9.776.626 bytes.
+QA: 140 pruebas aprobadas y una omitida. Partida, revancha y récord en Chrome de escritorio 1280×720 (400 puntos) y Chromium táctil emulado 430×932 (460 puntos). Capturas revisadas. Pages HTTP 200, siete imágenes cotejadas por SHA-256 y ensayo con los dos controles sin errores de consola. Pendiente Safari físico.
