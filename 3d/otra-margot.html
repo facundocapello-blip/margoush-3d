@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0d1f27">
   <title>¡Otra, Margot! · Le Concept</title>
-  <link rel="icon" type="image/webp" href="assets/otra-margot/taza-control.webp">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="image" href="assets/arena_margot_papilla.webp">
-  <link rel="stylesheet" href="css/otra-margot.css?v=bafe8a9b13">
+  <link rel="stylesheet" href="css/otra-margot.css?v=8e8a48bd4a">
 </head>
 <body>
   <main id="stage" data-mode="menu">
@@ -44,29 +44,21 @@
 
       <div class="track">
         <div id="judge" class="judge" aria-live="polite"><b id="judge-text"></b><span id="judge-combo"></span></div>
-        <div id="highway" class="highway">
-          <div class="lane cup" id="lane-cup" role="button" aria-label="Taza">
-            <div class="receptor"><img src="assets/otra-margot/taza-control.webp" alt="" draggable="false"><kbd>A</kbd></div>
-          </div>
-          <div class="lane plate" id="lane-plate" role="button" aria-label="Plato">
-            <div class="receptor"><img src="assets/otra-margot/plato-control.webp" alt="" draggable="false"><kbd>L</kbd></div>
-          </div>
-        </div>
+        <div id="highway" class="highway"></div>
       </div>
     </div>
 
     <section class="sheet" data-screen="menu">
       <p class="kicker" data-es="Le Concept · ritmo" data-fr="Le Concept · rythme">Le Concept · ritmo</p>
       <h1 data-es="¡Otra, Margot!" data-fr="Encore, Margot !">¡Otra, Margot!</h1>
-      <p class="how"><span data-es="Las cucharitas bajan. Tocá" data-fr="Les cuillères descendent. Touche">Las cucharitas bajan. Tocá</span>
-        <img src="assets/otra-margot/taza-control.webp" alt=""> <span data-es="o" data-fr="ou">o</span>
-        <img src="assets/otra-margot/plato-control.webp" alt="">
-        <span data-es="justo cuando llegan." data-fr="pile quand elles arrivent.">justo cuando llegan.</span></p>
-      <p class="meta"><span><b id="menu-time">40</b> s</span><i></i><span data-es="Récord" data-fr="Record">Récord</span> <b id="best-menu">0</b></p>
-      <button class="primary" data-start type="button" data-es="¡A tocar!" data-fr="On joue !">¡A tocar!</button>
+      <p class="how" data-es="Las cosas de Margot bajan por 4 carriles: tocá cada una justo cuando llega al círculo." data-fr="Les affaires de Margot descendent sur 4 pistes : touche chacune pile quand elle arrive au cercle.">Las cosas de Margot bajan por 4 carriles: tocá cada una justo cuando llega al círculo.</p>
+      <div id="how-icons" class="how-icons" aria-hidden="true"></div>
+      <p class="pick" data-es="Elegí el tema" data-fr="Choisis la chanson">Elegí el tema</p>
+      <div id="songs" class="songs"></div>
     </section>
 
     <section class="sheet result" data-screen="result">
+      <p id="result-song" class="kicker"></p>
       <div id="grade" class="grade">S</div>
       <p id="grade-line" class="grade-line"></p>
       <p class="total"><strong id="result-score">0</strong> <span data-es="puntos" data-fr="points">puntos</span></p>
@@ -77,13 +69,13 @@
         <div><dt data-es="Combo máx." data-fr="Combo max.">Combo máx.</dt><dd id="r-combo">0</dd></div>
       </dl>
       <p class="meta"><span data-es="Récord en este equipo" data-fr="Record sur cet appareil">Récord en este equipo</span> <b id="best">0</b></p>
-      <button class="primary" data-start type="button" data-es="¡Otra!" data-fr="Encore !">¡Otra!</button>
+      <div class="actions"><button class="primary" data-again type="button" data-es="¡Otra!" data-fr="Encore !">¡Otra!</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button></div>
     </section>
 
     <section class="sheet" data-screen="interrupted">
       <h2 data-es="Partida en pausa" data-fr="Partie en pause">Partida en pausa</h2>
       <p class="how" data-es="Se cortó la música. Volvé a empezar la canción." data-fr="La musique s’est arrêtée. Recommence la chanson.">Se cortó la música. Volvé a empezar la canción.</p>
-      <button class="primary" data-start type="button" data-es="Volver a empezar" data-fr="Recommencer">Volver a empezar</button>
+      <div class="actions"><button class="primary" data-again type="button" data-es="Volver a empezar" data-fr="Recommencer">Volver a empezar</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button></div>
     </section>
 
     <div id="fx" class="fx" aria-hidden="true"></div>
@@ -98,6 +90,6 @@
   }
 }
   </script>
-  <script type="module" src="js/otra-margot.js?v=e39f193bc5"></script>
+  <script type="module" src="js/otra-margot.js?v=e005f37dcf"></script>
 </body>
 </html>

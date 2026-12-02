@@ -10,6 +10,12 @@ Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antigu
 - QA: `npm test` 153/153; bot que toca con eventos reales en Chromium 1280×720 y 430×932 táctil (emulado, no Safari físico): partida completa, fallas, llanto, fiebre y resultado; consola limpia.
 - Rollback: `git revert` de este commit (vuelve a 6b02ee9).
 
+## 2026-12-02 · ¡Otra, Margot!: 4 carriles y 3 temas originales
+- 4 carriles (sonajero, chupete, mamadera, pato) con arte SVG provisorio; teclas D F J K o flechas. Selector de tema con dificultad y récord por tema (`margoush_otra_margot_v3_<id>`).
+- Música original sintetizada (batería, bajo/sub, pad con sidechain, arpegio, stabs, campanas, reverb y eco): Sueños de papilla (fácil), Bajo presión (media, con drop), Rastro (difícil, garage con swing). Cada acierto toca la nota del acorde según el carril más el sonido del objeto.
+- QA: `npm test` 157/157 (partituras jugables: sin notas del mismo carril a menos de 0,2 s, densidad creciente); bot con eventos reales en Chromium 430×932 táctil (Rastro) y 1280×720 (Bajo presión), consola limpia; audio grabado: 47 s sin silencios ni saturación. No es Safari físico.
+- Rollback: `git revert` de este commit (vuelve a e47db20).
+
 ## Fuentes verificadas
 - Repositorio: https://github.com/facundocapello-blip/margoush-party (main).
 - README describe el minijuego Chupete Rush, no el juego de plataformas completo.
