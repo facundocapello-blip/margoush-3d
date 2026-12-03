@@ -15,6 +15,7 @@ export const FALL_T = 0.3;        // segundos de caída (solo visual)
 export const BASE_SPEED = 2.1;    // rad/s del balanceo
 export const SPEED_STEP = 1.16;   // multiplicador cada 5 pisos
 export const REGROW = 8;          // ancho que se recupera con perfectas encadenadas
+const CR_H = BH * 1.32;            // alto dibujado de cada medialuna (solo visual)
 
 export function gradeOf(accuracy) {
   return accuracy >= 0.95 ? 'S' : accuracy >= 0.85 ? 'A' : accuracy >= 0.7 ? 'B' : accuracy >= 0.5 ? 'C' : 'D';
@@ -88,6 +89,18 @@ export function resolveDrop(s, x) {
 }
 
 export const drop = s => resolveDrop(s, swingX(s));
+
+// Festejo escalonado (chico / mediano / grande): la intensidad acompaña el tamaño del evento.
+// Grande = hito cada 5 pisos (además avisa que el balanceo acelera); mediano = racha de 3+ perfectas.
+export const MILESTONE = 5;
+export function celebration(ev) {
+  const streak = ev.type === 'perfect' ? Math.min(ev.streak || 1, 8) : 0;
+  const milestone = ev.floor > 0 && ev.floor % MILESTONE === 0;
+  const tier = milestone ? 'big' : streak >= 3 ? 'mid' : 'small';
+  const sparks = ev.type === 'perfect' ? Math.min(60, 10 + 5 * streak + (milestone ? 20 : 0)) : milestone ? 30 : 0;
+  const hitstop = tier === 'big' ? 0.11 : ev.type !== 'perfect' ? 0 : tier === 'mid' ? 0.08 : 0.05;
+  return { tier, milestone, streak, sparks, hitstop };
+}
 export const meanAccuracy = s => s.accuracies.length ? s.accuracies.reduce((a, b) => a + b, 0) / s.accuracies.length : 0;
 export const finalGrade = s => gradeOf(meanAccuracy(s));
 
@@ -106,6 +119,8 @@ const TEXT = {
     shouts: ['¡MI MANTECA!', '¡Mis medialunas!', '¡NOOO!', '¡Eso se paga!', '¡Con cuidado!'],
     hurtShouts: ['¡MI MANTECA!', '¡NOOO, mis medialunas!', '¡Qué desastre!'],
     perfShouts: ['¡Me hace llorar de manteca!', '¡Imposible!', '¡Una torre así no existe!'],
+    streak: n => '¡RACHA x' + n + '!', milestone: n => '¡' + n + ' PISOS!', faster: '¡MÁS RÁPIDO!', record: '¡NUEVO RÉCORD!',
+    hurryShouts: ['¡Se te acaba el tiempo!', '¡Apurate, Margot!'],
   },
   fr: {
     kicker: 'Le Blé · fournil', title: 'Margot empile…', sub: 'Tour de croissants',
@@ -120,6 +135,8 @@ const TEXT = {
     shouts: ['MON BEURRE !', 'Mes croissants !', 'NOOON !', 'Ça va coûter cher !', 'Doucement !'],
     hurtShouts: ['MON BEURRE !', 'NOOON, mes croissants !', 'Quel désastre !'],
     perfShouts: ['Je pleure du beurre !', 'Impossible !', 'Une tour pareille n’existe pas !'],
+    streak: n => 'SÉRIE x' + n + ' !', milestone: n => n + ' ÉTAGES !', faster: 'PLUS VITE !', record: 'NOUVEAU RECORD !',
+    hurryShouts: ['Plus le temps !', 'Dépêche-toi, Margot !'],
   },
 };
 export const LALE_POSE = (grade) => grade === 'S' || grade === 'A' ? 'ko' : grade === 'B' ? 'floured' : 'idle';
@@ -154,9 +171,48 @@ function makeAudio() {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(bp); bp.connect(g); g.connect(master); src.start(t);
   };
+  // Música propia sintetizada (sin samples ni temas ajenos): bombo, hi-hat, bajo y arpegio en C-Am-F-G.
+  // Programada con anticipación (scheduler) para no depender de la precisión de setInterval.
+  const ROOTS = [65.41, 55, 43.65, 49]; // C2 A1 F1 G1
+  const CHORDS = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+  let seq = 0, nextT = 0, step = 0, bpm = 116, musicGain = null;
+  const at = (t, f0, f1, dur, type, vol) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const hat = (t, vol) => {
+    const n = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 7000; g.gain.value = vol;
+    src.connect(hp); hp.connect(g); g.connect(musicGain); src.start(t);
+  };
+  const playStep = (i, t) => {
+    const e = i % 8, bar = Math.floor(i / 8) % 4, chord = CHORDS[bar];
+    if (e === 0 || e === 4) at(t, 140, 42, 0.2, 'sine', 0.55);              // bombo en negras 1 y 3
+    if (e === 2 || e === 6) at(t, 140, 42, 0.12, 'sine', 0.25);             // bombo suave en 2 y 4
+    if (e % 2 === 1) hat(t, 0.18);                                          // contratiempo
+    if (e % 2 === 0) at(t, ROOTS[bar] * (e === 6 ? 2 : 1), ROOTS[bar] * (e === 6 ? 2 : 1), 0.18, 'triangle', 0.3);
+    at(t, chord[i % 3] * 2, chord[i % 3] * 2, 0.11, 'square', 0.035);       // arpegio
+  };
+  const schedule = () => {
+    if (!ctx) return;
+    while (nextT < ctx.currentTime + 0.15) { playStep(step, nextT); nextT += 60 / bpm / 2; step++; }
+  };
   return {
+    startMusic() {
+      if (!ensure() || seq) return;
+      if (!musicGain) { musicGain = ctx.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master); }
+      step = 0; nextT = ctx.currentTime + 0.08; seq = setInterval(schedule, 30); schedule();
+    },
+    stopMusic() { clearInterval(seq); seq = 0; },
+    setTempo(level) { bpm = Math.min(150, 116 + 7 * level); },
     unlock() { const c = ensure(); if (c && c.state === 'suspended') c.resume(); },
     setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.6; },
+    milestone() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f * 1.01, 0.16, 'square', 0.12, i * 0.05)); tone(1046, 2093, 0.35, 'triangle', 0.15, 0.25); },
+    record() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.22, 0.5 + i * 0.1)); },
     release() { noise(0.25, 1800, 500, 0.12); },
     land() { tone(190, 60, 0.16, 'sine', 0.5); noise(0.08, 900, 300, 0.12); },
     cut() { noise(0.18, 3200, 900, 0.2); tone(520, 260, 0.14, 'triangle', 0.12, 0.03); },
@@ -168,40 +224,81 @@ function makeAudio() {
 }
 
 // =============================================================== arte (canvas)
-function croissantPath(ctx, w, h) {
-  const a = w / 2;
+// Medialuna de verdad (vista de frente): silueta en media luna con las puntas finas que caen, cuerpo
+// gordo al centro y bandas de masa enrollada en diagonal (más angostas hacia las puntas), con pliegues
+// oscuros entre banda y banda y brillo de almíbar. Centrada en (0,0), unidades locales.
+function crescentPath(ctx, a, h) {
   ctx.beginPath();
-  ctx.moveTo(-a, h * 0.38);
-  ctx.bezierCurveTo(-a * 0.95, -h * 0.05, -a * 0.55, -h * 0.55, 0, -h * 0.55);
-  ctx.bezierCurveTo(a * 0.55, -h * 0.55, a * 0.95, -h * 0.05, a, h * 0.38);
-  ctx.bezierCurveTo(a * 0.8, h * 0.5, a * 0.6, h * 0.42, a * 0.45, h * 0.3);
-  ctx.bezierCurveTo(a * 0.2, h * 0.5, -a * 0.2, h * 0.5, -a * 0.45, h * 0.3);
-  ctx.bezierCurveTo(-a * 0.6, h * 0.42, -a * 0.8, h * 0.5, -a, h * 0.38);
+  ctx.moveTo(-a, h * 0.42);
+  ctx.bezierCurveTo(-a * 1.02, h * 0.05, -a * 0.78, -h * 0.28, -a * 0.42, -h * 0.46);
+  ctx.bezierCurveTo(-a * 0.2, -h * 0.58, a * 0.2, -h * 0.58, a * 0.42, -h * 0.46);
+  ctx.bezierCurveTo(a * 0.78, -h * 0.28, a * 1.02, h * 0.05, a, h * 0.42);
+  ctx.bezierCurveTo(a * 0.9, h * 0.5, a * 0.72, h * 0.36, a * 0.6, h * 0.22);   // punta derecha -> muesca
+  ctx.bezierCurveTo(a * 0.48, h * 0.4, a * 0.3, h * 0.48, 0, h * 0.48);         // panza
+  ctx.bezierCurveTo(-a * 0.3, h * 0.48, -a * 0.48, h * 0.4, -a * 0.6, h * 0.22);
+  ctx.bezierCurveTo(-a * 0.72, h * 0.36, -a * 0.9, h * 0.5, -a, h * 0.42);
   ctx.closePath();
 }
+export function paintCroissant(ctx, w, h, variant = 0) {
+  const a = w / 2;
+  let n = Math.max(3, Math.min(7, Math.round(w / 38))); if (n % 2 === 0) n++;
+  if (variant) n = n >= 5 ? n - 2 : n + 2; // pisos alternados con otra cantidad de gajos: la pila no forma columnas
+  // bordes de banda: espaciado más fino hacia las puntas (u^1.35)
+  const edges = [];
+  for (let k = 0; k <= n; k++) { const u = (k / n) * 2 - 1; edges.push(Math.sign(u) * Math.pow(Math.abs(u), 1.35) * a); }
+  ctx.save();
+  crescentPath(ctx, a, h);
+  ctx.fillStyle = '#9a5216'; ctx.fill();
+  ctx.clip();
+  for (let k = 0; k < n; k++) {
+    const x0 = edges[k], x1 = edges[k + 1], mid = (x0 + x1) / 2, u = mid / a;
+    const slant = -h * 0.42 * u;                      // pliegues en abanico: abiertos arriba, juntos abajo
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    const center = Math.abs(u) < 0.2;
+    g.addColorStop(0, '#8a4512'); g.addColorStop(0.28, center ? '#ffdc94' : '#f7c870'); g.addColorStop(0.6, '#eda040'); g.addColorStop(1, '#8f4a14');
+    ctx.beginPath();
+    ctx.moveTo(x0 - slant, -h); ctx.quadraticCurveTo(x0 + slant * 0.2, 0, x0 + slant * 0.6, h);
+    ctx.lineTo(x1 + slant * 0.6, h); ctx.quadraticCurveTo(x1 + slant * 0.2, 0, x1 - slant, -h);
+    ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    if (k > 0) { // pliegue
+      ctx.beginPath(); ctx.moveTo(x0 - slant, -h); ctx.quadraticCurveTo(x0 + slant * 0.2, 0, x0 + slant * 0.6, h);
+      ctx.lineWidth = Math.max(1.5, h * 0.05); ctx.strokeStyle = 'rgba(96,44,8,.75)'; ctx.stroke();
+    }
+  }
+  // sombra de la panza y brillo de almíbar arriba
+  const sh = ctx.createLinearGradient(0, -h * 0.55, 0, h * 0.5);
+  sh.addColorStop(0, 'rgba(255,240,200,.35)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(70,30,5,.45)');
+  ctx.fillStyle = sh; ctx.fillRect(-a, -h, w, h * 2);
+  ctx.beginPath(); ctx.ellipse(-a * 0.08, -h * 0.34, a * 0.32, h * 0.07, -0.05, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+  ctx.restore();
+  crescentPath(ctx, a, h);
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, h * 0.055); ctx.strokeStyle = '#5e2d07'; ctx.stroke();
+}
+// Caché de sprites (la torre son muchas medialunas iguales): se hornean una vez por ancho y escala.
+const SPRITES = { scale: 0, map: new Map() };
+function setSpriteScale(scale) { if (scale !== SPRITES.scale) { SPRITES.scale = scale; SPRITES.map.clear(); } }
+function croissantSprite(w, h, variant) {
+  const key = Math.round(w) + '|' + Math.round(h) + '|' + variant;
+  let sp = SPRITES.map.get(key);
+  if (!sp) {
+    if (SPRITES.map.size > 160) SPRITES.map.clear();
+    const lw = Math.round(w) + 8, lh = h * 1.3, k = SPRITES.scale;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(lw * k); c.height = Math.ceil(lh * k);
+    const x = c.getContext('2d'); x.scale(k, k); x.translate(lw / 2, lh / 2); paintCroissant(x, Math.round(w), h, variant);
+    sp = { c, lw, lh }; SPRITES.map.set(key, sp);
+  }
+  return sp;
+}
 // Dibuja una medialuna centrada en (0,0); clip = [x0,x1] opcional (en coordenadas locales).
-function drawCroissant(ctx, w, h, clip) {
+function drawCroissant(ctx, w, h, clip, variant = 0) {
+  if (!clip && SPRITES.scale && typeof document !== 'undefined') {
+    const sp = croissantSprite(w, h, variant); ctx.drawImage(sp.c, -sp.lw / 2, -sp.lh / 2, sp.lw, sp.lh); return;
+  }
   ctx.save();
   if (clip) { ctx.beginPath(); ctx.rect(clip[0], -h, clip[1] - clip[0], h * 2); ctx.clip(); }
-  croissantPath(ctx, w, h);
-  const g = ctx.createLinearGradient(0, -h * 0.55, 0, h * 0.5);
-  g.addColorStop(0, '#ffd77a'); g.addColorStop(0.45, '#eba33a'); g.addColorStop(1, '#a95c17');
-  ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#7a3f0f'; ctx.stroke();
-  ctx.save(); croissantPath(ctx, w, h); ctx.clip();
-  // gajos
-  const segs = Math.max(3, Math.round(w / 34));
-  ctx.strokeStyle = 'rgba(122,63,15,.55)'; ctx.lineWidth = 2;
-  for (let i = 1; i < segs; i++) {
-    const x = -w / 2 + (w * i) / segs, bend = (i - segs / 2) * 0.12 * h;
-    ctx.beginPath(); ctx.moveTo(x - bend * 0.3, -h * 0.58); ctx.quadraticCurveTo(x + bend * 0.5, 0, x + bend * 0.15, h * 0.5); ctx.stroke();
-  }
-  // brillo
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
-  ctx.beginPath(); ctx.ellipse(-w * 0.12, -h * 0.33, w * 0.26, h * 0.075, -0.06, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.25)';
-  ctx.beginPath(); ctx.ellipse(w * 0.2, -h * 0.25, w * 0.1, h * 0.05, 0.1, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  paintCroissant(ctx, w, h, variant);
   ctx.restore();
 }
 function drawButter(ctx, s, rot) {
@@ -224,11 +321,12 @@ function install() {
   let lang = (params.get('lang') || read(langKey)) === 'fr' ? 'fr' : 'es';
   const audio = makeAudio();
   const canvas = $('cv'), ctx = canvas.getContext('2d');
-  const lale = $('lale'), laleBubble = $('lale-bubble'), margotAv = $('margot-av');
+  const lale = $('lale'), laleBubble = $('lale-bubble'), margotAv = $('margot-av'), margotBig = $('margot-big');
   let game = createGame(), mode = interlude ? 'card' : 'cover'; // card | cover | play | result
   let W = 0, H = 0, dpr = 1, S = 1, cam = 0, camTarget = 0;
   let falling = null, ghost = null, pieces = [], parts = [], pops = [], shake = 0, flash = 0, wobble = 0;
   let last = 0, raf = 0, laleTimer = 0, margotTimer = 0, lastSec = -1, imgBg = null, seed = 1;
+  let hitstop = 0, squash = 0, hintT = 0, countUp = null, isRecord = false;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const T = () => TEXT[lang];
   imgBg = new Image(); imgBg.src = 'assets/arena_lale_fondo.webp';
@@ -249,9 +347,21 @@ function install() {
     if (ms) laleTimer = setTimeout(() => { if (mode === 'play') setLale('idle'); }, ms);
   }
   function setMargot(pose, ms) {
-    margotAv.src = 'assets/arena_margot_' + pose + '.webp';
+    const src = 'assets/arena_margot_' + pose + '.webp';
+    margotAv.src = src; if (margotBig) { margotBig.src = src; margotBig.dataset.pose = pose; }
     clearTimeout(margotTimer);
-    if (ms) margotTimer = setTimeout(() => { margotAv.src = 'assets/arena_margot_cheer.webp'; }, ms);
+    if (ms) margotTimer = setTimeout(() => setMargot('cheer'), ms);
+  }
+  // Margot en escena: salto con aplastar/estirar (festejo) o temblor (susto). Solo clases CSS.
+  function margotReact(anim, pose, ms) {
+    if (pose) setMargot(pose, ms);
+    const box = margotBig && margotBig.parentElement; if (!box || reduced) return;
+    box.classList.remove('m-hop', 'm-bighop', 'm-shake'); void box.offsetWidth; box.classList.add(anim);
+  }
+  function confetti(n, x, y, spread = 1) {
+    const cols = ['#ffd21f', '#e2452f', '#7ad94a', '#4cc6e0', '#ff8fc8', '#fff4d6'];
+    for (let i = 0; i < n; i++) parts.push({ kind: 'conf', x, y, vx: (rand() - .5) * 700 * spread, vy: -(250 + rand() * 520), t: 0, life: 1.6 + rand() * 0.8,
+      s: 5 + rand() * 5, r: rand() * 6, c: cols[i % cols.length] });
   }
   function shout(list, ms = 1300) {
     laleBubble.textContent = list[Math.floor(rand() * list.length)]; laleBubble.classList.add('on');
@@ -266,6 +376,7 @@ function install() {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     S = Math.min(W / 460, H / 720);
+    setSpriteScale(S * dpr);
   }
   const groundY = () => H * 0.9 + cam * S;
   const wy = h => groundY() - h * S;                 // altura de mundo -> pantalla
@@ -283,12 +394,15 @@ function install() {
     game = createGame(); falling = null; ghost = null; pieces = []; parts = []; pops = []; cam = camTarget = 0; lastSec = -1;
     seed = 12345 + Math.floor(Math.random() * 1000);
     setLale('idle'); setMargot('cheer'); laleBubble.classList.remove('on');
+    hitstop = 0; squash = 0; hintT = 0; countUp = null; isRecord = false; stage.dataset.record = '0';
     setMode('play'); hud();
+    audio.setTempo(0); audio.startMusic();
     last = performance.now();
   }
   function hud() {
     $('score').textContent = game.score;
-    $('time').textContent = Math.max(0, Math.ceil(DURATION - game.elapsed)) + 's';
+    const left = Math.max(0, Math.ceil(DURATION - game.elapsed));
+    $('time').textContent = left + 's'; $('time').classList.toggle('hurry', mode === 'play' && left <= 5);
     $('floors').textContent = height(game);
     const c = $('collapses'); c.dataset.n = game.collapses;
     c.setAttribute('aria-label', T().collapses + ' ' + game.collapses + '/' + MAX_COLLAPSES);
@@ -307,12 +421,17 @@ function install() {
     if (!ev) return;
     const ty = wy((oldH + 1) * BH) + BH / 2; // centro del piso destino (sobre pantalla)
     const hit = { x: wx(ev.type === 'collapse' ? f.x : ev.type === 'perfect' ? ev.x : ev.cx), y: ty };
+    const cel = ev.type === 'collapse' ? null : celebration(ev);
+    if (cel) { squash = ev.type === 'perfect' ? 1 : 0.7; if (!reduced) hitstop = cel.hitstop; }
     if (ev.type === 'perfect') {
-      audio.land(); audio.perfect(ev.streak); flash = 0.25; if (!reduced) shake = 5;
-      pop(T().perfect, W / 2, H * 0.42, '#fff35a', 44);
+      audio.land(); audio.perfect(ev.streak);
+      flash = cel.tier === 'small' ? 0.16 : 0.3; if (!reduced) shake = cel.tier === 'big' ? 9 : cel.tier === 'mid' ? 6 : 4;
+      if (!cel.milestone) pop(T().perfect, W / 2, H * 0.42, '#fff35a', cel.tier === 'small' ? 40 : 48);
+      if (ev.streak >= 2 && !cel.milestone) pop(T().streak(ev.streak), W / 2, H * 0.42 - 52 * Math.max(0.8, Math.min(1.1, S)), ev.streak >= 5 ? '#ff8fc8' : ev.streak >= 3 ? '#7ad94a' : '#4cc6e0', 22 + 3 * Math.min(ev.streak, 6));
       pop('+' + ev.points, hit.x, hit.y - 30, '#ffffff', 22);
-      for (let i = 0; i < 14; i++) parts.push({ kind: 'spark', x: hit.x, y: hit.y, vx: (rand() - .5) * 420, vy: -rand() * 320, t: 0, life: 0.7 });
-      setMargot('cheer', 900);
+      for (let i = 0; i < cel.sparks; i++) parts.push({ kind: 'spark', x: hit.x + (rand() - .5) * ev.w * S, y: hit.y, vx: (rand() - .5) * (380 + 30 * cel.streak), vy: -rand() * (300 + 25 * cel.streak), t: 0, life: 0.7,
+        c: i % 3 === 0 && cel.streak >= 3 ? '#ff8fc8' : '#fff6a8' });
+      margotReact(cel.tier === 'small' ? 'm-hop' : 'm-bighop', cel.streak >= 3 ? 'papilla' : 'cheer', 1100);
       if (ev.streak >= 3 || game.perfects === 1) { setLale('hurt', 1500); shout(T().perfShouts); }
     } else if (ev.type === 'cut') {
       audio.land(); audio.cut(); if (!reduced) shake = 3;
@@ -327,8 +446,14 @@ function install() {
       audio.collapse(); shake = 14; wobble = 0.001;
       ghost = { floors: ev.oldFloors, t: 0, fell: false, drop: { x: f.x, w: f.w, y: f.sy } };
       pop(T().collapse, W / 2, H * 0.4, '#ff6a4d', 50);
-      setLale('hurt', 1800); shout(T().hurtShouts, 1700); setMargot('scared', 1500);
+      setLale('hurt', 1800); shout(T().hurtShouts, 1700); margotReact('m-shake', 'scared', 1700);
       game.busy = true; // input bloqueado mientras se tambalea
+    }
+    if (cel && cel.milestone) { // hito: cada 5 pisos, festejo grande y aviso de que acelera
+      audio.milestone(); audio.setTempo(level(game));
+      pop(T().milestone(ev.floor), W / 2, H * 0.3, '#7ad94a', 46);
+      pop(T().faster, W / 2, H * 0.3 + 44 * Math.max(0.8, Math.min(1.1, S)), '#ffd27a', 26);
+      confetti(24, W / 2, H * 0.32, 0.8); flash = Math.max(flash, 0.3);
     }
     hud();
     if (game.over) endGame();
@@ -341,12 +466,18 @@ function install() {
     if (mode === 'result') return;
     const grade = finalGrade(game);
     const prev = Number(read(bestKey)) || 0;
-    if (game.score > prev) store(bestKey, game.score);
+    isRecord = game.score > prev && game.score > 0;
+    if (isRecord) store(bestKey, game.score);
+    audio.stopMusic();
     audio.end(grade === 'S' || grade === 'A' || grade === 'B');
+    if (isRecord) audio.record();
     setLale(LALE_POSE(grade));
-    setMargot(grade === 'D' || grade === 'C' ? 'scared' : 'cheer');
+    const good = !(grade === 'D' || grade === 'C');
+    margotReact(good ? 'm-bighop' : 'm-shake', good ? 'cheer' : 'scared');
+    countUp = { t: 0, to: game.score };
     setMode('result'); fillResult();
-    stage.dataset.grade = grade;
+    stage.dataset.grade = grade; stage.dataset.record = isRecord ? '1' : '0';
+    if (good || isRecord) confetti(isRecord ? 60 : 36, W / 2, H * 0.25, 1.2);
   }
   function fillResult() {
     const grade = finalGrade(game);
@@ -354,7 +485,8 @@ function install() {
     $('result-over').textContent = game.reason === 'collapses' ? T().overFall : T().overTime;
     $('grade-line').textContent = interlude ? BOSS_LINES.lale.results[interludeReward(grade, false).key][lang] : T().grades[grade];
     $('grade-sub').textContent = interlude ? T().grades[grade] : T().laleVerdict[grade];
-    $('result-score').textContent = game.score;
+    $('result-score').textContent = countUp ? Math.round(countUp.to * Math.min(1, countUp.t / 0.9) ** 0.6) : game.score;
+    $('record').textContent = T().record;
     $('r-floors').textContent = game.bestHeight; $('r-perfect').textContent = game.perfects;
     $('r-acc').textContent = Math.round(meanAccuracy(game) * 100) + '%';
     $('best').textContent = $('best2').textContent = read(bestKey) || '0';
@@ -368,10 +500,14 @@ function install() {
 
   // --------------------------------------------------------- bucle
   function update(dt) {
+    if (hitstop > 0) { hitstop -= dt; return; } // congelado de impacto: el instante del acierto se «siente»
+    squash = Math.max(0, squash - dt * 6);
+    if (countUp && countUp.t < 0.9) { countUp.t += dt; $('result-score').textContent = Math.round(countUp.to * Math.min(1, countUp.t / 0.9) ** 0.6); }
     if (mode === 'play') {
       tick(game, dt);
+      if (game.placed === 0 && game.collapses === 0 && !falling) hintT += dt; else hintT = 0;
       const sec = Math.ceil(DURATION - game.elapsed);
-      if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) audio.tick(); hud(); }
+      if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) audio.tick(); if (sec === 10) shout(T().hurryShouts, 1500); hud(); }
       if (falling) { falling.t += dt; if (falling.t >= FALL_T) land(); }
       if (!falling && !ghost && game.elapsed >= DURATION && !game.over) { game.busy = false; finish(game); }
       if (game.over && !falling && !ghost) finalize();
@@ -390,7 +526,7 @@ function install() {
     }
     for (const p of pieces) { p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
     pieces = pieces.filter(p => p.y < H + 200);
-    for (const p of parts) { p.t += dt; p.vy += (p.kind === 'spark' ? 600 : 1100) * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    for (const p of parts) { p.t += dt; p.vy += (p.kind === 'spark' ? 600 : p.kind === 'conf' ? 520 : 1100) * dt; if (p.kind === 'conf') p.vx *= 1 - dt * 1.5; p.x += p.vx * dt; p.y += p.vy * dt; }
     parts = parts.filter(p => p.t < p.life);
     for (const p of pops) p.t += dt;
     pops = pops.filter(p => p.t < 1.1);
@@ -417,9 +553,11 @@ function install() {
     ctx.fillStyle = '#8a5326'; ctx.fillRect(0, y, W, 6 * S);
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, y + 6 * S, W, 4 * S);
   }
-  function drawFloor(x, w, i, rot = 0) {
-    ctx.save(); ctx.translate(wx(x), groundY() - (i + 0.5) * BH * S + (rot ? 0 : 0)); ctx.scale(S, S);
-    drawCroissant(ctx, w, BH * 1.18, null); ctx.restore();
+  function drawFloor(x, w, i, sq = 0) {
+    ctx.save(); ctx.translate(wx(x), groundY() - i * BH * S); // base del piso
+    if (sq) { const e = sq * sq; ctx.scale(1 + 0.16 * e, 1 - 0.24 * e); } // aplastar al aterrizar (volumen constante aprox.)
+    ctx.translate(0, -0.5 * BH * S); ctx.scale(S, S);
+    drawCroissant(ctx, w, CR_H, null, i % 2); ctx.restore();
   }
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -432,32 +570,40 @@ function install() {
       ctx.save(); ctx.translate(W / 2, groundY()); ctx.rotate(wob);
       ctx.translate(-W / 2, -groundY());
       ghost.floors.forEach((f, i) => drawFloor(f.x, f.w, i)); ctx.restore();
-    } else if (!ghost) game.floors.forEach((f, i) => drawFloor(f.x, f.w, i));
+    } else if (!ghost) game.floors.forEach((f, i, a) => drawFloor(f.x, f.w, i, i === a.length - 1 && i > 0 ? squash : 0));
     else drawFloor(0, W0, 0);
     // pendulo / medialuna colgante
     if (mode === 'play' && !falling && !ghost && !game.over) {
       const h = hangPos(), w = hangingWidth(game);
       ctx.strokeStyle = '#f4e3b8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W / 2, pivotY()); ctx.lineTo(h.sx, h.sy); ctx.stroke();
       ctx.fillStyle = '#f4e3b8'; ctx.beginPath(); ctx.arc(W / 2, pivotY(), 5, 0, 7); ctx.fill();
-      ctx.save(); ctx.translate(h.sx, h.sy + BH * S * 0.5); ctx.rotate(-h.th * 0.35); ctx.scale(S, S); drawCroissant(ctx, w, BH * 1.18); ctx.restore();
+      ctx.save(); ctx.translate(h.sx, h.sy + BH * S * 0.5); ctx.rotate(-h.th * 0.35); ctx.scale(S, S); drawCroissant(ctx, w, CR_H); ctx.restore();
       // guía sutil de la torre
+      if (hintT > 1.2) { // pista sin carteles: un dedito que late hasta el primer toque
+        const k = (hintT * 2.2) % 1, cy = (h.sy + BH * S + wy(game.floors.length * BH)) / 2, r = 26 * Math.max(0.8, S);
+        ctx.save(); ctx.globalAlpha = 0.85 * (1 - k); ctx.strokeStyle = '#fff4d6'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(W / 2, cy, r * (0.6 + k), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.font = Math.round(r * 1.6) + 'px system-ui, "Apple Color Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('👆', W / 2 + r * 0.25, cy + r * 0.55 - Math.sin(hintT * 7) * 4); ctx.restore();
+      }
       ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(wx(top(game).x), h.sy + BH * S); ctx.lineTo(wx(top(game).x), wy(game.floors.length * BH)); ctx.stroke(); ctx.setLineDash([]);
     }
     if (falling) {
       const k = Math.min(1, falling.t / FALL_T), e = k * k;
       const ty = wy((height(game) + 1) * BH) + BH * S / 2, y = falling.sy + BH * S * 0.5 + (ty - falling.sy - BH * S * 0.5) * e;
-      ctx.save(); ctx.translate(wx(falling.x), y); ctx.rotate(-falling.th * 0.35 * (1 - e)); ctx.scale(S, S); drawCroissant(ctx, falling.w, BH * 1.18); ctx.restore();
+      ctx.save(); ctx.translate(wx(falling.x), y); ctx.rotate(-falling.th * 0.35 * (1 - e)); ctx.scale(S, S); drawCroissant(ctx, falling.w, CR_H); ctx.restore();
     }
     for (const p of pieces) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      if (p.kind === 'piece') { ctx.scale(1, 1); drawCroissant(ctx, p.w, p.h * 1.18, p.clip); } else drawCroissant(ctx, p.w, p.h * 1.18);
+      drawCroissant(ctx, p.w, p.h * (CR_H / BH), p.kind === 'piece' ? p.clip : [-1e4, 1e4]);
       ctx.restore();
     }
     for (const p of parts) {
       const a = 1 - p.t / p.life;
       ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(p.x, p.y);
       if (p.kind === 'butter') { drawButter(ctx, p.s * Math.max(1, S), p.r + p.t * 6); }
-      else { ctx.fillStyle = '#fff6a8'; ctx.beginPath(); ctx.arc(0, 0, 3 * Math.max(1, S), 0, 7); ctx.fill(); }
+      else if (p.kind === 'conf') { ctx.rotate(p.r + p.t * 9); ctx.scale(1, Math.cos(p.t * 11)); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s * 0.3, p.s, p.s * 0.6); }
+      else { ctx.fillStyle = p.c || '#fff6a8'; ctx.beginPath(); ctx.arc(0, 0, 3 * Math.max(1, S), 0, 7); ctx.fill(); }
       ctx.restore();
     }
     ctx.restore();
@@ -497,12 +643,15 @@ function install() {
   if (skip) skip.addEventListener('click', () => { sendResult(true); setMode('sent'); });
   const rescue = document.querySelector('[data-rescue]');
   if (rescue) rescue.addEventListener('click', () => { sendResult(false); });
-  document.addEventListener('visibilitychange', () => { last = performance.now(); });
+  document.addEventListener('visibilitychange', () => {
+    last = performance.now();
+    if (document.hidden) audio.stopMusic(); else if (mode === 'play') audio.startMusic();
+  });
 
   // gancho de pruebas (solo lectura/bot)
   window.__torre = {
     get mode() { return mode; }, get game() { return game; }, get busy() { return !!falling || !!ghost; },
-    swingX: () => swingX(game), top: () => top(game), release,
+    swingX: () => swingX(game), top: () => top(game), release, get hintT() { return hintT; }, get record() { return isRecord; },
   };
 
   resize(); applyLang();

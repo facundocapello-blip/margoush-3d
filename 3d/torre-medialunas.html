@@ -72,6 +72,24 @@
     .stats div { background:rgba(59,29,6,.1); border-radius:10px; padding:6px 2px; } .stats dt { font-size:11px; text-transform:uppercase; opacity:.7; } .stats dd { margin:0; font:900 20px/1.1 sans-serif; }
     [data-interlude="1"] [data-standalone], [data-interlude="0"] [data-inter-only] { display:none !important; }
     .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    /* Margot en escena (protagonista): respira, salta al acertar, tiembla al derrumbe */
+    .margot-scene { position:absolute; left:calc(env(safe-area-inset-left) + 2px); bottom:calc(env(safe-area-inset-bottom) + 4px); width:min(clamp(92px, 23vw, 200px), 32vh); pointer-events:none; z-index:2; transform-origin:50% 100%; }
+    .margot-scene img { width:100%; display:block; filter:drop-shadow(0 6px 6px rgba(0,0,0,.55)); transform-origin:50% 100%; animation:m-breathe 2.4s ease-in-out infinite; }
+    [data-mode="cover"] .margot-scene, [data-mode="card"] .margot-scene, [data-mode="sent"] .margot-scene { display:none; }
+    @keyframes m-breathe { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.02,.975); } }
+    .m-hop { animation:m-hop .42s cubic-bezier(.3,.7,.4,1); }
+    .m-bighop { animation:m-bighop .62s cubic-bezier(.3,.7,.4,1); }
+    .m-shake { animation:m-shake .5s linear; }
+    @keyframes m-hop { 0% { transform:scale(1.12,.86); } 35% { transform:translateY(-14%) scale(.94,1.08); } 70% { transform:translateY(0) scale(1.06,.94); } 100% { transform:none; } }
+    @keyframes m-bighop { 0% { transform:scale(1.18,.8); } 30% { transform:translateY(-32%) rotate(-6deg) scale(.9,1.12); } 55% { transform:translateY(-36%) rotate(5deg) scale(.95,1.06); } 82% { transform:translateY(0) scale(1.12,.88); } 100% { transform:none; } }
+    @keyframes m-shake { 0%,100% { transform:none; } 15% { transform:translateX(-7%) rotate(-5deg); } 35% { transform:translateX(6%) rotate(4deg); } 55% { transform:translateX(-4%) rotate(-3deg); } 75% { transform:translateX(3%) rotate(2deg); } }
+    #time.hurry { color:#ff5a3d; animation:hurry .5s ease-in-out infinite alternate; }
+    @keyframes hurry { to { transform:scale(1.18); } }
+    .record { display:none; margin:2px auto 6px; width:max-content; padding:5px 14px; border-radius:999px; background:#ffd21f; color:var(--ink); border:3px solid var(--ink);
+      font:900 16px/1 "Arial Black",Impact,sans-serif; transform:rotate(-3deg); box-shadow:0 3px 0 var(--ink); animation:rec 1s ease-in-out infinite alternate; }
+    [data-record="1"] .record { display:block; }
+    @keyframes rec { from { transform:rotate(-3deg) scale(1); } to { transform:rotate(2deg) scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) { .margot-scene img, .record, #time.hurry { animation:none; } }
     @media (max-width:640px) {
       .bar { flex-wrap:wrap; padding-right:calc(env(safe-area-inset-right) + 100px); row-gap:6px; }
       .who { padding-right:10px; } .who img { width:34px; height:34px; } .who b { font-size:13px; white-space:nowrap; } .who small { display:none; }
@@ -101,6 +119,7 @@
       <select class="lang-sel" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
     </div>
 
+    <div class="margot-scene" aria-hidden="true"><img id="margot-big" src="assets/arena_margot_cheer.webp" alt="" draggable="false"></div>
     <div class="lale" aria-hidden="true"><img id="lale" src="assets/arena_lale_idle.webp" alt="" draggable="false"><div id="lale-bubble"></div></div>
 
     <!-- portada (modo suelto) -->
@@ -130,6 +149,7 @@
       <div id="grade" class="grade" data-g="S">S</div>
       <p id="grade-line" class="grade-line"></p>
       <p id="grade-sub" class="grade-sub"></p>
+      <p class="record" id="record">¡NUEVO RÉCORD!</p>
       <p class="total"><strong id="result-score">0</strong> <span data-es="puntos" data-fr="points">puntos</span></p>
       <dl class="stats">
         <div><dt data-es="Pisos" data-fr="Étages">Pisos</dt><dd id="r-floors">0</dd></div>

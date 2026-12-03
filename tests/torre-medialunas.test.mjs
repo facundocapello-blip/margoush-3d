@@ -121,3 +121,20 @@ test('ancho se recupera con perfectas encadenadas y nunca pasa de la base', () =
   for (let i = 0; i < 40; i++) at(s, 0);
   assert.equal(T.top(s).w, T.W0);
 });
+
+test('festejo escalonado: chico, mediano por racha, grande cada 5 pisos', () => {
+  const small = T.celebration({ type: 'perfect', streak: 1, floor: 1 });
+  const mid = T.celebration({ type: 'perfect', streak: 3, floor: 3 });
+  const big = T.celebration({ type: 'perfect', streak: 1, floor: 5 });
+  assert.equal(small.tier, 'small');
+  assert.equal(mid.tier, 'mid');
+  assert.equal(big.tier, 'big');
+  assert.ok(small.sparks < mid.sparks && mid.sparks < big.sparks);
+  assert.ok(small.hitstop < mid.hitstop && mid.hitstop <= big.hitstop);
+  assert.ok(big.hitstop <= 0.12); // nunca se siente trabado
+  // un corte que llega a 5 pisos también es hito; un corte común es chico y sin congelado
+  assert.equal(T.celebration({ type: 'cut', floor: 10, accuracy: 0.8 }).tier, 'big');
+  assert.equal(T.celebration({ type: 'cut', floor: 2, accuracy: 0.8 }).hitstop, 0);
+  // la racha sigue escalando pero con techo
+  assert.ok(T.celebration({ type: 'perfect', streak: 30, floor: 31 }).sparks <= 60);
+});

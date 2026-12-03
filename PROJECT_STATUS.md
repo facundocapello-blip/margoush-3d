@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-03 · Torre de medialunas: revisión de calidad y pulido
+- Revisión con la lista de `threeaus/minigame-skills` (minigame-qa: festejos, audio, 12 principios de animación, 30 s para entenderlo) más los principios de Sakurai. Hallazgos: Margot casi no aparecía (solo un avatar), las medialunas parecían panes, todos los aciertos se festejaban igual, sin música, sin pista de toque en el interludio.
+- Hecho (`3d/js/torre-medialunas.js`, `3d/torre-medialunas.html`): Margot grande en escena (abajo a la izquierda) que respira, salta con aplastar y estirar al acertar, come papilla en racha y tiembla en el cochecito al derrumbe. Medialuna redibujada (silueta en media luna con cuernitos, gajos en abanico, almíbar), cacheada por ancho; los pisos alternan gajos para no formar columnas. Festejo escalonado `celebration()` (chico / racha 3+ / hito cada 5 pisos): congelado de impacto 50–110 ms, aplastado al aterrizar, «¡RACHA xN!», «¡N PISOS! ¡MÁS RÁPIDO!» con confeti. Música original sintetizada (C-Am-F-G, 116 BPM, +7 BPM por hito, se corta al ocultar la pestaña). Tiempo en rojo los últimos 5 s y grito de Lale a los 10 s. Resultado: puntaje que cuenta, cartel «¡NUEVO RÉCORD!» y confeti. Dedito que late hasta el primer toque (sin texto).
+- QA: `npm test` 172/172; e2e `torre_medialunas` (con chequeos nuevos: Margot visible, pista, récord), `interludios_campana` y `probar` OK; capturas en Chromium 1280×720, 430×932 y 932×430 táctil (emulado, no Safari físico); consola limpia.
+- Rollback: `git revert` de este commit (vuelve a 73a1a26).
+
 ## 2026-12-02 · Interludios «Mientras tanto, Margot…» (etapa 1: Cepi y Lale)
 - Antes de Cepi: tarjeta «Mientras tanto…» y ¡Otra, Margot! (`otra-margot.html?interludio=cepi`, tema Sueños de papilla, Cepi en la esquina idle → golpeado en fiebre → KO/mareado). Antes de Lale: minijuego nuevo **Torre de medialunas** (`torre-medialunas.html`, un toque, suelto o `?interludio=lale`).
 - La nota debilita al jefe (`3d/js/interlude.js`): S 24 · A 26 · B 28 · C/D/Saltar 30. Se abre en iframe sobre la campaña (`game.state = 'interlude'`), `bossHp` queda en el checkpoint; Reintentar/CONTINUAR no repiten el interludio. Prueba directa: `?probar=interludio-cepi` / `?probar=interludio-lale`.

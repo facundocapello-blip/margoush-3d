@@ -37,6 +37,9 @@ async function session(name, viewport, mobile, interlude) {
     const play = page.locator('[data-mode] [data-play]:visible').first();
     if (mobile) await play.tap(); else await play.click();
     await page.waitForFunction(() => window.__torre.mode === 'play');
+    // Margot está en escena y, sin tocar, aparece la pista del dedito (sin carteles)
+    assert.ok(await page.locator('#margot-big').isVisible(), 'Margot en escena');
+    await page.waitForFunction(() => window.__torre.hintT > 1.3, null, { timeout: 5000 });
     // un toque real (touch/Espacio) antes del bot
     if (mobile) await page.touchscreen.tap(viewport.width / 2, viewport.height * 0.6); else await page.keyboard.press('Space');
     // 1) bot fino hasta tener torre alta
@@ -68,6 +71,9 @@ async function session(name, viewport, mobile, interlude) {
       assert.ok('SABCD'.includes(msgs[0].grade) && msgs[0].skipped === false && msgs[0].score === info.s, JSON.stringify(msgs));
     } else {
       assert.ok(Number(await page.evaluate(() => localStorage.getItem('margoush_torre_medialunas_v1'))) > 0);
+      // primera partida en un navegador limpio = récord nuevo, con cartel
+      assert.equal(await page.evaluate(() => document.getElementById('stage').dataset.record), '1');
+      assert.ok(await page.locator('#record').isVisible(), 'cartel de récord');
     }
   } finally { await browser.close(); }
   assert.deepEqual(errors, [], tag + ' errores de consola: ' + errors.join(' | '));

@@ -1,7 +1,7 @@
 # ESTADO — MARGOUSH 3D
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
-- Actualizado: 2026-12-02 · Claude Opus · ¡Otra, Margot! con 4 carriles y 3 temas originales
+- Actualizado: 2026-12-03 · Claude Opus · Torre de medialunas pulida (Margot en escena, medialuna nueva, festejos, música). Prueba: https://facundocapello-blip.github.io/margoush-3d/3d/torre-medialunas.html · pendiente: Safari físico y opinión de Facu sobre la medialuna dibujada en código.
 - Carpeta oficial: `C:\Users\fcapello\work\proyectos\margoush-3d`
 - Rama de trabajo: main · Commit base: 09cbd0a · Sin commitear: dos capturas locales anteriores en scratch/
 - Publicado: https://facundocapello-blip.github.io/margoush-3d/3d/otra-margot.html · entrada desde portada; Shhh en /3d/shhh.html.
