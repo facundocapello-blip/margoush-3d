@@ -511,7 +511,7 @@ function install() {
     audio.stopMusic();
     audio.end(grade === 'S' || grade === 'A' || grade === 'B');
     if (isRecord) audio.record();
-    setLale(LALE_POSE(grade));
+    setLale(game.reason !== 'ko' && LALE_POSE(grade) === 'ko' ? 'floured' : LALE_POSE(grade)); // «KO» solo si la barra llegó a 0
     const good = !(grade === 'D' || grade === 'C');
     margotReact(good ? 'm-bighop' : 'm-shake', good ? 'cheer' : 'scared');
     countUp = { t: 0, to: game.score };
@@ -524,7 +524,7 @@ function install() {
     $('grade').textContent = grade; $('grade').dataset.g = grade;
     $('result-over').textContent = game.reason === 'ko' ? T().overKo : game.reason === 'collapses' ? T().overFall : T().overTime;
     $('grade-line').textContent = interlude ? BOSS_LINES.lale.results[interludeReward(grade, false).key][lang] : T().grades[grade];
-    $('grade-sub').textContent = interlude ? T().grades[grade] : T().laleVerdict[grade];
+    $('grade-sub').textContent = interlude ? T().grades[grade] : T().laleVerdict[game.reason !== 'ko' && (grade === 'S' || grade === 'A') ? 'B' : grade];
     $('result-score').textContent = countUp ? Math.round(countUp.to * Math.min(1, countUp.t / 0.9) ** 0.6) : game.score;
     $('record').textContent = T().record;
     $('r-floors').textContent = game.bestHeight; $('r-perfect').textContent = game.perfects;

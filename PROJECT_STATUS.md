@@ -3,7 +3,7 @@
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
 ## 2026-12-04 · Torre de medialunas: meta clara (vida de Lale) y Margot protagonista
-- Facu no entendía para qué servía ni cuándo se ganaba. Ahora Lale tiene una **barra de vida** (90) junto a la torre: cada PERFECTA le saca 6, cada CORTE 3 por precisión (nunca menos de 3 si cortás); un derrumbe no le devuelve vida. Si la vida llega a 0: «¡LALE KO!», confeti, pantalla final con nota **S** («¡Lale quedó KO!»). Si no, termina por tiempo o por 3 derrumbes como antes.
+- Facu no entendía para qué servía ni cuándo se ganaba. Ahora Lale tiene una **barra de vida** (90) junto a la torre: cada PERFECTA le saca 6, cada CORTE hasta 3 según la precisión (un corte muy malo puede no bajarla); un derrumbe no le devuelve vida. Si la vida llega a 0: «¡LALE KO!», confeti, pantalla final con nota **S** («¡Lale quedó KO!»). Si no, termina por tiempo o por 3 derrumbes como antes.
 - **Margot arriba** lleva la medialuna siguiendo el balanceo y la suelta (sin soga); Lale quedó **pegado a la torre** (ya no lejos). Layout vertical y horizontal sin superposición con el HUD.
 - Textos ES/FR (`hpName`, `ko`, `overKo`); el interludio `?interludio=lale` manda `om:result` con nota S y `skipped:false` al dejarlo KO. Diseño y plan: `docs/superpowers/specs/2026-12-03-torre-lale-meta-design.md` y `docs/superpowers/plans/2026-12-03-torre-lale-meta.md`.
 - Balance a mirar con partidas reales: con 90 de vida hacen falta ~15 PERFECTAS para el KO; si resulta muy difícil se baja `LALE_HP` (una constante).

@@ -84,6 +84,7 @@ async function session(name, viewport, mobile, interlude) {
     if (interlude) {
       assert.equal(await page.locator('[data-screen="result"] .primary:visible').count(), 1);
       await page.locator('[data-rescue]').click();
+      await page.waitForFunction(() => window.__msgs.length >= 1);
       const msgs = await page.evaluate(() => window.__msgs);
       assert.equal(msgs.length, 1);
       assert.equal(msgs[0].type, 'om:result');
@@ -130,12 +131,14 @@ async function koRun(name, viewport, mobile, interlude) {
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => ({ reason: window.__torre.game.reason, hp: window.__torre.game.laleHp, grade: document.getElementById('grade').textContent, over: document.getElementById('result-over').textContent, score: window.__torre.game.score }));
     await shot(page, tag + '_final');
+    if (r.reason !== 'ko' && !interlude) assert.ok(!(await page.locator('#grade-sub').textContent()).match(/KO/), 'sin KO real no se dice que Lale quedó KO');
     if (r.reason === 'ko') {
       assert.equal(r.hp, 0); assert.equal(r.grade, 'S'); assert.equal(r.over, 'Lale est K.O. !', 'cartel KO en francés');
       if (interlude) {
         await page.locator('[data-rescue]').click();
+        await page.waitForFunction(() => window.__msgs.length >= 1);
         const msgs = await page.evaluate(() => window.__msgs);
-        assert.equal(msgs.length, 1, 'un solo om:result');
+        assert.equal(msgs.length, 1, 'un solo om:result: ' + JSON.stringify(msgs));
         assert.ok(msgs[0].grade === 'S' && msgs[0].skipped === false && msgs[0].score === r.score, JSON.stringify(msgs));
       }
     }
@@ -144,11 +147,30 @@ async function koRun(name, viewport, mobile, interlude) {
   } finally { await browser.close(); assert.deepEqual(errors, [], tag + ' errores de consola: ' + errors.join(' | ')); }
 }
 
+// horizontal 932x430: el globo de Lale no puede tapar la medialuna que cuelga de Margot
+async function landscape() {
+  const { browser, page, errors } = await launch({ viewport: { width: 932, height: 430 }, mobile: true });
+  try {
+    await page.goto('http://game.local/3d/torre-medialunas.html');
+    await page.waitForFunction(() => window.__torre);
+    await page.locator('[data-mode] [data-play]:visible').first().tap();
+    await page.waitForFunction(() => window.__torre.mode === 'play');
+    const r = await page.evaluate(() => {
+      const b = document.getElementById('lale-bubble'); b.textContent = '¡NOOO, mis medialunas!'; b.classList.add('on');
+      const q = s => document.querySelector(s).getBoundingClientRect(), bb = b.getBoundingClientRect(), m = q('#margot-big');
+      const hold = { top: m.bottom - 2, bottom: m.bottom + 40, left: 0, right: innerWidth };
+      return { hits: bb.top < hold.bottom && bb.bottom > hold.top, bb: [bb.left, bb.top, bb.right, bb.bottom].map(Math.round), mb: Math.round(m.bottom), off: bb.right > innerWidth };
+    });
+    assert.ok(!r.hits && !r.off, 'el globo de Lale tapa la medialuna o se sale: ' + JSON.stringify(r));
+  } finally { await browser.close(); }
+  assert.deepEqual(errors, []);
+}
+
 const D = { width: 1280, height: 720 }, M = { width: 430, height: 932 };
 await Promise.all([
   session('desk', D, false, false), session('desk', D, false, true),
   session('mob', M, true, false), session('mob', M, true, true),
-  skip(D, false),
+  skip(D, false), landscape(),
 ]);
 // KO en una segunda tanda: con menos navegadores a la vez el bot llega al tiempo
 const [ko1, ko2, ko3] = await Promise.all([
