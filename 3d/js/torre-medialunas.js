@@ -21,8 +21,25 @@ export function gradeOf(accuracy) {
   return accuracy >= 0.95 ? 'S' : accuracy >= 0.85 ? 'A' : accuracy >= 0.7 ? 'B' : accuracy >= 0.5 ? 'C' : 'D';
 }
 
+// Vida de Lale (la meta del juego): cada piso le saca un poco, cada PERFECTA más; el derrumbe no se la devuelve.
+export const LALE_HP = 90, DMG_FLOOR = 3, DMG_PERFECT = 3;
+export function laleDamage(ev) {
+  if (ev.type === 'perfect') return DMG_FLOOR + DMG_PERFECT;
+  if (ev.type === 'cut') return Math.round(DMG_FLOOR * ev.accuracy);
+  return 0;
+}
+export const laleFraction = s => s.laleHp / LALE_HP;
+function hurtLale(s, ev) { // resta el daño y cierra la partida si Lale queda sin vida
+  ev.damage = laleDamage(ev);
+  s.laleHp = Math.max(0, s.laleHp - ev.damage);
+  ev.laleHp = s.laleHp;
+  if (s.laleHp === 0 && !s.over) { s.over = true; s.reason = 'ko'; }
+  return ev;
+}
+
 export function createGame() {
   return {
+    laleHp: LALE_HP,
     floors: [{ x: 0, w: W0 }], // la base es el piso 0
     phase: 0, elapsed: 0, score: 0,
     streak: 0, maxStreak: 0, perfects: 0, placed: 0, bestHeight: 0,
@@ -65,14 +82,14 @@ export function resolveDrop(s, x) {
     const points = 10 + 2 * height(s) + 50 + 25 * Math.min(s.streak - 1, 8);
     s.score += points;
     s.bestHeight = Math.max(s.bestHeight, height(s));
-    return { type: 'perfect', x: t.x, w, accuracy: 1, points, streak: s.streak, floor: height(s) };
+    return hurtLale(s, { type: 'perfect', x: t.x, w, accuracy: 1, points, streak: s.streak, floor: height(s) });
   }
   if (overlap < MIN_W) {
     const old = s.floors.slice();
     s.collapses++; s.streak = 0; s.accuracies.push(0);
     s.floors = [{ x: 0, w: W0 }];
     if (s.collapses >= MAX_COLLAPSES) { s.over = true; s.reason = 'collapses'; }
-    return { type: 'collapse', x, w: t.w, accuracy: 0, points: 0, oldFloors: old, miss: overlap <= 0 };
+    return hurtLale(s, { type: 'collapse', x, w: t.w, accuracy: 0, points: 0, oldFloors: old, miss: overlap <= 0 });
   }
   const accuracy = overlap / t.w;
   const nx = delta > 0 ? t.x + delta / 2 : t.x + delta / 2; // centro del solape
@@ -85,7 +102,7 @@ export function resolveDrop(s, x) {
   s.score += points;
   s.bestHeight = Math.max(s.bestHeight, height(s));
   void nx;
-  return { type: 'cut', x, w: t.w, accuracy, points, cx: ncx, cw: overlap, piece, side: delta > 0 ? 1 : -1, floor: height(s) };
+  return hurtLale(s, { type: 'cut', x, w: t.w, accuracy, points, cx: ncx, cw: overlap, piece, side: delta > 0 ? 1 : -1, floor: height(s) });
 }
 
 export const drop = s => resolveDrop(s, swingX(s));
@@ -102,7 +119,7 @@ export function celebration(ev) {
   return { tier, milestone, streak, sparks, hitstop };
 }
 export const meanAccuracy = s => s.accuracies.length ? s.accuracies.reduce((a, b) => a + b, 0) / s.accuracies.length : 0;
-export const finalGrade = s => gradeOf(meanAccuracy(s));
+export const finalGrade = s => s.reason === 'ko' ? 'S' : gradeOf(meanAccuracy(s)); // dejar a Lale KO vale como S
 
 // =============================================================== textos
 const TEXT = {

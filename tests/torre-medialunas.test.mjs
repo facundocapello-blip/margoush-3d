@@ -138,3 +138,57 @@ test('festejo escalonado: chico, mediano por racha, grande cada 5 pisos', () => 
   // la racha sigue escalando pero con techo
   assert.ok(T.celebration({ type: 'perfect', streak: 30, floor: 31 }).sparks <= 60);
 });
+
+test('daño a Lale: perfecta 6, corte proporcional a la precisión, derrumbe 0', () => {
+  const s = T.createGame();
+  assert.equal(s.laleHp, T.LALE_HP);
+  const p = at(s, 0);
+  assert.equal(p.damage, T.DMG_FLOOR + T.DMG_PERFECT);
+  assert.equal(p.damage, 6);
+  assert.equal(s.laleHp, T.LALE_HP - 6);
+  assert.equal(p.laleHp, s.laleHp);
+  const w = T.top(s).w;
+  const c = at(s, w / 2); // solape 50 %
+  assert.equal(c.type, 'cut');
+  assert.equal(c.damage, Math.round(T.DMG_FLOOR * c.accuracy));
+  assert.equal(c.damage, 2);
+  assert.equal(T.laleDamage({ type: 'collapse' }), 0);
+});
+
+test('un derrumbe no devuelve vida a Lale', () => {
+  const s = T.createGame();
+  at(s, 0); at(s, 0);
+  const hp = s.laleHp;
+  const e = at(s, T.top(s).w * 2); // erró por completo
+  assert.equal(e.type, 'collapse');
+  assert.equal(e.damage, 0);
+  assert.equal(s.laleHp, hp);
+});
+
+test('KO: Lale sin vida termina la partida con nota S', () => {
+  const s = T.createGame();
+  let n = 0;
+  while (!s.over && n++ < 60) at(s, 0);
+  assert.equal(s.laleHp, 0);
+  assert.equal(s.over, true);
+  assert.equal(s.reason, 'ko');
+  assert.equal(T.laleFraction(s), 0);
+  assert.equal(T.finalGrade(s), 'S');
+  assert.equal(T.laleFraction(T.createGame()), 1);
+});
+
+test('KO y derrumbe: el derrumbe final no baja vida; el KO no se cierra dos veces', () => {
+  const a = T.createGame();
+  a.collapses = T.MAX_COLLAPSES - 1;
+  const e = at(a, T.top(a).w * 2);
+  assert.equal(e.type, 'collapse');
+  assert.equal(a.reason, 'collapses');
+  assert.equal(a.laleHp, T.LALE_HP);
+  const b = T.createGame();
+  b.laleHp = 1;
+  const k = at(b, 0);
+  assert.equal(k.type, 'perfect');
+  assert.equal(b.reason, 'ko');
+  assert.equal(b.laleHp, 0);
+  assert.equal(T.resolveDrop(b, 0), null); // ya terminó
+});
