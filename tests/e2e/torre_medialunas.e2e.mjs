@@ -56,6 +56,8 @@ async function session(name, viewport, mobile, interlude) {
     assert.ok(lay.lL - lay.towerR <= 0.25 * lay.W, 'Lale está pegado a la torre');
     assert.ok(lay.lB <= 8, 'Lale apoya abajo');
     assert.ok(!lay.mHud && !lay.lHud, 'Margot y Lale no tapan el HUD');
+    const hpW = () => page.evaluate(() => { const b = document.querySelector('.hp'); return b ? b.firstElementChild.getBoundingClientRect().width / b.getBoundingClientRect().width : -1; });
+    assert.ok(Math.abs(await hpW() - 1) < 0.05, 'la barra de Lale empieza llena');
     // un toque real (touch/Espacio) antes del bot
     if (mobile) await page.touchscreen.tap(viewport.width / 2, viewport.height * 0.6); else await page.keyboard.press('Space');
     // 1) bot fino hasta tener torre alta
@@ -63,6 +65,7 @@ async function session(name, viewport, mobile, interlude) {
     await page.waitForFunction(() => window.__torre.game.floors.length >= 9 || window.__torre.game.over, null, { timeout: 40000 });
     await page.waitForTimeout(500);
     await shot(page, tag + '_2_torre_alta');
+    assert.ok(await hpW() < 0.97, 'la barra de Lale baja al apilar bien');
     // 2) bot salvaje: provoca derrumbes
     await page.evaluate(() => window.__botStop());
     await page.evaluate(BOT, { jitter: 0, wild: true });
@@ -108,10 +111,49 @@ async function skip(viewport, mobile) {
   assert.deepEqual(errors, []);
 }
 
+// KO: bot fino (jitter 2) hasta dejar a Lale sin vida; a mitad de partida se cambia a FR
+async function koRun(name, viewport, mobile, interlude) {
+  const { browser, page, errors } = await launch({ viewport, mobile });
+  const tag = `ko_${name}_${interlude ? 'int' : 'suelto'}`;
+  try {
+    await page.addInitScript(() => { window.__msgs = []; addEventListener('message', e => { if (e.data && e.data.type === 'om:result') window.__msgs.push(e.data); }); });
+    await page.goto('http://game.local/3d/torre-medialunas.html' + (interlude ? '?interludio=lale' : ''));
+    await page.waitForFunction(() => window.__torre);
+    const play = page.locator('[data-mode] [data-play]:visible').first();
+    if (mobile) await play.tap(); else await play.click();
+    await page.waitForFunction(() => window.__torre.mode === 'play');
+    await page.evaluate(BOT, { jitter: 2, wild: false });
+    await page.waitForFunction(() => window.__torre.game.floors.length >= 4 || window.__torre.game.over, null, { timeout: 20000 });
+    await page.locator('.lang-sel').first().selectOption('fr');
+    assert.equal(await page.locator('#hp-name').textContent(), 'Lale', 'nombre de la barra tras cambiar a FR');
+    await page.waitForFunction(() => window.__torre.mode === 'result', null, { timeout: 70000 });
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ reason: window.__torre.game.reason, hp: window.__torre.game.laleHp, grade: document.getElementById('grade').textContent, over: document.getElementById('result-over').textContent, score: window.__torre.game.score }));
+    await shot(page, tag + '_final');
+    if (r.reason === 'ko') {
+      assert.equal(r.hp, 0); assert.equal(r.grade, 'S'); assert.equal(r.over, 'Lale est K.O. !', 'cartel KO en francés');
+      if (interlude) {
+        await page.locator('[data-rescue]').click();
+        const msgs = await page.evaluate(() => window.__msgs);
+        assert.equal(msgs.length, 1, 'un solo om:result');
+        assert.ok(msgs[0].grade === 'S' && msgs[0].skipped === false && msgs[0].score === r.score, JSON.stringify(msgs));
+      }
+    }
+    console.log(tag, JSON.stringify(r));
+    return r.reason === 'ko';
+  } finally { await browser.close(); assert.deepEqual(errors, [], tag + ' errores de consola: ' + errors.join(' | ')); }
+}
+
 const D = { width: 1280, height: 720 }, M = { width: 430, height: 932 };
 await Promise.all([
   session('desk', D, false, false), session('desk', D, false, true),
   session('mob', M, true, false), session('mob', M, true, true),
   skip(D, false),
 ]);
+// KO en una segunda tanda: con menos navegadores a la vez el bot llega al tiempo
+const [ko1, ko2, ko3] = await Promise.all([
+  koRun('desk', D, false, false), koRun('mob', M, true, true), koRun('desk', D, false, true),
+]);
+assert.ok(ko1 || ko2 || ko3, 'al menos una corrida llegó a KO');
+assert.ok(ko2 || ko3, 'al menos una corrida de interludio llegó a KO (om:result grade S)');
 console.log('torre e2e OK');

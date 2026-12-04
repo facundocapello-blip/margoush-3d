@@ -130,6 +130,7 @@ const TEXT = {
     mute: 'Silenciar', unmute: 'Activar sonido', lang: 'Idioma', floors: 'Pisos',
     meanwhile: 'Mientras tanto…', lale: 'Lale', laleLine: '¡Ni se te ocurra tocar mis medialunas, Margot!',
     go: '¡A apilar!', skip: 'Saltar', backRescue: 'Volver al rescate',
+    hpName: 'Lale', ko: '¡LALE KO!', overKo: '¡Lale quedó KO!',
     perfect: '¡PERFECTA!', cut: '¡CORTE!', collapse: '¡SE CAYÓ!', over: 'Fin de la partida', overTime: 'Se acabó el tiempo', overFall: 'Tres derrumbes',
     grades: { S: '¡Margot es la reina de la manteca!', A: '¡Qué pulso tiene esta nena!', B: 'Bien ahí, panadera.', C: 'Se te ladea un poquito…', D: '¡BUAAA! ¡Otra torre, otra!' },
     laleVerdict: { S: '¡Lale quedó KO de la envidia!', A: '¡Lale quedó KO de la envidia!', B: '¡Lale quedó enharinado!', C: 'Lale se rió de la torre torcida.', D: 'Lale se rió de la torre torcida.' },
@@ -146,6 +147,7 @@ const TEXT = {
     mute: 'Couper le son', unmute: 'Activer le son', lang: 'Langue', floors: 'Étages',
     meanwhile: 'Pendant ce temps…', lale: 'Lale', laleLine: 'Ne touche surtout pas à mes croissants, Margot !',
     go: 'On empile !', skip: 'Passer', backRescue: 'Retour au sauvetage',
+    hpName: 'Lale', ko: 'LALE K.O. !', overKo: 'Lale est K.O. !',
     perfect: 'PARFAIT !', cut: 'COUPÉ !', collapse: 'ÇA TOMBE !', over: 'Fin de la partie', overTime: 'Temps écoulé', overFall: 'Trois chutes',
     grades: { S: 'Margot est la reine du beurre !', A: 'Quelle main sûre, cette petite !', B: 'Pas mal, boulangère.', C: 'Ça penche un peu…', D: 'OUINNN ! Une autre tour !' },
     laleVerdict: { S: 'Lale est KO de jalousie !', A: 'Lale est KO de jalousie !', B: 'Lale est tout enfariné !', C: 'Lale rit de la tour de travers.', D: 'Lale rit de la tour de travers.' },
@@ -340,7 +342,8 @@ function install() {
   const canvas = $('cv'), ctx = canvas.getContext('2d');
   const lale = $('lale'), laleBubble = $('lale-bubble'), margotAv = $('margot-av'), margotBig = $('margot-big');
   const scene = margotBig.parentElement, laleBox = lale.parentElement, barEl = document.querySelector('.bar');
-  let carryTop = 0;
+  let carryTop = 0, koT = 0, hpTimer = 0;
+  const hpBar = document.querySelector('.hp'), hpFill = hpBar.firstElementChild, hpName = $('hp-name');
   let game = createGame(), mode = interlude ? 'card' : 'cover'; // card | cover | play | result
   let W = 0, H = 0, dpr = 1, S = 1, cam = 0, camTarget = 0;
   let falling = null, ghost = null, pieces = [], parts = [], pops = [], shake = 0, flash = 0, wobble = 0;
@@ -356,7 +359,7 @@ function install() {
     document.querySelectorAll('[data-es]').forEach(el => { el.textContent = el.dataset[lang] || el.dataset.es; });
     document.querySelectorAll('select.lang-sel').forEach(s => { s.value = lang; });
     $('best').textContent = $('best2').textContent = read(bestKey) || '0';
-    $('lale-line').textContent = T().laleLine;
+    $('lale-line').textContent = T().laleLine; hpName.textContent = T().hpName; hpBar.setAttribute('aria-label', T().hpName);
     const mb = document.querySelector('[data-mute]'); mb.setAttribute('aria-label', mb.getAttribute('aria-pressed') === 'true' ? T().unmute : T().mute);
     if (mode === 'result') fillResult();
     layoutScene();
@@ -421,7 +424,7 @@ function install() {
   // --------------------------------------------------------- partida
   function start() {
     audio.unlock();
-    game = createGame(); falling = null; ghost = null; pieces = []; parts = []; pops = []; cam = camTarget = 0; lastSec = -1;
+    game = createGame(); falling = null; ghost = null; pieces = []; parts = []; pops = []; cam = camTarget = 0; lastSec = -1; koT = 0;
     seed = 12345 + Math.floor(Math.random() * 1000);
     setLale('idle'); setMargot('cheer'); laleBubble.classList.remove('on');
     hitstop = 0; squash = 0; hintT = 0; countUp = null; isRecord = false; stage.dataset.record = '0';
@@ -430,6 +433,7 @@ function install() {
     last = performance.now();
   }
   function hud() {
+    const pct = Math.round(laleFraction(game) * 100); hpFill.style.width = pct + '%'; hpBar.setAttribute('aria-valuenow', pct);
     $('score').textContent = game.score;
     const left = Math.max(0, Math.ceil(DURATION - game.elapsed));
     $('time').textContent = left + 's'; $('time').classList.toggle('hurry', mode === 'play' && left <= 5);
@@ -479,7 +483,12 @@ function install() {
       setLale('hurt', 1800); shout(T().hurtShouts, 1700); margotReact('m-shake', 'scared', 1700);
       game.busy = true; // input bloqueado mientras se tambalea
     }
-    if (cel && cel.milestone) { // hito: cada 5 pisos, festejo grande y aviso de que acelera
+    if (ev.damage > 0 && !reduced) { hpBar.classList.add('hit'); clearTimeout(hpTimer); hpTimer = setTimeout(() => hpBar.classList.remove('hit'), 260); }
+    if (game.reason === 'ko') { // Lale sin vida: festejo grande y recién después la pantalla final
+      koT = reduced ? 0.5 : 1.1;
+      pop(T().ko, W / 2, H * 0.36, '#ff6a4d', 54); confetti(48, W / 2, H * 0.3, 1.3); flash = 0.45; if (!reduced) shake = 10;
+      setLale('ko'); margotReact('m-bighop', 'cheer');
+    } else if (cel && cel.milestone) { // hito: cada 5 pisos, festejo grande y aviso de que acelera
       audio.milestone(); audio.setTempo(level(game));
       pop(T().milestone(ev.floor), W / 2, H * 0.3, '#7ad94a', 46);
       pop(T().faster, W / 2, H * 0.3 + 44 * Math.max(0.8, Math.min(1.1, S)), '#ffd27a', 26);
@@ -490,6 +499,7 @@ function install() {
   }
   function endGame() {
     if (game.reason === 'collapses' && ghost) return; // esperar a que termine la animación del derrumbe
+    if (game.reason === 'ko' && koT > 0) return;      // dejar ver el KO de Lale
     finalize();
   }
   function finalize() {
@@ -512,7 +522,7 @@ function install() {
   function fillResult() {
     const grade = finalGrade(game);
     $('grade').textContent = grade; $('grade').dataset.g = grade;
-    $('result-over').textContent = game.reason === 'collapses' ? T().overFall : T().overTime;
+    $('result-over').textContent = game.reason === 'ko' ? T().overKo : game.reason === 'collapses' ? T().overFall : T().overTime;
     $('grade-line').textContent = interlude ? BOSS_LINES.lale.results[interludeReward(grade, false).key][lang] : T().grades[grade];
     $('grade-sub').textContent = interlude ? T().grades[grade] : T().laleVerdict[grade];
     $('result-score').textContent = countUp ? Math.round(countUp.to * Math.min(1, countUp.t / 0.9) ** 0.6) : game.score;
@@ -541,7 +551,8 @@ function install() {
       if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) audio.tick(); if (sec === 10) shout(T().hurryShouts, 1500); hud(); }
       if (falling) { falling.t += dt; if (falling.t >= FALL_T) land(); }
       if (!falling && !ghost && game.elapsed >= DURATION && !game.over) { game.busy = false; finish(game); }
-      if (game.over && !falling && !ghost) finalize();
+      if (koT > 0) koT -= dt;
+      if (game.over && !falling && !ghost && koT <= 0) finalize();
     }
     if (ghost) {
       ghost.t += dt;

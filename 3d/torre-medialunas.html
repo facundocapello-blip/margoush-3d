@@ -33,8 +33,12 @@
     .iconbtn[aria-pressed="true"] .waves { display:none; } .iconbtn .silent { display:none; } .iconbtn[aria-pressed="true"] .silent { display:inline; }
     /* Lale en la esquina */
     .lale { position:absolute; left:60%; bottom:calc(env(safe-area-inset-bottom) + 4px); width:100px; pointer-events:none; z-index:2; } /* ancho y posición: layoutScene() en JS */
+    .hp { position:relative; height:18px; margin:0 4px 4px; border:2px solid var(--ink); border-radius:9px; background:rgba(40,20,6,.8); overflow:hidden; }
+    .hp i { display:block; height:100%; width:100%; background:linear-gradient(#8be85a,#3e9d2a); transition:width .25s ease-out, background .1s; }
+    .hp.hit i { background:linear-gradient(#ff7a5c,#d92d17); }
+    .hp span { position:absolute; inset:0; display:grid; place-items:center; font:900 11px/1 "Trebuchet MS",sans-serif; color:#fff; text-shadow:0 1px 0 var(--ink),0 0 3px var(--ink); letter-spacing:.04em; text-transform:uppercase; }
     .lale img { width:100%; display:block; filter:drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
-    #lale-bubble { position:absolute; right:0; bottom:100%; margin-bottom:-14px; width:max-content; max-width:150px; padding:6px 10px; border-radius:14px; background:#fff; color:var(--ink); font:900 14px/1.15 "Trebuchet MS",sans-serif; border:3px solid var(--ink); opacity:0; transform:scale(.7) rotate(-3deg); transition:.12s; text-align:center; }
+    #lale-bubble { position:absolute; right:0; bottom:100%; margin-bottom:4px; width:max-content; max-width:150px; padding:6px 10px; border-radius:14px; background:#fff; color:var(--ink); font:900 14px/1.15 "Trebuchet MS",sans-serif; border:3px solid var(--ink); opacity:0; transform:scale(.7) rotate(-3deg); transition:.12s; text-align:center; }
     #lale-bubble.on { opacity:1; transform:scale(1) rotate(-3deg); }
     [data-mode="cover"] .lale, [data-mode="card"] .lale, [data-mode="sent"] .lale { display:none; }
     /* pantallas */
@@ -119,7 +123,7 @@
     </div>
 
     <div class="margot-scene" aria-hidden="true"><img id="margot-big" src="assets/arena_margot_cheer.webp" alt="" draggable="false"></div>
-    <div class="lale" aria-hidden="true"><img id="lale" src="assets/arena_lale_idle.webp" alt="" draggable="false"><div id="lale-bubble"></div></div>
+    <div class="lale"><div class="hp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i><span id="hp-name">Lale</span></div><img id="lale" aria-hidden="true" src="assets/arena_lale_idle.webp" alt="" draggable="false"><div id="lale-bubble"></div></div>
 
     <!-- portada (modo suelto) -->
     <section class="sheet" data-screen="cover" data-standalone>
