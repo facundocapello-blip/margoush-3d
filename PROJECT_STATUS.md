@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-04 · Torre de medialunas: meta clara (vida de Lale) y Margot protagonista
+- Facu no entendía para qué servía ni cuándo se ganaba. Ahora Lale tiene una **barra de vida** (90) junto a la torre: cada PERFECTA le saca 6, cada CORTE 3 por precisión (nunca menos de 3 si cortás); un derrumbe no le devuelve vida. Si la vida llega a 0: «¡LALE KO!», confeti, pantalla final con nota **S** («¡Lale quedó KO!»). Si no, termina por tiempo o por 3 derrumbes como antes.
+- **Margot arriba** lleva la medialuna siguiendo el balanceo y la suelta (sin soga); Lale quedó **pegado a la torre** (ya no lejos). Layout vertical y horizontal sin superposición con el HUD.
+- Textos ES/FR (`hpName`, `ko`, `overKo`); el interludio `?interludio=lale` manda `om:result` con nota S y `skipped:false` al dejarlo KO. Diseño y plan: `docs/superpowers/specs/2026-12-03-torre-lale-meta-design.md` y `docs/superpowers/plans/2026-12-03-torre-lale-meta.md`.
+- Balance a mirar con partidas reales: con 90 de vida hacen falta ~15 PERFECTAS para el KO; si resulta muy difícil se baja `LALE_HP` (una constante).
+- QA: `npm test` 0 fallas; e2e `torre_medialunas` (barra, KO, FR a mitad de partida, `om:result`), `interludios_campana` y `probar` OK en Chromium 1280×720, 430×932 y 932×430 táctil (emulado, no Safari físico); consola limpia.
+- Rollback: `git revert` del commit final de esta tanda (vuelve a bd9297b, el diseño; el código previo es a018d2d).
+
 ## 2026-12-03 · Torre de medialunas: revisión de calidad y pulido
 - Revisión con la lista de `threeaus/minigame-skills` (minigame-qa: festejos, audio, 12 principios de animación, 30 s para entenderlo) más los principios de Sakurai. Hallazgos: Margot casi no aparecía (solo un avatar), las medialunas parecían panes, todos los aciertos se festejaban igual, sin música, sin pista de toque en el interludio.
 - Hecho (`3d/js/torre-medialunas.js`, `3d/torre-medialunas.html`): Margot grande en escena (abajo a la izquierda) que respira, salta con aplastar y estirar al acertar, come papilla en racha y tiembla en el cochecito al derrumbe. Medialuna redibujada (silueta en media luna con cuernitos, gajos en abanico, almíbar), cacheada por ancho; los pisos alternan gajos para no formar columnas. Festejo escalonado `celebration()` (chico / racha 3+ / hito cada 5 pisos): congelado de impacto 50–110 ms, aplastado al aterrizar, «¡RACHA xN!», «¡N PISOS! ¡MÁS RÁPIDO!» con confeti. Música original sintetizada (C-Am-F-G, 116 BPM, +7 BPM por hito, se corta al ocultar la pestaña). Tiempo en rojo los últimos 5 s y grito de Lale a los 10 s. Resultado: puntaje que cuenta, cartel «¡NUEVO RÉCORD!» y confeti. Dedito que late hasta el primer toque (sin texto).
