@@ -1352,7 +1352,7 @@ async function boot() {
   // Atajos de la portada: ir directo a cada jefe (mismo camino que ?probar=<jefe>, sin recargar)
   // Contraseña para la pelea con Facu (solo la tiene Facu). Es un candado de juego, no seguridad real:
   // se guarda solo el hash. Vale para el botón 🎨 FACU y para los links ?probar=facu*.
-  const PASS_HASH = 7397164075402648;
+  const PASS_HASH = 4055267361768096;
   const passHash = (str, seed = 77) => {
     let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
     for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }

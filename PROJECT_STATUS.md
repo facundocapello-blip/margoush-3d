@@ -1177,3 +1177,8 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Arte: todavía recortes de `assets/otra-margot/prueba/`. Se reemplaza editando el manifiesto. Página de prueba borrada.
 - QA: Chromium emulado 430×932 y 390×844 táctil, 1280×720; frase 1 con toques reales, resultado, sin errores de consola. No es Safari físico. `npm test` 151/151.
 - Rollback: `git revert` de los commits desde 2ea6ff7, o volver a 0ffd2f8.
+
+## 2026-12-04 · Contraseña de la pelea con Facu: cambiada y letras que no entraban
+- `PASS_HASH` (`3d/js/main.js`) pasó al hash de la clave que pidió Facu (la palabra no está en el repo). El `boss_jump.e2e` sigue usando `MARGOUSH_FACU_PASS`.
+- Bug: algunas letras no se podían escribir en el campo porque `3d/js/input.js` hacía `preventDefault` a las teclas de juego (W, A, S, D, etc.) aunque el foco estuviera en un campo. Ahora ignora las teclas cuando se escribe en un INPUT/TEXTAREA. Test nuevo en `boss_jump.e2e` (escribe todas las letras en los 3 formatos).
+- Rollback: `git revert` de este commit.

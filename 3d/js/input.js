@@ -12,10 +12,12 @@ export function createInput(dom) {
   const queued = new Set();
   const stick = { id: null, x: 0, z: 0, originX: 0, originY: 0 };
 
+  const typing = (e) => { const t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
   const press = (a) => { if (!held.has(a)) queued.add(a); held.add(a); };
   const release = (a) => held.delete(a);
 
   addEventListener('keydown', (e) => {
+    if (typing(e)) return; // escribiendo en un campo (contraseña, apodo): las teclas son del campo, no del juego
     const a = KEYMAP[e.code];
     if (!a) return;
     e.preventDefault();

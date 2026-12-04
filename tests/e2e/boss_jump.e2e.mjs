@@ -27,6 +27,9 @@ for (const [w, h, name, mobile] of [[1280, 720, 'escritorio', false], [430, 932,
         // Candado: sin la contraseña no se entra
         check(await G(page, () => !document.querySelector('#pass-gate').classList.contains('hidden')), `${name}: FACU pide contraseña`);
         await shot(page, `boss-jump-pass-${name}`);
+        // todas las letras deben poder escribirse (W, A, S, D, E, Q, espacio… eran las teclas de juego)
+        await page.fill('#pass-input', ''); await page.focus('#pass-input'); await page.keyboard.type('wasdeqwhite zxc');
+        check(await G(page, () => document.querySelector('#pass-input').value === 'wasdeqwhite zxc'), `${name}: el campo de contraseña recibe todas las letras`);
         await page.fill('#pass-input', 'cualquiera');
         await page.press('#pass-input', 'Enter');
         await page.waitForTimeout(300);
