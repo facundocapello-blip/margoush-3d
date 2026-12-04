@@ -40,6 +40,22 @@ async function session(name, viewport, mobile, interlude) {
     // Margot está en escena y, sin tocar, aparece la pista del dedito (sin carteles)
     assert.ok(await page.locator('#margot-big').isVisible(), 'Margot en escena');
     await page.waitForFunction(() => window.__torre.hintT > 1.3, null, { timeout: 5000 });
+    // Margot arriba lleva la medialuna (sigue el balanceo) y Lale está pegado a la torre sin tapar HUD ni base
+    const lay = await page.evaluate(() => {
+      const st = document.getElementById('stage').getBoundingClientRect(), t = window.__torre;
+      const W = st.width, H = st.height, S = Math.min(W / 460, H / 720);
+      const r = q => document.querySelector(q).getBoundingClientRect();
+      const m = r('#margot-big'), l = r('#lale'), hud = r('.hud');
+      const hit = (a, c) => a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top;
+      return { mx: m.left + m.width / 2 - st.left, want: W / 2 + t.swingX() * S, W, towerR: W / 2 + 110 * S,
+        lL: l.left - st.left, lB: st.bottom - l.bottom, mHud: hit(m, hud), lHud: hit(l, hud), mH: m.height };
+    });
+    assert.ok(Math.abs(lay.mx - lay.want) <= 24, `Margot sigue el balanceo (${lay.mx} vs ${lay.want})`);
+    assert.ok(lay.mH > 60, 'Margot se ve grande arriba');
+    assert.ok(lay.lL >= lay.towerR - 6, `Lale no tapa la base (${lay.lL} vs ${lay.towerR})`);
+    assert.ok(lay.lL - lay.towerR <= 0.25 * lay.W, 'Lale está pegado a la torre');
+    assert.ok(lay.lB <= 8, 'Lale apoya abajo');
+    assert.ok(!lay.mHud && !lay.lHud, 'Margot y Lale no tapan el HUD');
     // un toque real (touch/Espacio) antes del bot
     if (mobile) await page.touchscreen.tap(viewport.width / 2, viewport.height * 0.6); else await page.keyboard.press('Space');
     // 1) bot fino hasta tener torre alta
