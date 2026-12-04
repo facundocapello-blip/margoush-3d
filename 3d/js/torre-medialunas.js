@@ -405,20 +405,18 @@ function install() {
   const groundY = () => H * 0.9 + cam * S;
   const wy = h => groundY() - h * S;                 // altura de mundo -> pantalla
   const wx = x => W / 2 + x * S;
-  // Margot arriba lleva la medialuna y sigue el balanceo; Lale queda junto a la torre (medidas solo al redimensionar / cambiar idioma)
+  // Margot a un costado (arriba a la izquierda, debajo de la barra); Lale a media distancia de la torre. Medidas solo al redimensionar / cambiar idioma / empezar
+  const pivotY = () => H * 0.03 + (window.__safeTop || 0);
   function layoutScene() {
     const st = stage.getBoundingClientRect(), br = barEl.getBoundingClientRect();
-    carryTop = Math.max(0, br.bottom - st.top) + 2; scene.style.top = carryTop + 'px';
+    carryTop = Math.max(0, br.bottom - st.top) + 2; scene.style.top = carryTop + 'px'; scene.style.left = '6px';
     const towerR = W / 2 + (W0 / 2) * S, lw = Math.max(70, Math.min(W - towerR - 12, 0.46 * H * 409 / 768, 220));
-    laleBox.style.width = lw + 'px'; laleBox.style.left = Math.round(towerR + 8) + 'px';
-    placeScene();
+    laleBox.style.width = lw + 'px'; laleBox.style.left = Math.round(Math.max(towerR + 8, Math.min(W - lw - 12, towerR + 0.08 * W))) + 'px';
   }
-  function carryPos() {
-    const x = W / 2 + swingX(game) * S;
-    return { x, left: x - scene.offsetWidth / 2, hand: carryTop + scene.offsetHeight + BH * S * 0.15 };
+  function hangPos() {
+    const x = swingX(game), th = Math.asin(Math.max(-1, Math.min(1, x / ROPE)));
+    return { th, sx: W / 2 + Math.sin(th) * ROPE * S, sy: pivotY() + Math.cos(th) * ROPE * S };
   }
-  function placeScene() { if (game) scene.style.left = carryPos().left + 'px'; }
-  function hangPos() { const c = carryPos(); return { th: 0, sx: c.x, sy: c.hand - BH * S * 0.5 }; }
   function topHeightWorld() { return (game.floors.length) * BH; }
 
   // --------------------------------------------------------- partida
@@ -540,7 +538,6 @@ function install() {
 
   // --------------------------------------------------------- bucle
   function update(dt) {
-    if (mode === 'play') placeScene();
     if (hitstop > 0) { hitstop -= dt; return; } // congelado de impacto: el instante del acierto se «siente»
     squash = Math.max(0, squash - dt * 6);
     if (countUp && countUp.t < 0.9) { countUp.t += dt; $('result-score').textContent = Math.round(countUp.to * Math.min(1, countUp.t / 0.9) ** 0.6); }
@@ -617,6 +614,8 @@ function install() {
     // pendulo / medialuna colgante
     if (mode === 'play' && !falling && !ghost && !game.over) {
       const h = hangPos(), w = hangingWidth(game);
+      ctx.strokeStyle = '#f4e3b8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W / 2, pivotY()); ctx.lineTo(h.sx, h.sy); ctx.stroke();
+      ctx.fillStyle = '#f4e3b8'; ctx.beginPath(); ctx.arc(W / 2, pivotY(), 5, 0, 7); ctx.fill();
       ctx.save(); ctx.translate(h.sx, h.sy + BH * S * 0.5); ctx.rotate(-h.th * 0.35); ctx.scale(S, S); drawCroissant(ctx, w, CR_H); ctx.restore();
       // guía sutil de la torre
       if (hintT > 1.2) { // pista sin carteles: un dedito que late hasta el primer toque

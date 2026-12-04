@@ -50,7 +50,7 @@ async function session(name, viewport, mobile, interlude) {
       return { mx: m.left + m.width / 2 - st.left, want: W / 2 + t.swingX() * S, W, towerR: W / 2 + 110 * S,
         lL: l.left - st.left, lB: st.bottom - l.bottom, mHud: hit(m, hud), lHud: hit(l, hud), mH: m.height };
     });
-    assert.ok(Math.abs(lay.mx - lay.want) <= 24, `Margot sigue el balanceo (${lay.mx} vs ${lay.want})`);
+    assert.ok(lay.mx < lay.W * 0.4, `Margot está a un costado, sin tapar el balanceo (${lay.mx})`);
     assert.ok(lay.mH > 60, 'Margot se ve grande arriba');
     assert.ok(lay.lL >= lay.towerR - 6, `Lale no tapa la base (${lay.lL} vs ${lay.towerR})`);
     assert.ok(lay.lL - lay.towerR <= 0.25 * lay.W, 'Lale está pegado a la torre');
