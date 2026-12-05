@@ -1,5 +1,13 @@
 import { sanitizeNickname } from './ranking.js';
-import { fillText, tr } from './i18n.js';
+import { fillText, getLang, tr } from './i18n.js';
+import {
+  DEFAULT_MODEL,
+  fallbackCommentary,
+  fetchMatchCommentary,
+  getStoredApiKey,
+  hasGeminiAccess,
+  setStoredApiKey
+} from './ai_commentary.js';
 
 const NICK_KEY = 'margoush3d_nick';
 const HERO_NAME = { douge: 'Douge', marine: 'Marine' };
@@ -21,12 +29,13 @@ const el = (tag, props = {}, children = []) => {
 export const CEPI_LINES = ['¡¿Perdiste?! ¡No te lo puedo creer!', '¡Dale, que es fácil, che!', '¡Andá a jugar a la bolita!', '¡Hasta Margot lo hacía mejor!'];
 const fmt = (n) => Math.round(n).toLocaleString('es-AR');
 
-export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, audio }) {
+export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, audio, gemini = {} }) {
   const resultEl = document.querySelector('#screen-result');
   const rankEl = document.querySelector('#screen-ranking');
   let backTo = 'screen-menu';
   let period = 'all';
   let lastSaved = null;
+  let commentarySeq = 0;
 
   function readNick() { try { return localStorage.getItem(NICK_KEY) || ''; } catch (_) { return ''; } }
   function writeNick(v) { try { localStorage.setItem(NICK_KEY, v); } catch (_) {} }
@@ -68,6 +77,94 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       el('span', { text: 'Bonus por vida' }), el('b', { text: fmt(b.hpBonus) }),
       el('span', { text: 'Bonus por tiempo' }), el('b', { text: fmt(b.timeBonus) })
     ]);
+
+    // Crónica dinámica con Gemini API (con respaldo local instantáneo sin clave/conexión)
+    const seq = ++commentarySeq;
+    const lang = getLang();
+    const geminiProxy = gemini.proxyUrl || '';
+    const geminiModel = gemini.model || DEFAULT_MODEL;
+    const aiBadge = el('span', { class: 'ai-badge', text: '✨ Crónica Gemini' });
+    const aiRefresh = el('button', { id: 'btn-ai-refresh', type: 'button', class: 'ai-icon-btn', 'aria-label': 'Otra crónica Gemini', text: '↻' });
+    const aiKeyBtn = el('button', { id: 'btn-ai-key', type: 'button', class: 'ai-icon-btn', 'aria-label': 'Configurar clave de Gemini', text: '🔑' });
+    const aiText = el('p', { id: 'ai-commentary-text', class: 'ai-text' });
+    aiText.textContent = fallbackCommentary({ result, heroId, lang });
+    const aiKeyInput = el('input', { id: 'ai-key-input', type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'Clave API de Gemini (solo en este dispositivo)' });
+    const aiKeySave = el('button', { id: 'btn-ai-key-save', type: 'button', class: 'ai-mini-btn', text: 'Activar' });
+    const aiKeyClear = el('button', { id: 'btn-ai-key-clear', type: 'button', class: 'ai-mini-btn ghost', text: 'Borrar' });
+    const aiKeyForm = el('div', { id: 'ai-key-form', class: 'ai-key-form hidden' }, [aiKeyInput, aiKeySave, aiKeyClear]);
+    const aiHint = el('small', { id: 'ai-commentary-hint', class: 'ai-hint' });
+    const aiBox = el('div', { id: 'ai-commentary', class: 'ai-commentary' }, [
+      el('div', { class: 'ai-head' }, [aiBadge, el('div', { class: 'ai-actions' }, [aiRefresh, aiKeyBtn])]),
+      aiText,
+      aiHint,
+      aiKeyForm
+    ]);
+
+    const syncAiControls = () => {
+      const configured = hasGeminiAccess({ proxyUrl: geminiProxy });
+      aiRefresh.classList.toggle('hidden', !configured);
+      aiKeyBtn.classList.toggle('on', configured);
+      aiKeyClear.classList.toggle('hidden', !getStoredApiKey());
+      if (!configured) aiHint.textContent = tr('Tocá 🔑 para activar crónicas en vivo con Gemini.');
+    };
+
+    const runCommentary = async () => {
+      const configured = hasGeminiAccess({ proxyUrl: geminiProxy });
+      syncAiControls();
+      if (!configured) return;
+      aiBox.classList.add('loading');
+      aiRefresh.disabled = true;
+      aiHint.textContent = tr('Gemini está escribiendo la crónica…');
+      const res = await fetchMatchCommentary({
+        result,
+        heroId,
+        lang: getLang(),
+        checkpointLabel: retry?.label || '',
+        proxyUrl: geminiProxy,
+        model: geminiModel
+      });
+      if (seq !== commentarySeq) return;
+      aiBox.classList.remove('loading');
+      aiRefresh.disabled = false;
+      aiText.textContent = res.text;
+      if (res.ok) {
+        aiBox.classList.add('live');
+        aiHint.textContent = tr('Generado en vivo con Gemini');
+      } else {
+        aiBox.classList.remove('live');
+        aiHint.textContent = tr('Sin respuesta de Gemini: mostrando crónica local.');
+      }
+    };
+
+    aiRefresh.addEventListener('click', () => { runCommentary(); });
+    aiKeyBtn.addEventListener('click', () => {
+      const open = aiKeyForm.classList.toggle('hidden');
+      if (!open) {
+        aiKeyInput.value = getStoredApiKey();
+        aiKeyInput.focus();
+      }
+    });
+    aiKeySave.addEventListener('click', () => {
+      setStoredApiKey(aiKeyInput.value);
+      aiKeyForm.classList.add('hidden');
+      syncAiControls();
+      if (hasGeminiAccess({ proxyUrl: geminiProxy })) runCommentary();
+      else aiText.textContent = fallbackCommentary({ result, heroId, lang: getLang() });
+    });
+    aiKeyClear.addEventListener('click', () => {
+      setStoredApiKey('');
+      aiKeyInput.value = '';
+      aiKeyForm.classList.add('hidden');
+      aiBox.classList.remove('live');
+      aiText.textContent = fallbackCommentary({ result, heroId, lang: getLang() });
+      syncAiControls();
+    });
+    aiKeyInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') aiKeySave.click();
+      e.stopPropagation();
+    });
+    syncAiControls();
+    if (hasGeminiAccess({ proxyUrl: geminiProxy })) runCommentary();
     const nick = el('input', { id: 'nick', type: 'text', maxlength: '24', placeholder: 'Tu apodo', autocomplete: 'off', enterkeyhint: 'done' });
     nick.value = readNick();
     const save = el('button', { id: 'btn-save', class: 'big-btn', text: 'Guardar puntaje' });
@@ -127,6 +224,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       el('div', { class: 'score-row' }, [rank, el('div', {}, [el('small', { text: 'PUNTAJE' }), total])]),
       comparison,
       rows,
+      aiBox,
       el('div', { class: 'save-row' }, [nick, save]),
       status,
       retryBtn,

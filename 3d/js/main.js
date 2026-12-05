@@ -24,7 +24,7 @@ import { createStory } from './story.js';
 import { createAudio } from './audio.js';
 import { createUi } from './ui.js';
 import { createRanking } from './ranking.js';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_PROXY_URL, GEMINI_MODEL } from './config.js';
 import { LEVELS, WAVES, SECRET_X, GALPON_X, BORDER_X } from './level.js';
 import { tr, fillText, translateDom, setLang, getLang, onLangChange } from './i18n.js';
 import { isReducedMotion, setReducedMotion } from './feedback.js';
@@ -1330,7 +1330,15 @@ async function boot() {
     for (const id of ['#hud', '#touch', '#boss-bar']) $(id).classList.add('hidden');
     showScreen('screen-menu');
   };
-  ui = createUi({ ranking, assets, showScreen, audio, onPlayAgain: () => startRun(game.heroId, false), onMenu: goMenu });
+  ui = createUi({
+    ranking,
+    assets,
+    showScreen,
+    audio,
+    gemini: { proxyUrl: GEMINI_PROXY_URL, model: GEMINI_MODEL },
+    onPlayAgain: () => startRun(game.heroId, false),
+    onMenu: goMenu
+  });
   game.goMenu = goMenu;
   game.ctx = ctx;
   game.world = world;

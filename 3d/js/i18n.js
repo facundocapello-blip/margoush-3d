@@ -69,6 +69,16 @@ export const TEXTOS = {
   '🔁 Reintentar desde {x}': '🔁 Réessayer depuis {x}',
   '🔁 Reintentar: {x}': '🔁 Réessayer : {x}',
   '🔁 Empezar de nuevo': '🔁 Recommencer',
+  '✨ Crónica Gemini': '✨ Chronique Gemini',
+  'Otra crónica Gemini': 'Autre chronique Gemini',
+  'Configurar clave de Gemini': 'Configurer la clé Gemini',
+  'Clave API de Gemini (solo en este dispositivo)': 'Clé API Gemini (sur cet appareil uniquement)',
+  'Activar': 'Activer',
+  'Borrar': 'Effacer',
+  'Tocá 🔑 para activar crónicas en vivo con Gemini.': 'Touche 🔑 pour activer les chroniques Gemini en direct.',
+  'Gemini está escribiendo la crónica…': 'Gemini rédige la chronique…',
+  'Generado en vivo con Gemini': 'Généré en direct avec Gemini',
+  'Sin respuesta de Gemini: mostrando crónica local.': 'Pas de réponse de Gemini : chronique locale affichée.',
 
   // ---------- Tramos y niveles ----------
   'BUENOS AIRES': 'BUENOS AIRES',

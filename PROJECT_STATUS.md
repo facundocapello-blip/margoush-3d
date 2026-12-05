@@ -1163,6 +1163,7 @@ QA en Chrome 1280×720 y Chromium táctil 430×932: partida, revancha, interrupc
 ## 2026-12-02 · Legibilidad de los rótulos del HUD
 Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calculado. Dos hallazgos corregidos sin excepciones. Chrome 1280×720 y Chromium táctil 430×932: partida, récord y revancha, 400 puntos en ambos. Capturas de golpes dobles revisadas. 140 pruebas aprobadas y una omitida. Safari físico pendiente. Versión 09cbd0a, rollback estable-20261202-pre-rotulos (64e4088).
 
+<<<<<<< HEAD
 ## Actualización 2026-12-02 · Prueba «escena viva» de ¡Otra, Margot! (Claude)
 - Crítica de diseño: la escena era una foto fija que se cambiaba por otras fotos enteras en cada golpe (0,32 s); las poses de Marine y Duque casi no cambian. Detalle en el doc del proyecto claude.ai `margoush_critica_otra_margot_20261202`.
 - Facu eligió la opción A: personajes en capas animadas en código (2.5D), taza y plato posiblemente en 3D con Three.js.
@@ -1318,3 +1319,9 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Sintaxis, sello de versiones y `npm test` comprobados con 203 aprobadas, 1 omitida y 0 fallos.
 - QA en Chrome 1280×720 y Chromium táctil emulando iPhone 15 Pro Max 430×932. Se entró por el enlace, se vio bailar a Chaky y se acertó una nota para activar su reacción usando teclado o toque. Capturas revisadas y consola sin errores. También se bloqueó el GLB a propósito y se verificó el regreso al sprite. Safari físico pendiente.
 - Base del rollback `b59d404`, con etiqueta `estable-20261206-pre-chaky3d`. En main, revertir `f5a61a8` y verificar Pages.
+
+## 2026-12-05 · Crónica post-partida con Gemini API (`gemini-4-hydrogen`) (integrada a `main` el 2026-12-06)
+- Nuevo módulo `3d/js/ai_commentary.js` conectado a la pantalla de resultado (`3d/js/ui.js`, `3d/js/main.js`, `3d/js/config.js`, `3d/js/i18n.js`, `3d/css/game.css`).
+- Usa la **Gemini Interactions API v1** (`/v1/interactions`, modelo `gemini-4-hydrogen`, `store: false`) con clave opcional del usuario en `localStorage` (botón 🔑, nunca embebida en el repo) o proxy opcional en `config.js`, y respaldo local instantáneo en ES/FR sin conexión o sin clave.
+- Pruebas: `npm test` aprobadas / 0 fallos, incluida nueva suite `tests/ai_commentary.test.mjs` (5/5) y `tests/versions.test.mjs`. E2E `tests/e2e/ai_commentary.e2e.mjs` verde en Chromium escritorio (1280×720, ES derrota) y Chromium táctil emulado iPhone 15 Pro Max (430×932, FR victoria, botones ≥ 44 px, sin desborde ni errores de consola, capturas revisadas). No reemplaza Safari físico.
+- Rollback previo a la integración: `884572b`.
