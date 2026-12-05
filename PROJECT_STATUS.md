@@ -1257,3 +1257,6 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 ## 2026-12-05 · Lale con animación real (París)
 - Video generado en Gemini (Veo) desde la imagen del juego → 12 cuadros con fondo verde quitado, misma caja para todos (tamaño y apoyo parejos) → `3d/assets/chase_lale_run0..11.webp` (+ manifest). En `chase.js` (`THEMES.paris`, `chaserFrames: 12`) cada cuadro lleva pegado el cochecito con Margot.
 - Pendiente (misma regla): Pinky (campo) y Chaky (caminito, de espaldas). Para deshacer: revertir este commit.
+
+## 2026-12-05 · Portada: botones de Jefes y minijuegos grandes
+- Panel «Jefes y minijuegos»: botones de 52 px en 2 columnas (antes ~34 px). Solo CSS (`game.css`, final del archivo). Deshacer: revertir el commit.

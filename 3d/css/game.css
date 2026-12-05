@@ -1242,3 +1242,16 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
 @keyframes margot-in { 0% { transform: translateY(120%); } 18% { transform: translateY(-6%); } 28% { transform: translateY(0); } 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(40%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #chase-help.ready, #chase-margot { animation: none; } }
 body:not(.chasing) #chase-help { display: none; }
+
+/* Portada A: botones de Jefes y minijuegos grandes (≥ 52 px, 2 columnas) */
+.pg-more { gap: 12px; padding: 14px; }
+.pg-more > a, .pg-more > button, .pg-more .pg-otra { min-height: 52px; font-size: 17px; }
+.pg-side .boss-jump { flex-direction: column; align-items: stretch; gap: 8px; }
+.pg-side .boss-jump-t { text-align: center; max-width: none; font-size: 13px; }
+.pg-side .boss-jump-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg-side .boss-jump-row button { min-height: 52px; padding: 8px 10px; font-size: 17px; border-radius: 16px; }
+.pg-side .boss-jump-row button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 360px) { .pg-side .boss-jump-t { display: block; } .pg-side .boss-jump-row button { font-size: 15px; } }
+.pg-more .pg-rhythm-link { display: flex; align-items: center; justify-content: center; min-height: 52px; font-size: 17px; border-radius: 16px; }
+.pg-more-btn { min-height: 48px; font-size: 16px; }
+.pg-more .pg-rhythm-link { align-self: stretch; }
