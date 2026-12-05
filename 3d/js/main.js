@@ -69,7 +69,7 @@ let assets, world, input, fx, audio, ui;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 
 // Rendimiento: mide la lógica por cuadro y baja la calidad si el equipo no llega a 38 FPS sostenidos
-const QUALITY_DPR = [2, 1.25, 1, 0.8];
+const QUALITY_DPR = [1.5, 1.25, 1, 0.85];
 game.perf = (() => {
   let frames = 0, frameMs = 0, logicMs = 0, slow = 0;
   return {
@@ -78,7 +78,7 @@ game.perf = (() => {
     record(dtMs, logic) {
       frames++; frameMs += dtMs; logicMs += logic;
       slow = dtMs > 1000 / 38 ? slow + dtMs / 1000 : Math.max(0, slow - dtMs / 2000);
-      if (slow > 2.5 && this.level < QUALITY_DPR.length - 1) {
+      if (slow > 1.2 && this.level < QUALITY_DPR.length - 1) {
         this.level++;
         slow = 0;
         game.lowQuality = true;
@@ -1226,7 +1226,7 @@ function updateOffscreen() {
 
 async function boot() {
   initDebugBox();
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.outputEncoding = THREE.sRGBEncoding;
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
