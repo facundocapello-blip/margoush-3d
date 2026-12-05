@@ -1245,4 +1245,4 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - `main.js`: `openCuadraCaja(hp)` abre el iframe desde `spawnPinky`; al ganar (`cc:result`) sigue como antes (mini-escena `post_pinky` → Facu). Prueba: `3d/cuadra-caja.html` suelta (`?ronda=3`, `?lang=fr`) o `3d/?probar=pinky`.
 - Pendiente de arte: Pinky contador (saco, corbata, calculadora) — prompt en `/mnt/project-files/arte-pinky-contador/`; hoy se ve el de chaleco naranja.
 - QA: `npm test` 189/190 (el que falla es `check_sprites` por falta de scipy local); Chromium 430×932 táctil y 1280×720; partida de campaña simulada hasta ganar las 3 rondas y pasar a la mini-escena, sin errores de consola. No es Safari físico. Los e2e viejos de la arena de Pinky ya no aplican.
-- Rollback: `git revert` del commit de esta entrada (o volver a 16718fa).
+- Rollback: `git revert` del commit de esta entrada (o volver a 032c871).
