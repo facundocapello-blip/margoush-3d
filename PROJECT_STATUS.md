@@ -1197,3 +1197,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Sin arte nuevo (Margot con crayones, fondo de Le Concept, Pinky). QA: `npm test` 181/181; Chromium 430×932 táctil y 1280×720: partida de 3 dibujos jugada con el mouse, resultado y mensaje al juego, sin errores. No es Safari físico. Pendiente: Facu prueba con el dedo y ajusta `TOLERANCE`/`ROUND_SECONDS`.
 - Rollback: `git revert` del commit de esta entrada (o volver a `396d0ca`).
 - Ajuste tras la prueba de Facu (5/12): el cartel de % ya no tapa el dibujo (va junto al reloj); la hoja ahora se adapta a pantalla horizontal y chica (antes se achicaba); tiempo por dibujo 16 → 26 s; orden fácil→difícil: pelota (círculo), sol, casa; la flor salió de la partida por difícil. Rollback: `git revert` de este commit.
+
+## 2026-12-05 · Jugo de golpes y «devolver lo que te tiran» (tramos con auto)
+- Crítica de diseño de Claude (5/12): faltaba variedad de verbos y sensación de golpe. Se agregó, en `3d/js/chase.js` (sin tocar `main.js`):
+  - **Devolver**: cuando el perseguido tira (pelotazo del BYD, manteca de Lale, cono de Pinky) aparece el botón DEVOLVER (abajo a la derecha, con un aro que se achica; en compu, tecla J). Tocarlo con el proyectil cerca lo manda de vuelta: el perseguido se aturde, +200 (+300 si es «PERFECTO», en el último tramo del vuelo) y carga la barra. Si no se toca, todo sigue como antes (esquivar o comer el golpe).
+  - **Jugo**: pausa de 40-100 ms al chocar o golpear, sacudida de cámara, chispas, el héroe se achata al caer o chocar y se estira al saltar, el perseguido pega un salto al recibir. Sacudida desactivada con «reducir movimiento» del sistema.
+- FR agregado en `i18n.js` (DEVOLVER, ¡DEVUELTO!, ¡LEJOS!). Caminito no tira nada, así que no cambia.
+- QA: `npm test` verde; Chromium 430×932 táctil: toque real sobre el botón en París, +200 y cartel ¡DEVUELTO!, sin errores de consola. No es Safari físico.
+- Rollback: `git revert` del commit de esta entrada (o volver a f4a9bbc).
