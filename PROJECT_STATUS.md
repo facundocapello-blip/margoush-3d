@@ -1182,3 +1182,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - `PASS_HASH` (`3d/js/main.js`) pasó al hash de la clave que pidió Facu (la palabra no está en el repo). El `boss_jump.e2e` sigue usando `MARGOUSH_FACU_PASS`.
 - Bug: algunas letras no se podían escribir en el campo porque `3d/js/input.js` hacía `preventDefault` a las teclas de juego (W, A, S, D, etc.) aunque el foco estuviera en un campo. Ahora ignora las teclas cuando se escribe en un INPUT/TEXTAREA. Test nuevo en `boss_jump.e2e` (escribe todas las letras en los 3 formatos).
 - Rollback: `git revert` de este commit.
+
+## 2026-12-05 · Tramos de persecución hacia el fondo (reemplazan las calles caminadas)
+- Pedido de Facu: la calle caminada aburre («cruzarte 3 personajes iguales»); quiere tramos hacia el fondo estilo Crash/persecución del BYD, conservando la historia de que se llevan a Margot, e integrando los dos minijuegos. Diseño aprobado con maquetas del 5/12.
+- `3d/js/chase.js` ahora recibe un tema (`THEMES`): `byd` (Acto 2, sin cambios), `caminito` (Acto 1, a pie de espaldas tras Chaky con el cochecito, sin proyectiles), `paris` (Acto 3, Lale patina con Margot y tira manteca, medialunas de premio), `campo` (Acto 4, Pinky en su auto tira conos, monedas). Todo con arte que ya existía (recortes y dibujos en código); obstáculos nuevos `bombo`, `cajones`, `maceta`, `cono`.
+- `3d/js/main.js`: `startChaseRun(theme)` y `chaseCaught(theme)`. Flujo: intro → caminito → mini-escena → Chaky; Cepi → mini-escena → París → mini-escena → interludio torre → Lale; Lale → campo → mini-escena → Pinky. Checkpoints `calle`, `acto3`, `acto4` ahora reanudan en su tramo. `?probar=caminito|paris|campo`. El código de la calle caminada sigue (lo usan `quickStart` y las pruebas), pero la campaña ya no pasa por ahí.
+- Pendiente de arte: Chaky de espaldas empujando el cochecito (hoy se usa la tira lateral `chaky_run`); prompt en `/mnt/project-files/diseno-tramos-fondo/`. Música: los tres usan la de persecución (`chase`).
+- QA: `npm test` 176/176; Chromium 430×932 táctil y 1280×720: los 3 tramos jugados hasta su jefe, sin errores de consola. `chase.e2e` y `checkpoint.e2e` ya fallaban igual en main antes del cambio (no relacionados). No es Safari físico.
+- Rollback: tag `estable-20261205-pre-tramos` (691609d) o `git revert` del commit de esta entrada.

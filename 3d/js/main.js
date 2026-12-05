@@ -354,11 +354,7 @@ function resumeAt(cp) {
   game.score.restore(cp.score);
   game.time = cp.time || 0;
   const id = cp.id;
-  if (id === 'calle') {
-    game.state = 'curtain';
-    curtain(() => { game.state = 'playing'; input.reset(); audio.music('ba', { fade: 0 }); }, { label: CHECKPOINTS.calle.label });
-    return;
-  }
+  if (id === 'calle') { startChaseRun('caminito'); return; } // Acto 1: corrés detrás de Chaky (ya no se camina la calle)
   if (id === 'chaky' || id === 'boss') {
     clearWavesBefore(WAVES.findIndex(w => w.level === 2));
     game.hero.actor.position.set(LEVELS[0].maxX - 4, 0, 0);
@@ -394,8 +390,7 @@ function resumeAt(cp) {
     clearWavesBefore(WAVES.findIndex(w => w.level === 2));
     p.set(LEVELS[1].start, 0, 0);
     updateCamera(0, true);
-    game.state = 'curtain';
-    curtain(() => { game.state = 'playing'; input.reset(); audio.music('francia', { fade: 0 }); }, { label: CHECKPOINTS.acto3.label });
+    startChaseRun('paris');
     return;
   }
   if (id === 'lale') {
@@ -410,8 +405,7 @@ function resumeAt(cp) {
     clearWavesBefore(WAVES.findIndex(w => w.id === 'boulevard-2'));
     p.set(228, 0, 0);
     updateCamera(0, true);
-    game.state = 'curtain';
-    curtain(() => { game.state = 'playing'; input.reset(); audio.music('francia', { fade: 0 }); }, { label: CHECKPOINTS.acto4.label });
+    startChaseRun('campo');
     return;
   }
   if (id === 'facu') {
@@ -485,20 +479,39 @@ function endIntro() {
   clearBanners();
   updateCamera(0, true);
   saveCheckpoint('calle');
-  game.state = 'playing';
-  game.banner('ACTO 1 · BUENOS AIRES', TOUCH ? 'Deslizá el joystick a la derecha para avanzar.' : 'Usá la flecha derecha para avanzar.');
-  audio.music('ba', { fade: 0.3 });
+  startChaseRun('caminito'); // Acto 1: persecución a pie detrás de Chaky hasta el Hangar VIP
 }
 // Acto 2: Persecución de Cepi en su BYD en Buenos Aires → ¡Rompé el BYD! → Mini-escena → Arena de Cepi
-function startChaseRun() {
-  game.chaseDone = true;
-  if (game.checkpoint?.id !== 'acto2') saveCheckpoint('acto2');
+function startChaseRun(theme = 'byd') {
+  const cpId = { byd: 'acto2', caminito: 'calle', paris: 'acto3', campo: 'acto4' }[theme] || 'acto2';
+  if (theme === 'byd') game.chaseDone = true;
+  if (game.checkpoint?.id !== cpId) saveCheckpoint(cpId);
   game.state = 'curtain';
   audio.music('chase', { fade: 0.3 });
+  const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
+  // Cada tramo carga solo el arte que usa (Safari del iPhone tiene poca memoria de GPU)
+  const extra = { byd: [], caminito: [heroBack, 'arena_aeropuerto_fondo'], paris: ['arena_lale_skate'], campo: ['arena_pinky_car', 'arena_pinky_wave', 'arena_margot_scared'] }[theme] || [];
+  const toUnload = { byd: ['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet'], caminito: [], paris: ['arena_cepi_'], campo: ['arena_lale_'] }[theme] || [];
   curtain(() => {
-    assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet']);
-    game.chase.start();
-  }, { label: CHECKPOINTS.acto2.label, wait: assets.ensure(['chase_']) });
+    if (toUnload.length) assets.unload?.(toUnload);
+    game.chase.start(theme);
+  }, { label: theme === 'byd' ? CHECKPOINTS.acto2.label : CHECKPOINTS[cpId].label, wait: assets.ensure(['chase_', ...extra]) });
+}
+// Termina un tramo de persecución: Acto 2 sigue con «¡Rompé el BYD!»; los otros entran a su mini-escena y su jefe
+function chaseCaught(theme) {
+  last = 0;
+  const p = game.hero.actor.position;
+  if (theme === 'caminito') {
+    setLevel(1); p.set(LEVELS[0].maxX - 4, 0, 0); updateCamera(0, true);
+    playMiniScene('pre_chaky', () => spawnBoss());
+  } else if (theme === 'paris') {
+    setLevel(2); p.set(206, 0, 0); updateCamera(0, true);
+    playMiniScene('pre_lale', () => spawnLale());
+  } else if (theme === 'campo') {
+    setLevel(2); p.set(GALPON_X + 8, 0, 0); updateCamera(0, true);
+    game.bossStarted = true;
+    playMiniScene('pre_pinky', () => spawnPinky());
+  } else startBydLevel();
 }
 // Mini nivel: romper el BYD antes de que Cepi lo cargue (bonus.js)
 function startBydLevel() {
@@ -858,11 +871,7 @@ function enterAct3Street() {
   h.actor.setFacing(1); h.actor.setPose('idle');
   updateCamera(0, true);
   saveCheckpoint('acto3');
-  game.state = 'curtain';
-  curtain(() => {
-    assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_', 'arena_cepi_']);
-    game.state = 'playing'; input.reset(); audio.music('francia', { fade: 0.4 });
-  }, { label: CHECKPOINTS.acto3.label });
+  startChaseRun('paris'); // Acto 3: perseguís a Lale por París hasta Le Blé
 }
 
 function enterAct4Street() {
@@ -878,11 +887,7 @@ function enterAct4Street() {
   h.actor.setFacing(1); h.actor.setPose('idle');
   updateCamera(0, true);
   saveCheckpoint('acto4');
-  game.state = 'curtain';
-  curtain(() => {
-    assets.unload?.(['chase_', 'arena_cepi_', 'arena_lale_']);
-    game.state = 'playing'; input.reset(); audio.music('francia', { fade: 0.4 });
-  }, { label: '¡LALE FUERA! PINKY SE LA LLEVÓ PASANDO LA FERME LAPADITE' });
+  startChaseRun('campo'); // Acto 4: perseguís a Pinky por el campo hasta el Galpón
 }
 
 game.onBossDown = () => {
@@ -965,6 +970,9 @@ const QUICK_TESTS = {
   'pinky-tarifa': { run: () => spawnPinky({ instant: true, hp: 20 }) },
   'pinky-margot': { run: () => spawnPinky({ instant: true, hp: 10 }) },
   persecucion: { run: () => startChaseRun() },
+  caminito: { run: () => startChaseRun('caminito') },
+  paris: { run: () => startChaseRun('paris') },
+  campo: { run: () => startChaseRun('campo') },
   byd: { run: () => startBydLevel() },
   calle: {},
   francia: { stage: 'francia' }
@@ -1323,7 +1331,7 @@ async function boot() {
     game, input, audio, assets, renderer, banner: game.banner, updateHud, pause, POWER,
     // Lo alcanzaste: el BYD quedó sin batería y Cepi corre a enchufarlo → mini nivel «¡ROMPÉ EL BYD!»
     wonLabel: '¡ROMPÉ EL BYD!',
-    onCaught() { last = 0; startBydLevel(); },
+    onCaught(theme) { chaseCaught(theme); },
     onDown() { game.state = 'playing'; finish(false); }
   });
   for (const el of [canvas, $('#stick-zone')]) el.addEventListener('pointerdown', () => { if (game.state === 'intro') endIntro(); });

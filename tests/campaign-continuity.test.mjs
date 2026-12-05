@@ -7,7 +7,7 @@ import { LEVELS, LE_CONCEPT_X, GATES, WAVES } from '../3d/js/level.js';
 
 const main = readFileSync(new URL('../3d/js/main.js', import.meta.url), 'utf8');
 
-test('la intro de Marine devuelve el control al comienzo del Acto 1', () => {
+test('la intro de Marine termina en la persecución del Acto 1 (a pie detrás de Chaky)', () => {
   const actor = {
     position: { x: LE_CONCEPT_X + 8, set(x, y, z) { Object.assign(this, { x, y, z }); } },
     setFacing() {},
@@ -15,12 +15,13 @@ test('la intro de Marine devuelve el control al comienzo del Acto 1', () => {
     update() {}
   };
   const game = { state: 'intro', story: { endIntro: () => 'intro' }, hero: { actor }, banner() {} };
+  const calls = [];
   const context = {
-    game, LEVELS, TOUCH: true, input: { reset() {} }, saveCheckpoint() {}, clearBanners() {},
-    fx: { clear() {} }, audio: { music() {} }, updateCamera() {}
+    game, LEVELS, TOUCH: true, input: { reset() {} }, saveCheckpoint: id => calls.push('cp:' + id), clearBanners() {},
+    fx: { clear() {} }, audio: { music() {} }, updateCamera() {}, startChaseRun: theme => calls.push('chase:' + theme)
   };
-  runInNewContext(main.slice(main.indexOf('function endIntro()'), main.indexOf('function startChaseRun()')) + '\nendIntro();', context);
-  assert.equal(game.state, 'playing');
+  runInNewContext(main.slice(main.indexOf('function endIntro()'), main.indexOf('function startChaseRun(')) + '\nendIntro();', context);
+  assert.deepEqual(calls, ['cp:calle', 'chase:caminito']);
   assert.equal(actor.position.x, LEVELS[0].start);
 });
 
