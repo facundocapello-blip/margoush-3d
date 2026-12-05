@@ -1251,3 +1251,4 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - La tarjeta de la ronda 1 ahora tiene una demo animada (dos billetes de $2 que se juntan en uno de $4 con un dedito) y una sola frase corta. La meta lleva 🎯 y, si el jugador se queda 3 s sin mover, aparece un dedo grande que muestra hacia dónde deslizar (la jugada que más junta).
 - QA: Chromium 430×932 táctil, capturas de la demo y del dedo, sin errores de consola. No es Safari físico.
 - Rollback: `git revert` del commit de esta entrada (o volver a c8c3007).
+- Ajuste tras probar como novato y casual (5/12): si el jugador toca el tablero en lugar de deslizar, el dedo que muestra la jugada aparece enseguida (antes esperaba 3 s). Novato (no lee, toca el tablero y solo sigue al dedo): primera suma a los 6 s; casual (desliza al azar): ronda 1 en 17 s. Rollback: `git revert` del commit de esta entrada.

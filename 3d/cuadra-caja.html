@@ -207,7 +207,7 @@ let last = performance.now();
 let sw = null;
 $('stage').addEventListener('pointerdown', e => { if (e.target.closest('#card, #lang')) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
 $('stage').addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) { move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); sw = null; } });
-addEventListener('pointerup', () => { sw = null; }); addEventListener('pointercancel', () => { sw = null; });
+addEventListener('pointerup', (e) => { if (sw && state === 'play' && e.target.closest('#board') && !handOn) hint(); sw = null; }); addEventListener('pointercancel', () => { sw = null; });
 addEventListener('keydown', e => { const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' }[e.code]; if (m) { e.preventDefault(); move(m); } else if ((e.code === 'Enter' || e.code === 'Space') && state === 'card') $('c-btn').click(); });
 $('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
 // posición de la fila de meta: entre Pinky y el tablero
