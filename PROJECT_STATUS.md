@@ -1215,3 +1215,9 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Medido en Chromium: ~190 llamadas de dibujo por cuadro en los tres tramos y 0 cargas de imagen mientras se juega; no hay un cuello de botella claro en código. Lo que sí se ve: el héroe corre a ~10 cuadros por segundo y la mitad de abajo de la pantalla estaba vacía.
 - `chase.js`: la carrera sube a ~14 cuadros por segundo; pasos con rebote y balanceo sincronizados, polvo bajo el héroe, el perseguido anima a 12 cuadros por segundo con balanceo, el campo de visión se abre un poco con la velocidad, cámara más baja y cerca (el héroe se ve ~30 % más grande).
 - Rollback: `git revert` del commit de esta entrada, o volver a 9237a8c.
+
+## 2026-12-05 · Margot ayudante en los tramos hacia el fondo
+- Pedido de Facu (muestra aprobada: `diseno-tramos-fondo/5-margot-ayudante-muestra.png`). En `3d/js/chase.js` (los 4 tramos): botón redondo de Margot abajo a la izquierda con aro que se llena (+10 % por moneda/medialuna, +20 %/+30 % por devolver). Lleno, brilla; al tocarlo (o tecla L) Margot sale grande desde abajo con «¡CHUPETAZO!», aturda 2,4 s al perseguido, lo acerca 5 m y da +250. CSS al final de `game.css`; FR en `i18n.js`.
+- Pulido por QA: los textos flotantes ya no se cortan en el borde derecho de la pantalla (se limitan al ancho); Margot sale por abajo al centro para no tapar al héroe; el botón va a la izquierda para no pisar DEVOLVER ni al héroe en el carril derecho.
+- QA: Chromium emulado 430×932 táctil y 1280×720, 3 perfiles (experto, casual, torpe) en caminito, París y campo: el botón se llena, brilla y funciona, sin errores de consola. El torpe (no toca nada) pierde en el campo, como corresponde. No es Safari físico.
+- Rollback: `git revert` del commit de esta entrada (o volver a c6c2e78).

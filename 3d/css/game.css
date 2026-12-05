@@ -1222,3 +1222,19 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
 #chase-ret:active { filter: brightness(1.15); transform: scale(0.94); }
 @keyframes ret-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #chase-ret { animation: none; } }
+
+/* Margot ayudante (tramos hacia el fondo): botón con aro que se llena y Margot que sale al usarlo */
+#chase-help { position: absolute; left: 18px; bottom: calc(100px + var(--safe-b)); width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: conic-gradient(#ff9ccf calc(var(--h, 0) * 360deg), rgba(40, 24, 70, 0.78) 0); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); font-family: Fredoka, sans-serif; opacity: 0.85; }
+#chase-help::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #2c2350; }
+#chase-help .face { position: absolute; inset: 9px 9px 15px; border-radius: 50%; background: url(../assets/margot_faces.webp) no-repeat 0% 50% / 300% 100%; filter: grayscale(0.7) brightness(0.8); }
+#chase-help em { position: relative; font-style: normal; font-weight: 900; font-size: 10px; letter-spacing: 0.5px; color: #ffd6ec; margin-bottom: 7px; text-shadow: 0 1px 2px #000a; }
+#chase-help.ready { opacity: 1; background: #ff9ccf; animation: help-pulse 0.7s ease-in-out infinite alternate; }
+#chase-help.ready .face { filter: none; }
+@keyframes help-pulse { from { transform: scale(1); box-shadow: 0 0 10px #ff9ccf99; } to { transform: scale(1.1); box-shadow: 0 0 26px #ff9ccf; } }
+#chase-margot { position: absolute; left: 0; right: 0; bottom: calc(10px + var(--safe-b)); pointer-events: none; display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; animation: margot-in 1.3s ease-out both; }
+#chase-margot.hidden { display: none; }
+#chase-margot i { width: 120px; height: 140px; background: url(../assets/arena_margot_cheer.webp) center / contain no-repeat; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
+#chase-margot b { font-family: Fredoka, sans-serif; font-size: 22px; color: #c7326f; background: #fff; border-radius: 16px; padding: 6px 12px; margin-bottom: 0; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+@keyframes margot-in { 0% { transform: translateY(120%); } 18% { transform: translateY(-6%); } 28% { transform: translateY(0); } 80% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(40%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #chase-help.ready, #chase-margot { animation: none; } }
+body:not(.chasing) #chase-help { display: none; }

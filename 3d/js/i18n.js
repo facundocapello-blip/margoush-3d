@@ -249,6 +249,7 @@ export const TEXTOS = {
   '¡ESQUIVE JUSTO!': 'ESQUIVE PARFAITE !',
   '⚡ ¡TURBO! +{n}': '⚡ TURBO ! +{n}',
   '¡ALCANZASTE A CEPI! +{n}': 'TU AS RATTRAPÉ CEPI ! +{n}',
+  '¡CHUPETAZO!': 'COUP DE TÉTINE !',
   'DEVOLVER': 'RENVOYER',
   '¡DEVUELTO! +{n}': 'RENVOYÉ ! +{n}',
   '¡LEJOS!': 'TROP LOIN !',

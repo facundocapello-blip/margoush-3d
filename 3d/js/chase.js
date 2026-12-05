@@ -344,7 +344,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
 
     // Carteles propios: batería del BYD, aviso de Margot antes del saque, destello rojo y textos que flotan
     const ui = document.createElement('div'); ui.id = 'chase-ui';
-    ui.innerHTML = '<div class="chase-flash"></div><div id="chase-bat" aria-label="Distancia al cargador"><b><i></i><s>' + (TH.icon || '🚗') + '</s></b><em>' + (TH.goal || '🔌') + '</em></div><div id="chase-hint" class="hidden"><i class="margot-ico" aria-hidden="true"></i><span>¡CUIDADO! ¡CAMBIÁ DE CARRIL!</span></div><button id="chase-ret" type="button" class="hidden"><i class="ring"></i><b aria-hidden="true">' + (TH.proj === 'cone' ? '🔶' : TH.proj === 'butter' ? '🧈' : '⚾') + '</b><em>DEVOLVER</em></button>';
+    ui.innerHTML = '<div class="chase-flash"></div><div id="chase-bat" aria-label="Distancia al cargador"><b><i></i><s>' + (TH.icon || '🚗') + '</s></b><em>' + (TH.goal || '🔌') + '</em></div><div id="chase-hint" class="hidden"><i class="margot-ico" aria-hidden="true"></i><span>¡CUIDADO! ¡CAMBIÁ DE CARRIL!</span></div><button id="chase-ret" type="button" class="hidden"><i class="ring"></i><b aria-hidden="true">' + (TH.proj === 'cone' ? '🔶' : TH.proj === 'butter' ? '🧈' : '⚾') + '</b><em>DEVOLVER</em></button><button id="chase-help" type="button" aria-label="Margot ayuda"><i class="face"></i><em>MARGOT</em></button><div id="chase-margot" class="hidden"><i></i><b>¡CHUPETAZO!</b></div>';
     // Controles de la persecución (como los juegos de autos/carreras del celu): deslizar ← → cambia de carril
     // y tocar (o deslizar ↑) salta. En compu: flechas ← → y Espacio. Sin joystick ni botones.
     const pad = document.createElement('div'); pad.id = 'chase-pad';
@@ -355,7 +355,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     if (TH.tip !== false) ui.append(hint);
     translateDom(ui);
     document.body.append(pad, ui); document.body.classList.add('chasing'); // el panel de gestos va debajo del HUD (pausa y música siguen andando)
-    let lane = 0, swipe = null, tapJump = false, lastMx = 0, wantReturn = false, ret = null, retOn = false;
+    let help = 0, wantHelp = false, helpOn = false, lane = 0, swipe = null, tapJump = false, lastMx = 0, wantReturn = false, ret = null, retOn = false;
     const laneStep = (d) => { const nl = Math.max(-1, Math.min(1, lane + d)); if (nl !== lane) { lane = nl; sfx('whoosh'); } };
     pad.addEventListener('pointerdown', (e) => { swipe = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false, id: e.pointerId }; try { pad.setPointerCapture(e.pointerId); } catch (_) {} });
     pad.addEventListener('pointermove', (e) => {
@@ -372,6 +372,8 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', () => { swipe = null; });
     const batI = ui.querySelector('#chase-bat i'), batCar = ui.querySelector('#chase-bat s'), hintE = ui.querySelector('#chase-hint'), flash = ui.querySelector('.chase-flash');
     const retBtn = ui.querySelector('#chase-ret');
+    const helpBtn = ui.querySelector('#chase-help'), margotFx = ui.querySelector('#chase-margot');
+    helpBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); wantHelp = true; });
     retBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); wantReturn = true; });
     const pops = [];
     const pop = (x, y, z, txt, col = '#ffd36e', size = 22) => { const e = document.createElement('div'); e.className = 'pop'; fillText(e, txt); e.style.color = col; e.style.fontSize = size + 'px'; ui.append(e); pops.push({ e, v: new T.Vector3(x, y, z), t: 0 }); };
@@ -458,7 +460,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         if ((input.consume('jump') || tapJump) && y <= 0) { vy = CHASE.jump; sfx('jump'); sq = 0.2; }
         tapJump = false;
         // En la persecución solo se cambia de carril y se salta (sin piña, esquive ni poder)
-        input.consume('dodge'); input.consume('power'); if (input.consume('attack')) wantReturn = true;
+        input.consume('dodge'); if (input.consume('power')) wantHelp = true; if (input.consume('attack')) wantReturn = true;
         const km = Math.sign(Math.round(mx)); if (km !== 0 && km !== lastMx) laneStep(km); lastMx = km; // flechas: un carril por toque
         const tx = lane * CHASE.lane;
         x += (tx - x) * Math.min(1, dt * 12);
@@ -517,7 +519,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         if (p.got || Math.abs(p.s - dist) > 1.15 || Math.abs(p.x - x) > 1.15 || Math.abs(p.y - (y + 1)) > 1.6) continue;
         p.got = true; p.m.visible = false;
         chain = t - lastPick < 0.65 ? chain + 1 : 0; lastPick = t;
-        const pts = CHASE.pickup + chain * 10; game.score.addBonus(pts); charge(0.045);
+        const pts = CHASE.pickup + chain * 10; game.score.addBonus(pts); charge(0.045); help = Math.min(1, help + 0.1);
         if (chain % 3 === 0) sfx('pickup');
       }
       // Cepi en su BYD: se mantiene adelante, zigzaguea y tira pelotazos a donde estabas
@@ -579,7 +581,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         if (k >= 1) {
           const pf = ret.perfect; ret = null; ball.visible = false;
           stunT = Math.max(stunT, pf ? 2.6 : 1.8); cJolt = 0.38;
-          game.score.addBonus(pf ? 300 : 200); charge(pf ? 0.22 : 0.15);
+          game.score.addBonus(pf ? 300 : 200); charge(pf ? 0.22 : 0.15); help = Math.min(1, help + (pf ? 0.3 : 0.2));
           pop(cx, 4.0, tz, TH.retTxt || '¡DEVUELTO! +' + (pf ? 300 : 200), '#ffd36e', 26); sfx('crate'); sfx('hurt');
           juice(pf ? 0.1 : 0.07, 0.45, 0.55); burst(cx, 2.4, tz, pf ? 26 : 18, TH.proj === 'butter' ? '#ffe169' : TH.proj === 'cone' ? '#ff8a3a' : '#e6f04a', 1.4);
         }
@@ -588,6 +590,18 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (showRet !== retOn) { retOn = showRet; retBtn.classList.toggle('hidden', !showRet); }
       if (showRet) retBtn.style.setProperty('--k', String(Math.min(1, shot.t / CHASE.ballTime)));
       wantReturn = false;
+      // Margot ayudante: la barra se llena juntando premios y devolviendo; al tocar, Margot sale y aturde al perseguido
+      if (wantHelp && help >= 1 && phase === 'run') {
+        help = 0; stunT = Math.max(stunT, 2.4); gap = Math.max(6, gap - 5); cJolt = 0.38;
+        game.score.addBonus(250); sfx('power'); sfx('crate'); juice(0.08, 0.4, 0.5);
+        burst(cx, 2.4, -(dist + gap), 22, '#ff9ccf', 1.5);
+        margotFx.classList.remove('hidden'); margotFx.style.animation = 'none'; void margotFx.offsetWidth; margotFx.style.animation = '';
+        setTimeout(() => margotFx.classList.add('hidden'), 1300);
+      }
+      wantHelp = false;
+      helpBtn.style.setProperty('--h', String(help));
+      const full = help >= 1 && phase === 'run';
+      if (full !== helpOn) { helpOn = full; helpBtn.classList.toggle('ready', full); if (full) sfx('pickup'); }
       poseT += dt;
       if (cepiPose === 'throw' && poseT > 0.55) cepiTo('drive');
       if (cepiPose === 'windup' && windT <= 0 && !shot) cepiTo('drive');
@@ -682,7 +696,8 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       for (let i = pops.length - 1; i >= 0; i--) {
         const q = pops[i]; q.t += dt; q.v.y += dt * 0.9;
         const sp = proj.copy(q.v).project(cam);
-        q.e.style.left = (sp.x + 1) / 2 * innerWidth + 'px'; q.e.style.top = (1 - sp.y) / 2 * innerHeight + 'px';
+        { const hw = (q.e.offsetWidth || 120) / 2 + 8; q.e.style.left = Math.max(hw, Math.min(innerWidth - hw, (sp.x + 1) / 2 * innerWidth)) + 'px'; }
+        q.e.style.removeProperty('right'); q.e.style.top = (1 - sp.y) / 2 * innerHeight + 'px';
         q.e.style.opacity = String(Math.max(0, 1 - q.t / 1.1));
         if (q.t > 1.1) { q.e.remove(); pops.splice(i, 1); }
       }
