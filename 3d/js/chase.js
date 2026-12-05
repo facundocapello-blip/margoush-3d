@@ -94,7 +94,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     const TH = THEMES[themeId] || THEMES.byd, foot = !!TH.foot;
     const T = THREE, hero = game.hero, isM = game.heroId === 'marine', pre = foot ? 'arena_' + (isM ? 'marine' : 'douge') + '_back' : 'chase_' + (isM ? 'marine' : 'douge');
     // Pose del héroe: en vehículo (Hongo/Maceta móvil) o a pie, de espaldas, corriendo
-    const hk = (n, d = 0) => foot ? ({ drive: pre + '_run' + (Math.floor(d * 0.55) % 4), hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n] : pre + '_' + (n === 'hit' ? 'hit' : n);
+    const hk = (n, d = 0) => foot ? ({ drive: pre + '_run' + (Math.floor(d * 0.75) % 4), hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n] : pre + '_' + (n === 'hit' ? 'hit' : n);
     const L = (h) => new T.Color(h).convertSRGBToLinear();
     const own = [], keep = (o) => (own.push(o), o);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 400);
@@ -314,7 +314,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       }
     }
     // «Jugo»: pausa corta al golpear, sacudida de cámara y achatar/estirar al saltar y caer
-    let freezeT = 0, shakeT = 0, shakeA = 0, sq = 0, wasAir = false, swingT = 0, cJolt = 0;
+    let laneTilt = 0, heroDustAt = 0, freezeT = 0, shakeT = 0, shakeA = 0, sq = 0, wasAir = false, swingT = 0, cJolt = 0;
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const juice = (freeze, shake, amp) => { freezeT = Math.max(freezeT, freeze); if (shake > 0 && !calm) { shakeT = Math.max(shakeT, shake); shakeA = Math.max(shakeA, amp); } };
     const ball = TH.proj === 'butter' ? mk(new T.BoxGeometry(0.5, 0.28, 0.34), new T.MeshLambertMaterial({ color: L('#ffe169'), emissive: L('#7a5a00') }))
@@ -462,7 +462,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         const km = Math.sign(Math.round(mx)); if (km !== 0 && km !== lastMx) laneStep(km); lastMx = km; // flechas: un carril por toque
         const tx = lane * CHASE.lane;
         x += (tx - x) * Math.min(1, dt * 12);
-        P.rotation.z = (tx - x) * -0.06; // se inclina al cambiar de carril
+        laneTilt = (tx - x) * -0.06; // se inclina al cambiar de carril
       }
       hero.holdT = holdT;
       if (wasAir && y <= 0 && vy <= 0) sq = -0.2;
@@ -619,15 +619,16 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       shakeT = Math.max(0, shakeT - dt); if (shakeT <= 0) shakeA = 0;
       const sa = shakeA * Math.min(1, shakeT / 0.25), sx = (Math.random() - 0.5) * sa, sy = (Math.random() - 0.5) * sa;
       cam.position.set(x * 0.45 + sx, 6.2 + y * 0.25 + ie * 5 + sy, pz + 10.5 + ie * 7); cam.lookAt(x * 0.3, 1.0 - ie * 0.8, pz - 20); // alta y lejos: se ve por encima del BYD lo que viene
-      cam.aspect = innerWidth / innerHeight; cam.fov = (cam.aspect < 0.9 ? 74 : 58) + (turboT > 0 ? 8 : 0); cam.updateProjectionMatrix();
+      cam.aspect = innerWidth / innerHeight; cam.fov = (cam.aspect < 0.9 ? 74 : 58) + (turboT > 0 ? 8 : 0) + Math.min(1, v / 25) * 2.5; cam.updateProjectionMatrix();
       road.position.set(0, 0, pz - 100); cobble.offset.y = dist / (260 / RY);
       for (const w of walks) w.position.z = pz - 100; walkTex.offset.y = dist / (260 / WY);
       for (const c of curbs) c.position.z = pz - 100;
       back.position.set(0, backY, pz - 176);
       for (const f of facs) if (f.position.z > pz + 10) f.position.z -= 14 * facW;
       for (const g of deco) if (g.position.z > pz + 10) g.position.z -= 16 * 9;
-      const driveBob = y <= 0.01 && v > 1 ? Math.abs(Math.sin(dist * 1.4)) * 0.055 * Math.min(1, v / 20) : 0;
+      const vk = Math.min(1, v / 20), driveBob = y <= 0.01 && v > 1 ? (foot ? Math.abs(Math.sin(dist * 1.15)) * 0.17 : Math.abs(Math.sin(dist * 1.4)) * 0.075 + Math.sin(dist * 3.1) * 0.012) * vk : 0;
       place(P, x, y + driveBob, pz);
+      P.rotation.z = laneTilt + (y <= 0.01 ? Math.sin(dist * (foot ? 1.15 : 0.7)) * (foot ? 0.05 : 0.035) * vk : 0);
       { const mP = metaOf(P.userData.key); P.scale.set(P.userData.h * mP.w / mP.h * (1 - sq * 0.6), P.userData.h * (1 + sq), 1); }
       P.userData.sh.scale.set(2 * (1 - Math.min(0.5, y * 0.15)), 1, 1.1);
       // El BYD: rebota con el empedrado, se inclina al doblar y «gira» (se aplasta un toque) cuando Cepi cambia de pose
@@ -636,11 +637,11 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       carTilt += (Math.max(-0.12, Math.min(0.12, -lat * 0.05)) - carTilt) * Math.min(1, dt * 6);
       const parked = cepiPose === 'dead', k = turnT / 0.2;
       const bob = parked ? 0 : Math.abs(Math.sin(t * 9)) * 0.07 + Math.sin(t * 23) * 0.015 + (ramT > 0 ? Math.abs(Math.sin(t * 36)) * 0.22 : 0);
-      if (TH.chaserFrames && !parked) { const f = Math.floor(t * 9) % TH.chaserFrames; if (f !== chF) { chF = f; setTex(C, 'cust_chaser' + f); } }
+      if (TH.chaserFrames && !parked) { const f = Math.floor(t * 12) % TH.chaserFrames; if (f !== chF) { chF = f; setTex(C, 'cust_chaser' + f); } }
       place(C, cx, bob + Math.sin(Math.PI * k) * 0.25 + Math.sin(Math.PI * Math.min(1, cJolt / 0.38)) * 0.55, carZ);
       const meta = metaOf(C.userData.key), w0 = C.userData.h * meta.w / meta.h;
       C.scale.set(w0 * (1 - 0.22 * Math.sin(Math.PI * k)), C.userData.h * (1 + 0.06 * Math.sin(Math.PI * k)), 1);
-      C.rotation.z = parked ? 0 : carTilt + (cJolt > 0 ? Math.sin(t * 55) * 0.16 * (cJolt / 0.38) : 0);
+      C.rotation.z = parked ? 0 : carTilt + Math.sin(t * 8) * 0.03 + (cJolt > 0 ? Math.sin(t * 55) * 0.16 * (cJolt / 0.38) : 0);
       // polvo de las ruedas (más con más velocidad; nada estacionado)
       dustAt -= dt;
       if (!parked && dt > 0 && dustAt <= 0) {
@@ -652,6 +653,14 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
           d.sp.position.set(cx + sd * wHalf + (Math.random() - 0.5) * 0.3, 0.25, carZ + 0.5);
           d.v.set(sd * (0.6 + Math.random() * 0.8), 0.6 + Math.random() * 0.6, v * 0.35 + 2);
         }
+      }
+      heroDustAt -= dt;
+      if (dt > 0 && heroDustAt <= 0 && y <= 0.01 && v > 4 && phase !== 'down') {
+        heroDustAt = foot ? 0.11 : 0.07;
+        const d = dust[dustI++ % dust.length];
+        d.t = 0; d.life = 0.4 + Math.random() * 0.2; d.sp.visible = true;
+        d.sp.position.set(x + (Math.random() - 0.5) * 0.8, 0.22, pz + 0.5);
+        d.v.set((Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 0.5, v * 0.3 + 2);
       }
       for (const d of dust) {
         if (!d.sp.visible) continue;
