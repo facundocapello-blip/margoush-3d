@@ -1472,5 +1472,101 @@
   "cols": 1,
   "rows": 1,
   "v": "8b1b0140"
+ },
+ "chase_lale_run0": {
+  "file": "chase_lale_run0.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run1": {
+  "file": "chase_lale_run1.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run2": {
+  "file": "chase_lale_run2.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run3": {
+  "file": "chase_lale_run3.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run4": {
+  "file": "chase_lale_run4.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run5": {
+  "file": "chase_lale_run5.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run6": {
+  "file": "chase_lale_run6.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run7": {
+  "file": "chase_lale_run7.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run8": {
+  "file": "chase_lale_run8.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run9": {
+  "file": "chase_lale_run9.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run10": {
+  "file": "chase_lale_run10.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
+ },
+ "chase_lale_run11": {
+  "file": "chase_lale_run11.webp",
+  "w": 394,
+  "h": 768,
+  "frames": 1,
+  "cols": 1,
+  "rows": 1
  }
 }

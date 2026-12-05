@@ -42,7 +42,7 @@ export const THEMES = {
     kinds: [['bombo', 0.30], ['table', 0.26], ['cajones', 0.18], ['pigeons', 0.14], ['scooter', 0.12]]
   },
   paris: {
-    id: 'paris', tip: false, chaserH: 4.0, icon: '🧈', goal: '🥖', pick: 'cro', proj: 'butter', hitTxt: '¡MANTECAZO!',
+    id: 'paris', tip: false, chaserH: 4.6, chaserFrames: 12, icon: '🧈', goal: '🥖', pick: 'cro', proj: 'butter', hitTxt: '¡MANTECAZO!',
     start: '¡SEGUÍ A LALE!', startSub: 'Patina para atrás con Margot y te tira manteca: ¡no lo pierdas hasta Le Blé!',
     endBanner: '¡LALE FRENA EN LE BLÉ!', endSub: 'Se resbaló con su propia manteca…', caughtTxt: '¡ALCANZASTE A LALE! +', wonLabel: '¡LLEGASTE A LA CASA CENTRAL DE LE BLÉ!',
     kinds: [['butter', 0.30], ['table', 0.22], ['scooter', 0.20], ['maceta', 0.16], ['pigeons', 0.12]]
@@ -262,9 +262,13 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         setRoad((g, w, h) => stones(g, w, h, '#4c4a55', 250, 6, 34, 16, 18, 16), 2, 40);
         setWalk((g, w, h) => { g.fillStyle = '#c9c0b0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a99f8f'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } grain(g, w, h, 400, 0.05); }, 2, 60);
         // Lale patina de frente (para atrás) empujando el cochecito con Margot
-        const [c, g] = mkCv(1000, 800), lale = imgOf('arena_lale_skate'), ms = imgOf('margot_sheet');
-        g.drawImage(lale, 0, 32, 571, 768); g.save(); g.translate(1000, 0); g.scale(-1, 1); g.drawImage(ms, 400, 0, 400, 400, 0, 330, 470, 470); g.restore();
-        reg('cust_chaser', c);
+        // 12 cuadros reales de patinaje (video → cuadros), con el cochecito y Margot pegados a cada uno
+        const ms = imgOf('margot_sheet');
+        for (let f = 0; f < 12; f++) {
+          const [c, g] = mkCv(1000, 800), lale = imgOf('chase_lale_run' + f);
+          g.drawImage(lale, 70, 32, 394, 768); g.save(); g.translate(1000, 0); g.scale(-1, 1); g.drawImage(ms, 400, 0, 400, 400, 0, 330, 470, 470); g.restore();
+          reg('cust_chaser' + f, c);
+        }
         reg('cust_cro', crop('objetos_sheet', 0, 512, 256, 256));
       } else if (themeId === 'campo') {
         scene.fog.color = L('#f4d0a6');
