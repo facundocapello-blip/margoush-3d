@@ -36,7 +36,7 @@ OBST.table.arc = true; OBST.scooter.arc = true;
 export const THEMES = {
   byd: {},
   caminito: {
-    id: 'caminito', foot: true, tip: true, noThrow: true, chaserH: 3.9, chaserFrames: 6, icon: '👶', goal: '🕺', pick: 'coin',
+    id: 'caminito', foot: true, tip: true, noThrow: true, chaserH: 4.2, chaserFrames: 12, icon: '👶', goal: '🕺', pick: 'coin',
     start: '¡CORRÉ DETRÁS DE CHAKY!', startSub: 'Se lleva a Margot en el cochecito: ¡no lo pierdas hasta el Hangar VIP!',
     endBanner: '¡CHAKY SE METE AL HANGAR!', endSub: 'Se quedó sin aire en la puerta…', caughtTxt: '¡ALCANZASTE A CHAKY! +', wonLabel: '¡LLEGASTE AL HANGAR VIP!',
     kinds: [['bombo', 0.30], ['table', 0.26], ['cajones', 0.18], ['pigeons', 0.14], ['scooter', 0.12]]
@@ -253,7 +253,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         setFacades(['calle_buenos_aires'], '#e8c13a');
         setRoad((g, w, h) => stones(g, w, h, '#5b5552', 20, 6, 30, 11, 16, 26), 2, 40);
         // Chaky corriendo con el cochecito: cuadros de la tira que ya existe
-        for (let f = 0; f < 6; f++) reg('cust_chaser' + f, crop('chaky_run', f * 200, 0, 200, 400));
+        for (let f = 0; f < 12; f++) reg('cust_chaser' + f, imgOf('chase_chaky_run' + f)); // 12 cuadros reales de espaldas (video → cuadros)
         reg('cust_bombo', crop('bombo_sheet', 0, 0, 224, 384));
       } else if (themeId === 'paris') {
         scene.fog.color = L('#d9c4e6');

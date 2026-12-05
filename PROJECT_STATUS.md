@@ -1264,3 +1264,7 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 
 ## 2026-12-05 · Manteca nueva (proyectil de Lale)
 - El proyectil de manteca pasó de cubo amarillo plano a un pan de manteca (mismo arte del charco `chase_ob_butter`) con brillo, giro y gotitas al volar. Solo `chase.js` (`butterBall`). Deshacer: revertir el commit.
+
+## 2026-12-05 · Chaky corre de espaldas con animación real (Caminito)
+- Video de Gemini desde la imagen de espaldas con cochecito → 12 cuadros sin fondo verde → `chase_chaky_run0..11.webp` (512 px de alto; Lale también bajó a 512 para no pasar el tope de 10 MB de assets). `THEMES.caminito.chaserFrames: 12`. Ya no usa la tira de costado `chaky_run` en la persecución. Deshacer: revertir el commit.
+- Pendiente (regla de animación): Pinky (campo).
