@@ -6,6 +6,10 @@ const circle = (cx, cy, r, n = 28) => Array.from({ length: n + 1 }, (_, i) => [c
 const line = (...pts) => pts;
 
 export const SHAPES = {
+  pelota: {
+    name: { es: 'una pelota', fr: 'un ballon' },
+    strokes: [circle(0, 0, 0.75, 36)]
+  },
   sol: {
     name: { es: 'un sol', fr: 'un soleil' },
     strokes: [circle(0, 0, 0.5), ...Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return line([Math.cos(a) * 0.68, Math.sin(a) * 0.68], [Math.cos(a) * 0.98, Math.sin(a) * 0.98]); })]
@@ -16,12 +20,13 @@ export const SHAPES = {
   },
   flor: {
     name: { es: 'una flor', fr: 'une fleur' },
-    strokes: [circle(0, -0.35, 0.2, 16), ...Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return circle(Math.cos(a) * 0.42, -0.35 + Math.sin(a) * 0.42, 0.2, 14); }), line([0, -0.03], [0, 0.95]), line([0, 0.6], [0.35, 0.4], [0.5, 0.55], [0.2, 0.7], [0, 0.6])]
+    strokes: [circle(0, -0.4, 0.22, 20), circle(0, -0.4, 0.62, 28), line([0, 0.22], [0, 0.95]), line([0, 0.65], [0.4, 0.45]), line([0, 0.75], [-0.4, 0.55])]
   }
 };
-export const ORDER = ['sol', 'casa', 'flor'];
+// De fácil a difícil: pelota (un círculo), sol, casa. La flor quedó afuera: era demasiado difícil para el dedo.
+export const ORDER = ['pelota', 'sol', 'casa'];
 export const TOLERANCE = 0.13;   // qué tan cerca de la línea cuenta como «sobre la línea»
-export const ROUND_SECONDS = 16;
+export const ROUND_SECONDS = 26;
 
 // Parte un recorrido en puntos separados por `step` (para comparar sin importar la velocidad del dedo).
 export function sample(strokes, step = 0.05) {

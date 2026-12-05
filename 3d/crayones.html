@@ -7,7 +7,7 @@
   <title>Margot con crayones</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%96%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
   <style>
-    :root { --gold:#c9a24a; --ink:#2a1a40; --paper:#fff7e3; --sun:#ffd24a; }
+    :root { --mh:min(24vh,230px); --gold:#c9a24a; --ink:#2a1a40; --paper:#fff7e3; --sun:#ffd24a; }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html, body { margin:0; height:100%; overflow:hidden; background:#1c1230; overscroll-behavior:none; }
     body { font-family:"Arial Black","Trebuchet MS",system-ui,sans-serif; color:#fff; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
@@ -19,22 +19,23 @@
     #lang { background:rgba(32,22,70,.92); color:#fff; border:3px solid var(--gold); border-radius:14px; font:inherit; font-size:13px; padding:5px 6px; }
     #title { position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top) + 58px); text-align:center; pointer-events:none; }
     #title b { display:inline-block; background:var(--sun); color:#3a2410; border:4px solid #3a2410; border-radius:16px; padding:7px 18px; font-size:clamp(17px,5vw,22px); transform:rotate(-2deg); box-shadow:0 5px 0 #3a2410; }
-    #timer { position:absolute; left:40px; right:40px; top:calc(env(safe-area-inset-top) + 120px); height:18px; border-radius:12px; background:rgba(0,0,0,.45); border:3px solid var(--gold); overflow:hidden; }
+    #row2 { position:absolute; left:14px; right:14px; top:calc(env(safe-area-inset-top) + 108px); display:flex; align-items:center; gap:10px; }
+    #timer { flex:1; height:18px; border-radius:12px; background:rgba(0,0,0,.45); border:3px solid var(--gold); overflow:hidden; }
     #timer i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#7ee0c3,#ffd24a); transition:width .1s linear; }
-    #paperwrap { position:absolute; left:50%; transform:translateX(-50%) rotate(-1deg); top:calc(env(safe-area-inset-top) + 152px); height:min(52vh, calc(100vh - 380px)); aspect-ratio:362/458; max-width:calc(100vw - 40px); }
+    #paperwrap { position:absolute; left:50%; transform:translateX(-50%) rotate(-1deg); top:calc(env(safe-area-inset-top) + 150px); height:calc(100vh - 150px - var(--mh) - 76px); aspect-ratio:362/458; max-width:calc(100vw - 40px); }
     #paper { position:absolute; inset:0; background:var(--paper); border-radius:12px; border:6px solid #fff; box-shadow:0 14px 30px rgba(0,0,0,.55), inset 0 0 40px rgba(200,170,110,.25); overflow:hidden; touch-action:none; }
     #paper::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,rgba(150,120,70,.05) 0 2px,transparent 2px 6px); pointer-events:none; }
     #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
     .tape { position:absolute; width:90px; height:28px; background:rgba(255,220,120,.75); top:-14px; left:50%; transform:translateX(-50%) rotate(3deg); border-radius:3px; z-index:2; }
-    #meter { position:absolute; right:-10px; top:-14px; width:112px; text-align:center; background:rgba(32,22,70,.94); border:3px solid var(--gold); border-radius:18px; padding:5px 4px 3px; transform:rotate(2deg); z-index:5; }
-    #meter .big { font-size:30px; color:var(--sun); text-shadow:0 3px 0 #6a3b00; line-height:1.1; }
-    #meter .lab { font-size:10px; letter-spacing:.5px; opacity:.9; }
-    #stars { font-size:20px; letter-spacing:3px; } #stars .off { opacity:.28; filter:grayscale(1); }
+    #meter { display:flex; align-items:center; gap:8px; background:rgba(32,22,70,.94); border:3px solid var(--gold); border-radius:16px; padding:3px 10px; }
+    #meter .big { font-size:22px; color:var(--sun); text-shadow:0 2px 0 #6a3b00; line-height:1.1; min-width:52px; text-align:right; }
+    #meter .lab { display:none; }
+    #stars { font-size:16px; letter-spacing:1px; white-space:nowrap; } #stars .off { opacity:.28; filter:grayscale(1); }
     #pop { position:absolute; left:0; right:0; top:46%; text-align:center; font-size:clamp(24px,8vw,34px); color:#e0431f; text-shadow:0 0 10px #fff,0 0 4px #fff,0 3px 0 #fff; opacity:0; pointer-events:none; z-index:6; }
     #pop.on { animation:pop 1.1s ease-out; } @keyframes pop { 0%{opacity:0;transform:scale(.6)} 20%{opacity:1;transform:scale(1.15)} 80%{opacity:1} 100%{opacity:0;transform:translateY(-20px)} }
-    #margot { position:absolute; left:-4px; bottom:-6px; height:min(28vh,250px); width:auto; pointer-events:none; transform-origin:50% 100%; }
+    #margot { position:absolute; left:-4px; bottom:-6px; height:var(--mh); width:auto; pointer-events:none; transform-origin:50% 100%; }
     #margot.hop { animation:hop .5s ease-out; } @keyframes hop { 0%{transform:scale(1,1)} 30%{transform:scale(1.08,.92)} 60%{transform:translateY(-22px) scale(.96,1.06)} 100%{transform:none} }
-    #bubble { position:absolute; left:min(34vw,150px); bottom:calc(min(28vh,250px) + 18px); max-width:min(48vw,230px); background:#fff; color:var(--ink); border:4px solid var(--ink); border-radius:24px; padding:10px 16px; font-size:clamp(14px,4.4vw,18px); line-height:1.15; box-shadow:0 5px 0 rgba(0,0,0,.35); }
+    #bubble { position:absolute; left:12px; bottom:calc(var(--mh) + 10px); max-width:min(62vw,260px); background:#fff; color:var(--ink); border:4px solid var(--ink); border-radius:24px; padding:10px 16px; font-size:clamp(14px,4.4vw,18px); line-height:1.15; box-shadow:0 5px 0 rgba(0,0,0,.35); }
     #bubble::after { content:""; position:absolute; left:24px; bottom:-16px; border:12px solid transparent; border-top-color:var(--ink); border-bottom:0; }
     #crayons { position:absolute; right:14px; bottom:14px; display:flex; gap:8px; align-items:flex-end; }
     .cr { width:26px; height:84px; border-radius:5px 5px 3px 3px; border:3px solid rgba(0,0,0,.45); position:relative; padding:0; cursor:pointer; touch-action:manipulation; }
@@ -55,6 +56,14 @@
     .grade[data-g="C"], .grade[data-g="D"] { background:radial-gradient(circle at 35% 30%,#b9c3d6,#6c7a95); box-shadow:0 8px 0 #343c4f; }
     #rounds { display:flex; gap:10px; justify-content:center; } #rounds span { background:rgba(255,255,255,.12); border-radius:14px; padding:6px 10px; font-size:13px; }
     .big2 { font-size:clamp(20px,6vw,26px); margin:0; max-width:340px; line-height:1.2; }
+      @media (orientation:landscape) and (max-height:640px) {
+      :root { --mh:min(34vh,150px); }
+      #title { left:0; right:auto; width:36vw; top:58px; } #title b { font-size:16px; padding:6px 12px; }
+      #row2 { left:14px; right:auto; width:30vw; top:112px; flex-direction:column; align-items:stretch; gap:8px; } #timer { flex:none; width:100%; } #meter { justify-content:center; }
+      #paperwrap { left:50%; top:52px; height:calc(100vh - 62px); }
+      #bubble { max-width:30vw; font-size:14px; padding:8px 12px; }
+      #done { bottom:118px; } .panel img { height:min(44vh,200px); }
+    }
   </style>
 </head>
 <body>
@@ -62,10 +71,9 @@
   <div id="bg"></div>
   <div id="top"><div class="pill" id="hud-round"></div><span class="sp"></span><div class="pill" id="hud-pts">0</div><select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select></div>
   <div id="title"><b id="ttl"></b></div>
-  <div id="timer"><i id="tm"></i></div>
+  <div id="row2"><div id="timer"><i id="tm"></i></div><div id="meter"><div class="big" id="pc">0%</div><div id="stars"></div><div class="lab" id="pc-lab"></div></div></div>
   <div id="paperwrap">
     <div class="tape"></div>
-    <div id="meter"><div class="big" id="pc">0%</div><div class="lab" id="pc-lab"></div><div id="stars"></div></div>
     <div id="paper"><canvas id="cv"></canvas></div>
   </div>
   <div id="pop"></div>
