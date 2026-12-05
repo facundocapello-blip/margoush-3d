@@ -1210,3 +1210,8 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Facu: «se ve laguead, sin animaciones, lento». En Chromium la lógica por cuadro es de 1,6 ms (no es el JS); el costo está en pintar: iPhone arrancaba a resolución ×2 con suavizado de bordes (MSAA). Ahora arranca a ×1,5, sin MSAA, y baja de calidad si hay 1,2 s seguidos por debajo de 38 FPS (antes 2,5 s). Escalones: 1,5 / 1,25 / 1 / 0,85.
 - Sin medir en Safari físico: falta que Facu diga en qué pantalla se traba.
 - Rollback: `git revert` del commit de esta entrada.
+
+## 2026-12-05 · Tramos: más movimiento y héroe más grande
+- Medido en Chromium: ~190 llamadas de dibujo por cuadro en los tres tramos y 0 cargas de imagen mientras se juega; no hay un cuello de botella claro en código. Lo que sí se ve: el héroe corre a ~10 cuadros por segundo y la mitad de abajo de la pantalla estaba vacía.
+- `chase.js`: la carrera sube a ~14 cuadros por segundo; pasos con rebote y balanceo sincronizados, polvo bajo el héroe, el perseguido anima a 12 cuadros por segundo con balanceo, el campo de visión se abre un poco con la velocidad, cámara más baja y cerca (el héroe se ve ~30 % más grande).
+- Rollback: `git revert` del commit de esta entrada, o volver a 9237a8c.

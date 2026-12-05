@@ -618,7 +618,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       const ik = Math.max(0, 1 - t / 1.0), ie = ik * ik * (3 - 2 * ik);
       shakeT = Math.max(0, shakeT - dt); if (shakeT <= 0) shakeA = 0;
       const sa = shakeA * Math.min(1, shakeT / 0.25), sx = (Math.random() - 0.5) * sa, sy = (Math.random() - 0.5) * sa;
-      cam.position.set(x * 0.45 + sx, 6.2 + y * 0.25 + ie * 5 + sy, pz + 10.5 + ie * 7); cam.lookAt(x * 0.3, 1.0 - ie * 0.8, pz - 20); // alta y lejos: se ve por encima del BYD lo que viene
+      cam.position.set(x * 0.45 + sx, 5.0 + y * 0.25 + ie * 5 + sy, pz + 8.2 + ie * 7); cam.lookAt(x * 0.3, 1.5 - ie * 0.8, pz - 20); // alta y lejos: se ve por encima del BYD lo que viene
       cam.aspect = innerWidth / innerHeight; cam.fov = (cam.aspect < 0.9 ? 74 : 58) + (turboT > 0 ? 8 : 0) + Math.min(1, v / 25) * 2.5; cam.updateProjectionMatrix();
       road.position.set(0, 0, pz - 100); cobble.offset.y = dist / (260 / RY);
       for (const w of walks) w.position.z = pz - 100; walkTex.offset.y = dist / (260 / WY);
