@@ -321,7 +321,15 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     let laneTilt = 0, heroDustAt = 0, freezeT = 0, shakeT = 0, shakeA = 0, sq = 0, wasAir = false, swingT = 0, cJolt = 0;
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const juice = (freeze, shake, amp) => { freezeT = Math.max(freezeT, freeze); if (shake > 0 && !calm) { shakeT = Math.max(shakeT, shake); shakeA = Math.max(shakeA, amp); } };
-    const ball = TH.proj === 'butter' ? mk(new T.BoxGeometry(0.5, 0.28, 0.34), new T.MeshLambertMaterial({ color: L('#ffe169'), emissive: L('#7a5a00') }))
+    const butterBall = () => { // pan de manteca del mismo arte del charco, con brillo, girando en el aire
+      const im = imgOf('chase_ob_butter');
+      const tex = canvasTex(256, 256, (g) => {
+        const gl = g.createRadialGradient(128, 128, 20, 128, 128, 126); gl.addColorStop(0, 'rgba(255,236,140,.85)'); gl.addColorStop(1, 'rgba(255,236,140,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+        g.drawImage(im, 96, 6, 190, 122, 38, 66, 180, 116);
+      }, 1, 1);
+      const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }))); sp.scale.set(1.5, 1.5, 1); scene.add(sp); return sp;
+    };
+    const ball = TH.proj === 'butter' ? butterBall()
       : TH.proj === 'cone' ? mk(new T.ConeGeometry(0.3, 0.65, 12), new T.MeshLambertMaterial({ color: L('#ff6a1a'), emissive: L('#5a2000') }))
       : mk(new T.SphereGeometry(0.2, 14, 10), new T.MeshLambertMaterial({ color: L('#e6f04a'), emissive: L('#6a6a00') }));
     ball.visible = false;
@@ -554,7 +562,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         shot.t += dt;
         const k = Math.min(1, shot.t / CHASE.ballTime), bx = shot.x0 + (shot.x1 - shot.x0) * k;
         ball.position.set(bx, 2.2 - 1.1 * k + Math.sin(Math.PI * k) * 1.4, -(dist + shot.r * (1 - k)));
-        ball.rotation.x += dt * 12;
+        ball.rotation.x += dt * 12; if (ball.material && ball.material.rotation !== undefined && TH.proj === 'butter') { ball.material.rotation += dt * 9; if (Math.random() < dt * 40) burst(ball.position.x, ball.position.y, ball.position.z, 1, '#ffe169', 0.35); }
         // Devolver lo que te tiran: desde que viene cerca se puede mandar de vuelta (más justo = más premio)
         const by = 2.2 - 1.1 * k + Math.sin(Math.PI * k) * 1.4, bz = -(dist + shot.r * (1 - k));
         if (wantReturn && k >= 0.4 && phase === 'run') {
