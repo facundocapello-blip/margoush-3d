@@ -1221,3 +1221,13 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Pulido por QA: los textos flotantes ya no se cortan en el borde derecho de la pantalla (se limitan al ancho); Margot sale por abajo al centro para no tapar al héroe; el botón va a la izquierda para no pisar DEVOLVER ni al héroe en el carril derecho.
 - QA: Chromium emulado 430×932 táctil y 1280×720, 3 perfiles (experto, casual, torpe) en caminito, París y campo: el botón se llena, brilla y funciona, sin errores de consola. El torpe (no toca nada) pierde en el campo, como corresponde. No es Safari físico.
 - Rollback: `git revert` del commit de esta entrada (o volver a c6c2e78).
+## 2026-12-05 · Regla obligatoria de animación y traspaso a otras IA
+- Facu: «todos los personajes tienen que tener animaciones, nada de estáticos feos». Quedó como regla obligatoria en `AGENTS.md`.
+- Diagnóstico: los perseguidos de los tramos (Lale en París, Chaky en Caminito, Pinky en el campo) son UNA imagen que se desliza; el código solo puede mover el objeto entero (rebote, balanceo, polvo, ya hecho). No hay cuadros de carrera como los de los héroes (`arena_<hero>_back_run0..3`).
+- Plan acordado para quien lo tome (Claude con pocos créditos; Facu lo planifica con Gemini/GPT):
+  1. Facu genera en Grok/Gemini un video corto (3-4 s, fondo liso, cámara fija) de cada perseguido en su acción: Lale patinando de espaldas con Margot, Chaky corriendo de espaldas con el cochecito, Pinky manejando su auto.
+  2. Extraer 6-8 cuadros del loop (ffmpeg), sacar fondo (rembg), igualar altura y apoyo en el suelo entre cuadros (misma caja, mismo punto de los pies) y armar tira `chase_<id>_run0..N` + `manifest.json`.
+  3. En `3d/js/chase.js`, `THEMES[...].chaserFrames` ya cambia de cuadro a 12/s: apuntar a los cuadros nuevos (hoy compone Lale/Pinky desde `cust_chaser*`).
+  4. Experimento opcional y gratis: pasar a Lale a 3D (imagen→3D, animación de Mixamo, GLB en Three.js). Solo si el parecido con la cara aguanta; revisar límites del plan gratuito.
+  5. Probar en Chromium 430×932 táctil y 1280×720, `npm test`, publicar, link `?probar=paris|caminito|campo`.
+- Pendiente de arte desde antes: ZIP `/mnt/project-files/arte-chaky-espaldas.zip`.
