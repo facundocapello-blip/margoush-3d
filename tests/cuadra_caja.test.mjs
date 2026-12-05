@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { slide, newBoard, makeRng, canMove, maxTile, roundsFor, BLOCK, debtLeft } from '../3d/js/cuadra-caja-logic.js';
+
+test('junta billetes iguales una sola vez por movimiento', () => {
+  const r = slide([[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
+  assert.deepEqual(r.board[0], [4, 4, 0, 0]); assert.equal(r.gained, 8); assert.ok(r.moved);
+});
+test('hacia la derecha y hacia abajo', () => {
+  assert.deepEqual(slide([[4, 4, 0, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'right').board[0], [0, 0, 8, 2]);
+  const d = slide([[2, 0, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'down').board;
+  assert.equal(d[3][0], 4);
+});
+test('sin cambios no cuenta como movimiento', () => {
+  assert.equal(slide([[2, 4, 8, 16], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left').moved, false);
+});
+test('el cheque rebotado bloquea y no deja pasar ni juntar', () => {
+  const r = slide([[2, BLOCK, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
+  assert.deepEqual(r.board[0], [2, BLOCK, 2, 0]); assert.equal(r.moved, false);
+  const r2 = slide([[0, 2, BLOCK, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
+  assert.deepEqual(r2.board[0], [2, 0, BLOCK, 2]);
+});
+test('tablero lleno sin jugadas termina', () => {
+  const full = [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]];
+  assert.equal(canMove(full), false);
+});
+test('ronda 3 trae un cheque y arranca con dos billetes', () => {
+  const b = newBoard(roundsFor()[2], makeRng(7));
+  assert.equal(b.flat().filter(v => v === BLOCK).length, 1);
+  assert.equal(b.flat().filter(v => v > 0).length, 2);
+  assert.ok(maxTile(b) <= 4);
+});
+test('el premio del interludio baja la meta de la primera ronda', () => {
+  assert.equal(roundsFor(30)[0].goal, 64); assert.equal(roundsFor(24)[0].goal, 32);
+});
+test('la deuda de Pinky baja de 1 a 0', () => {
+  assert.equal(debtLeft(0, 0), 1); assert.equal(debtLeft(2, 1), 0);
+});
+
+import { slideTiles } from '../3d/js/cuadra-caja-logic.js';
+test('slideTiles coincide con slide en 200 tableros al azar', () => {
+  const rng = makeRng(99);
+  for (let n = 0; n < 200; n++) {
+    const b = newBoard({ blocked: n % 2 }, rng);
+    for (let i = 0; i < 6; i++) { const f = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (b[r][c] === 0 && rng() < 0.45) b[r][c] = [2, 2, 4, 8][Math.floor(rng() * 4)]; }
+    for (const dir of ['left', 'right', 'up', 'down']) {
+      const tiles = []; let id = 1;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (b[r][c] !== 0) tiles.push({ id: id++, r, c, v: b[r][c] });
+      const exp = slide(b, dir).board, got = Array.from({ length: 4 }, () => Array(4).fill(0));
+      const { moves, merges } = slideTiles(tiles, dir);
+      const dead = new Set(merges.map(m => m.b));
+      for (const m of merges) got[m.r][m.c] = m.v;
+      for (const t of tiles) if (t.v === BLOCK) got[t.r][t.c] = BLOCK;
+      for (const mv of moves) { if (dead.has(mv.id) || merges.some(m => m.a === mv.id)) continue; got[mv.r][mv.c] = tiles.find(t => t.id === mv.id).v; }
+      assert.deepEqual(got, exp, dir);
+    }
+  }
+});

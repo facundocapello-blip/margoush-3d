@@ -30,7 +30,7 @@ import { tr, fillText, translateDom, setLang, getLang, onLangChange } from './i1
 import { isReducedMotion, setReducedMotion } from './feedback.js';
 import { createMargot } from './margot.js';
 import { SpriteActor } from './sprites.js';
-import { interludeReward } from './interlude.js';
+import { interludeReward, FULL_HP } from './interlude.js';
 
 const freshWaves = () => Object.fromEntries(WAVES.map(w => [w.id, 'idle']));
 
@@ -551,6 +551,26 @@ function openInterlude(boss, done) {
   document.body.appendChild(frame);
 }
 game.openInterlude = openInterlude;
+// Pelea final de Pinky: «Cuadrá la caja» a pantalla completa. Al ganar (cc:result) sigue la historia como la vieja arena.
+function openCuadraCaja(hp) {
+  input.reset();
+  game.state = 'interlude';
+  const frame = document.createElement('iframe');
+  frame.id = 'interlude-frame';
+  frame.setAttribute('allow', 'autoplay');
+  frame.src = 'cuadra-caja.html?hp=' + hp + '&lang=' + getLang();
+  const onMsg = (ev) => {
+    if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'cc:result') return;
+    removeEventListener('message', onMsg);
+    frame.remove();
+    game.state = 'playing'; input.reset(); last = 0;
+    if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
+    playMiniScene('post_pinky', () => spawnFacu());
+  };
+  addEventListener('message', onMsg);
+  document.body.appendChild(frame);
+}
+game.openCuadraCaja = openCuadraCaja;
 // Mini-escena cinematográfica entre nivel y jefe o pase de posta (salteable con 1 toque; en ?probar= entra directo)
 function playMiniScene(kind, fallback) {
   if (PROBAR) { fallback(); return; }
@@ -830,10 +850,8 @@ function spawnPinky({ instant = false, hp = null } = {}) {
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
   const wait = assets.ensure(['arena_pinky_', 'arena_margot_', 'pinky_walk_sheet', 'pinky_actions_sheet', heroBack]);
   game.ctx.audio?.music('bossPinky', { fade: instant ? 0 : 0.4 });
-  const go = () => {
-    game.arenaPinky.start();
-    if (hp != null) { game.arenaPinky.logic._setHp(hp); game.arenaPinky.syncBar?.(); }
-  };
+  // Pinky es contador: su pelea es «Cuadrá la caja» (tablero de billetes, en un iframe). El premio del interludio baja la meta.
+  const go = () => openCuadraCaja(hp ?? FULL_HP);
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
   if (game.checkpoint?.id !== 'pinky') saveCheckpoint('pinky');
   game.state = 'curtain';

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2a1a40">
+  <title>Cuadrá la caja</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%B5%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { --gold:#ffd36e; --ink:#2a1a40; --bs:min(92vw, 50vh, 460px); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; height:100%; overflow:hidden; background:#1c1230; overscroll-behavior:none; }
+    body { font-family:"Arial Black","Trebuchet MS",system-ui,sans-serif; color:#fff; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    #stage { position:fixed; inset:0; overflow:hidden; touch-action:none; }
+    #bg { position:absolute; inset:-8px; background:url(assets/arena_pinky_fondo.webp) center/cover; filter:brightness(.38) saturate(1.1) blur(2px); }
+    .pill { background:rgba(32,22,70,.92); border:3px solid var(--gold); border-radius:20px; padding:6px 14px; font-size:15px; }
+    #top { position:absolute; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 10px); display:flex; gap:10px; align-items:center; z-index:3; }
+    #top .sp { flex:1; }
+    #lang { background:rgba(32,22,70,.92); color:#fff; border:3px solid var(--gold); border-radius:14px; font:inherit; font-size:13px; padding:5px 6px; }
+    #boss { position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top) + 54px); display:flex; flex-direction:column; align-items:center; gap:6px; }
+    #pinky { height:clamp(90px, calc(100vh - var(--bs) - 235px), 300px); width:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)); animation:bob 2.2s ease-in-out infinite; transform-origin:50% 100%; }
+    #pinky.hit { animation:hit .45s ease-out; } #pinky.ko { animation:none; transform:rotate(-8deg); }
+    @keyframes bob { 50% { transform:translateY(-5px) scale(1.01,.99); } }
+    @keyframes hit { 0% { transform:translateX(0) scale(1.06,.94); } 25% { transform:translateX(-12px) rotate(-3deg); } 55% { transform:translateX(9px) rotate(2deg); } 100% { transform:none; } }
+    #debtwrap { width:min(78vw,380px); }
+    #debtlab { font-size:13px; letter-spacing:1px; text-align:center; text-shadow:0 2px 0 #000a; margin-bottom:3px; }
+    .bar { height:18px; border-radius:12px; background:rgba(0,0,0,.5); border:3px solid var(--gold); overflow:hidden; }
+    .bar i { display:block; height:100%; transition:width .35s ease-out; }
+    #debt i { width:100%; background:linear-gradient(90deg,#ff6b81,#ff9a6b); } #tm i { width:100%; background:linear-gradient(90deg,#7ee0c3,#ffd24a); transition:width .1s linear; }
+    #goalrow { position:absolute; left:50%; transform:translateX(-50%); width:min(88vw,420px); display:flex; gap:10px; align-items:center; top:calc(var(--gy, 0px)); }
+    #goal { background:#fff0b8; color:#5a3200; border:4px solid #8a5a10; border-radius:16px; padding:3px 14px; font-size:clamp(18px,5.4vw,24px); white-space:nowrap; box-shadow:0 4px 0 #8a5a10; }
+    #goalrow .bar { flex:1; }
+    #board { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 20px); width:var(--bs); height:var(--bs); background:#33245a; border:4px solid var(--gold); border-radius:22px; padding:8px; box-shadow:0 14px 30px rgba(0,0,0,.55); touch-action:none; }
+    #grid { position:absolute; inset:8px; }
+    .cell { position:absolute; width:25%; height:25%; padding:4px; } .cell i { display:block; width:100%; height:100%; border-radius:14px; background:rgba(255,255,255,.07); }
+    #tiles { position:absolute; inset:8px; }
+    .tile { position:absolute; width:25%; height:25%; padding:4px; transition:transform .13s ease-out; will-change:transform; }
+    .bill { position:relative; width:100%; height:100%; border-radius:14px; border:3px solid rgba(60,35,0,.55); box-shadow:inset 0 0 0 3px rgba(255,255,255,.35), 0 4px 0 rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; overflow:hidden; color:#3b2400; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+    .bill::before { content:""; position:absolute; inset:5px; border:2px dashed rgba(60,35,0,.28); border-radius:9px; }
+    .bill::after { content:""; position:absolute; width:52%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,.12) 60%); border:2px solid rgba(60,35,0,.2); }
+    .bill b { position:relative; z-index:2; font-size:calc(var(--bs) * .105); line-height:1; }
+    .bill b.sm { font-size:calc(var(--bs) * .085); }
+    .bill s { position:absolute; z-index:2; top:5px; left:8px; font-size:calc(var(--bs) * .04); text-decoration:none; opacity:.7; } .bill u { position:absolute; z-index:2; bottom:5px; right:8px; font-size:calc(var(--bs) * .04); text-decoration:none; opacity:.7; }
+    .v2 .bill{background:#e6f7e0} .v4 .bill{background:#d3f0a8} .v8 .bill{background:#ecf08e} .v16 .bill{background:#ffd966} .v32 .bill{background:#ffb15e} .v64 .bill{background:#ff8a72} .v128 .bill{background:#ff7aa8} .v256 .bill{background:#b58cff; color:#fff; text-shadow:0 2px 0 #3a1a80} .v512 .bill{background:#6ee0ff}
+    .tile.new .bill { animation:appear .2s ease-out; } .tile.merged .bill { animation:merge .22s ease-out; }
+    @keyframes appear { from { transform:scale(.3); opacity:0; } } @keyframes merge { 0% { transform:scale(1); } 45% { transform:scale(1.22); filter:brightness(1.25); } 100% { transform:scale(1); } }
+    .cheque .bill { background:#fff; color:#c1121f; border-color:#c1121f; flex-direction:column; gap:2px; font-size:calc(var(--bs) * .042); transform:rotate(-4deg); }
+    .cheque .bill::after { display:none; } .cheque .bill::before { border-color:rgba(193,18,31,.35); } .cheque .bill b { font-size:calc(var(--bs) * .047); letter-spacing:0; } .cheque .bill em { font-style:normal; position:relative; z-index:2; color:#555; font-size:calc(var(--bs) * .036); }
+    #margot { position:absolute; left:4px; top:calc(env(safe-area-inset-top) + 90px); height:min(13vh,120px); pointer-events:none; transform-origin:50% 100%; z-index:2; }
+    #margot.hop { animation:hop .5s ease-out; } @keyframes hop { 0% { transform:none; } 30% { transform:scale(1.08,.92); } 60% { transform:translateY(-16px) scale(.96,1.06); } 100% { transform:none; } }
+    #pop { position:absolute; left:0; right:0; top:44%; text-align:center; font-size:clamp(24px,8vw,36px); color:#ffe27a; text-shadow:0 3px 0 #6a3b00, 0 0 12px #000; opacity:0; pointer-events:none; z-index:6; }
+    #pop.on { animation:pop 1s ease-out; } @keyframes pop { 0% { opacity:0; transform:scale(.6); } 20% { opacity:1; transform:scale(1.15); } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-24px); } }
+    #card { position:absolute; inset:0; background:rgba(20,12,40,.78); display:flex; align-items:center; justify-content:center; z-index:10; padding:20px; }
+    #card.hidden { display:none; }
+    #cardbox { background:#fff7e3; color:var(--ink); border:5px solid var(--ink); border-radius:26px; padding:20px 22px; width:min(88vw,380px); text-align:center; box-shadow:0 10px 0 rgba(0,0,0,.4); }
+    #cardbox small { display:block; font-size:13px; letter-spacing:1px; opacity:.65; } #cardbox h2 { margin:6px 0 8px; font-size:clamp(22px,7vw,30px); line-height:1.05; } #cardbox p { margin:0 0 14px; font-family:system-ui,sans-serif; font-weight:700; font-size:clamp(14px,4vw,17px); line-height:1.25; }
+    #cardbox button { font:inherit; font-size:18px; background:#ff9ccf; color:#6a1245; border:4px solid #6a1245; border-radius:18px; padding:10px 20px; box-shadow:0 5px 0 #6a1245; cursor:pointer; touch-action:manipulation; }
+    #cardbox button:active { transform:translateY(3px); box-shadow:0 2px 0 #6a1245; }
+    #tip { position:absolute; left:0; right:0; text-align:center; font-size:14px; text-shadow:0 2px 0 #000a; pointer-events:none; opacity:.9; }
+    @media (prefers-reduced-motion: reduce) { #pinky, .tile .bill { animation:none !important; } .tile { transition:none; } }
+  </style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="top"><div class="pill" id="hud-round"></div><span class="sp"></span><div class="pill" id="hud-pts">0</div><select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select></div>
+  <div id="boss"><img id="pinky" alt="Pinky" src="assets/arena_pinky_idle.webp"><div id="debtwrap"><div id="debtlab"></div><div class="bar" id="debt"><i></i></div></div></div>
+  <div id="goalrow"><div id="goal"></div><div class="bar" id="tm"><i></i></div></div>
+  <div id="board"><div id="grid"></div><div id="tiles"></div></div>
+  <img id="margot" alt="" src="assets/arena_margot_cheer.webp">
+  <div id="pop"></div>
+  <div id="card"><div id="cardbox"><small id="c-kick"></small><h2 id="c-title"></h2><p id="c-text"></p><button id="c-btn" type="button"></button></div></div>
+</div>
+<script type="module">
+import { SIZE, BLOCK, roundsFor, makeRng, newBoard, spawn, slide, slideTiles, maxTile, canMove, progress, debtLeft } from './js/cuadra-caja-logic.js';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
+const hp = Number(params.get('hp')) || 30, seed = Number(params.get('seed')) || undefined;
+const TX = {
+  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DEUDA DE PINKY', goal: g => 'META $' + g, tip: '👆 Deslizá para juntar billetes iguales',
+    kick: i => 'Ronda ' + i, t1: '¡Cuadrá la caja!', p1: 'Deslizá el dedo y juntá billetes iguales hasta llegar a la meta antes de que se acabe el tiempo. Cada suma le pega a Pinky.',
+    p2: 'La meta sube. Seguí juntando.', p3: 'Pinky te mete un cheque rebotado que bloquea una casilla: no se mueve ni se junta. ¡Rodealo!',
+    go: '¡A contar!', ok: '¡Cuadrada!', okp: 'Pinky se quedó sin ceros. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
+    timeUpP: 'Pinky ya está cerrando la caja. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
+    win: '¡Pinky quedó en rojo!', winP: 'La caja cuadra y Margot queda libre.', end: 'Seguir', pts: p => p + ' pts', combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
+  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DETTE DE PINKY', goal: g => 'OBJECTIF $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
+    kick: i => 'Manche ' + i, t1: 'Équilibre la caisse !', p1: 'Glisse le doigt et fusionne les billets identiques jusqu’à l’objectif avant la fin du temps. Chaque somme frappe Pinky.',
+    p2: 'L’objectif monte. Continue.', p3: 'Pinky glisse un chèque en bois qui bloque une case : il ne bouge pas et ne fusionne pas. Contourne-le !',
+    go: 'On compte !', ok: 'Équilibrée !', okp: 'Pinky n’a plus de zéros. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
+    timeUpP: 'Pinky ferme déjà la caisse. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
+    win: 'Pinky est dans le rouge !', winP: 'La caisse est équilibrée et Margot est libre.', end: 'Continuer', pts: p => p + ' pts', combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
+};
+const T = () => TX[lang];
+const rounds = roundsFor(hp), rng = makeRng(seed);
+let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) - 1, board, tiles = [], nextId = 1, tLeft = 0, points = 0, state = 'card', cardAction = null, gained = 0;
+const tilesEl = $('tiles');
+for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = c * 25 + '%'; d.style.top = r * 25 + '%'; d.innerHTML = '<i></i>'; $('grid').append(d); }
+let AC; const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
+const hop = () => { const m = $('margot'); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); };
+const popTxt = (t) => { const p = $('pop'); p.textContent = t; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); };
+function hitBoss() { const p = $('pinky'); p.src = 'assets/arena_pinky_hurt.webp'; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); clearTimeout(hitBoss.t); hitBoss.t = setTimeout(() => { if (state !== 'won') p.src = 'assets/arena_pinky_idle.webp'; p.classList.remove('hit'); }, 450); }
+
+function tileEl(t) {
+  const d = document.createElement('div'); d.className = 'tile v' + t.v + (t.v === BLOCK ? ' cheque' : ''); d.dataset.id = t.id;
+  d.innerHTML = t.v === BLOCK ? '<div class="bill"><b>CHEQUE</b><em>' + (lang === 'fr' ? 'SANS FONDS' : 'SIN FONDOS') + '</em></div>'
+    : '<div class="bill"><s>$</s><b class="' + (t.v >= 100 ? 'sm' : '') + '">$' + t.v + '</b><u>$</u></div>';
+  return d;
+}
+const place = (el, r, c) => { el.style.transform = 'translate(' + c * 100 + '%,' + r * 100 + '%)'; };
+function renderAll(newOnes = []) {
+  tilesEl.innerHTML = '';
+  for (const t of tiles) { const el = tileEl(t); place(el, t.r, t.c); if (newOnes.includes(t.id)) el.classList.add('new'); t.el = el; tilesEl.append(el); }
+}
+function toBoard() { const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(0)); for (const t of tiles) b[t.r][t.c] = t.v; return b; }
+function spawnTile() { const b = toBoard(), s = spawn(b, rng); if (!s) return null; const t = { id: nextId++, r: s.r, c: s.c, v: s.v }; tiles.push(t); return t; }
+function startRound() {
+  const R = rounds[ri]; board = newBoard(R, rng); tiles = [];
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c] !== 0) tiles.push({ id: nextId++, r, c, v: board[r][c] });
+  tLeft = R.secs; renderAll(tiles.map(t => t.id)); applyLang(); hud(); state = 'play';
+}
+function hud() {
+  const R = rounds[ri]; $('hud-round').textContent = T().round(ri + 1, rounds.length); $('hud-pts').textContent = T().pts(points);
+  $('goal').textContent = T().goal(R.goal); $('tm').firstElementChild.style.width = Math.max(0, tLeft / R.secs * 100) + '%';
+  $('debt').firstElementChild.style.width = Math.max(0, debtLeft(ri, progress(toBoard(), R.goal)) * 100) + '%';
+}
+function applyLang() {
+  document.documentElement.lang = lang; $('lang').value = lang; $('debtlab').textContent = T().debt; hud();
+  if (tiles) for (const t of tiles) if (t.v === BLOCK && t.el) { t.el.replaceWith(t.el = Object.assign(tileEl(t), {})); place(t.el, t.r, t.c); }
+  if (state === 'card' && cardAction) cardAction.render();
+}
+function showCard({ kick, title, text, btn, fn }) {
+  cardAction = { render() { $('c-kick').textContent = kick(); $('c-title').textContent = title(); $('c-text').textContent = text(); $('c-btn').textContent = btn(); }, fn };
+  cardAction.render(); $('card').classList.remove('hidden'); state = 'card';
+}
+$('c-btn').addEventListener('click', () => { const a = cardAction; $('card').classList.add('hidden'); cardAction = null; a?.fn(); });
+const introCard = () => showCard({ kick: () => T().kick(ri + 1), title: () => ri === 0 ? T().t1 : T().goal(rounds[ri].goal), text: () => [T().p1, T().p2, T().p3][ri], btn: () => T().go, fn: startRound });
+
+function move(dir) {
+  if (state !== 'play') return;
+  const res = slide(toBoard(), dir); if (!res.moved) { beep(120, 0.06, 0.03, 'square'); return; }
+  const { moves, merges } = slideTiles(tiles, dir);
+  const byId = new Map(tiles.map(t => [t.id, t]));
+  for (const mv of moves) { const t = byId.get(mv.id); t.r = mv.r; t.c = mv.c; place(t.el, mv.r, mv.c); }
+  beep(300 + Math.min(500, res.gained * 3), 0.07, 0.04);
+  const after = () => {
+    const dead = new Set(), made = [];
+    for (const m of merges) { dead.add(m.a); dead.add(m.b); made.push({ id: nextId++, r: m.r, c: m.c, v: m.v, merged: true }); }
+    tiles = tiles.filter(t => !dead.has(t.id)).concat(made);
+    const sp = spawnTile();
+    renderAll(sp ? [sp.id] : []);
+    for (const t of made) { const el = tiles.find(x => x.id === t.id).el; el.classList.add('merged'); }
+    if (res.gained) {
+      points += res.gained; hitBoss(); hop(); beep(520 + Math.min(700, res.gained * 4), 0.14, 0.06);
+      if (res.gained >= 32) popTxt(T().good[Math.floor(rng() * T().good.length)] + ' +' + res.gained);
+    }
+    hud(); checkEnd();
+  };
+  clearTimeout(move.t); state = 'anim'; move.t = setTimeout(() => { state = 'play'; after(); }, 135);
+}
+function checkEnd() {
+  const R = rounds[ri], b = toBoard();
+  if (maxTile(b) >= R.goal) { state = 'card'; beep(784, 0.12, 0.07); setTimeout(() => beep(1046, 0.25, 0.07), 120);
+    if (ri === rounds.length - 1) { win(); return; }
+    showCard({ kick: () => T().kick(ri + 1), title: () => T().ok, text: () => T().okp, btn: () => T().next, fn: () => { ri++; introCard(); } }); return; }
+  if (!canMove(b)) lose('stuck');
+}
+function lose(why) {
+  state = 'card';
+  showCard({ kick: () => T().kick(ri + 1), title: () => why === 'time' ? T().timeUp : T().stuck, text: () => why === 'time' ? T().timeUpP : T().stuckP, btn: () => T().retry, fn: () => { points = Math.max(0, points - 0); startRound(); } });
+}
+function win() {
+  state = 'won'; const p = $('pinky'); p.src = 'assets/arena_pinky_ko.webp'; p.classList.add('ko'); $('debt').firstElementChild.style.width = '0%';
+  setTimeout(() => { showCard({ kick: () => '💵', title: () => T().win, text: () => T().winP, btn: () => T().end, fn: () => { state = 'done'; const m = { type: 'cc:result', won: true, score: points }; window.__ccMsg = m; try { window.parent.postMessage(m, '*'); } catch (_) {} } }); }, 700);
+}
+let last = performance.now();
+(function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (state === 'play' || state === 'anim') { tLeft -= dt; if (tLeft <= 0) { tLeft = 0; hud(); lose('time'); } else if (Math.floor(tLeft * 10) % 2 === 0) $('tm').firstElementChild.style.width = Math.max(0, tLeft / rounds[ri].secs * 100) + '%'; } requestAnimationFrame(loop); })(last);
+// Controles: deslizar (celular) o flechas / WASD (compu)
+let sw = null;
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('#card, #lang')) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+$('stage').addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) { move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); sw = null; } });
+addEventListener('pointerup', () => { sw = null; }); addEventListener('pointercancel', () => { sw = null; });
+addEventListener('keydown', e => { const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' }[e.code]; if (m) { e.preventDefault(); move(m); } else if ((e.code === 'Enter' || e.code === 'Space') && state === 'card') $('c-btn').click(); });
+$('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
+// posición de la fila de meta: entre Pinky y el tablero
+function layout() { const bt = $('board').getBoundingClientRect().top; $('goalrow').style.setProperty('--gy', Math.max(0, bt - 50) + 'px'); const tip = $('tip'); }
+addEventListener('resize', layout); layout();
+window.__cc = { get state() { return { state, ri, points, tLeft, board: toBoard(), goal: rounds[ri].goal }; }, move, start: () => $('c-btn').click(), setBoard(b) { tiles = []; for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (b[r][c] !== 0) tiles.push({ id: nextId++, r, c, v: b[r][c] }); renderAll(); hud(); } };
+applyLang(); introCard();
+</script>
+</body>
+</html>

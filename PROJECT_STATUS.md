@@ -1237,3 +1237,12 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Archivos: `3d/js/cover.js` (plantilla G + abrir/cerrar), `3d/css/game.css` (bloque G), `3d/js/i18n.js`. Maquetas en `docs/inicio-propuestas/`.
 - QA: `npm test` 181/181; Chromium 430×932 táctil (ES y FR, panel de jefes abierto) y 1280×720, sin errores. No es Safari físico.
 - Rollback: `git revert` del commit de esta entrada (o volver a c6fc903).
+
+## 2026-12-05 · «Cuadrá la caja»: nueva pelea de Pinky (contador)
+- Pedido de Facu: Pinky es contador, no trapito; la pelea sale de ahí (estilo 2048, muestra aprobada en `diseno-tramos-fondo/6-cuadra-la-caja-muestra.png`). Reemplaza la arena vieja de Pinky en la campaña (el código de `arena_pinky*.js` sigue, sin uso).
+- `3d/cuadra-caja.html` (UI, billetes en CSS, cheque rebotado, Pinky y Margot con arte existente, ES/FR, deslizar o flechas/WASD) + `3d/js/cuadra-caja-logic.js` (lógica pura) + `tests/cuadra_caja.test.mjs` (9 pruebas, incluida una que cruza `slide` con `slideTiles` en 200 tableros al azar).
+- Tres rondas: meta $64 / $128 / $256 con 90/110/150 s; en la 3.ª un cheque rebotado bloquea una casilla del centro. Si se acaba el tiempo o no hay jugadas se reintenta la ronda. El premio del interludio (vida de Pinky ≤ 26) baja la meta de la ronda 1 a $32.
+- `main.js`: `openCuadraCaja(hp)` abre el iframe desde `spawnPinky`; al ganar (`cc:result`) sigue como antes (mini-escena `post_pinky` → Facu). Prueba: `3d/cuadra-caja.html` suelta (`?ronda=3`, `?lang=fr`) o `3d/?probar=pinky`.
+- Pendiente de arte: Pinky contador (saco, corbata, calculadora) — prompt en `/mnt/project-files/arte-pinky-contador/`; hoy se ve el de chaleco naranja.
+- QA: `npm test` 189/190 (el que falla es `check_sprites` por falta de scipy local); Chromium 430×932 táctil y 1280×720; partida de campaña simulada hasta ganar las 3 rondas y pasar a la mini-escena, sin errores de consola. No es Safari físico. Los e2e viejos de la arena de Pinky ya no aplican.
+- Rollback: `git revert` del commit de esta entrada (o volver a 16718fa).
