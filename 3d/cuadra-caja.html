@@ -96,18 +96,18 @@ const params = new URLSearchParams(location.search);
 let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
 const hp = Number(params.get('hp')) || 30, seed = Number(params.get('seed')) || undefined;
 const TX = {
-  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DEUDA DE PINKY', goal: g => '🎯 META $' + g, tip: '👆 Deslizá para juntar billetes iguales',
+  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DESAFÍO PINKY', goal: g => '🎯 META $' + g, tip: '👆 Deslizá para juntar billetes iguales',
     kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!', p1: 'Deslizá el dedo: $2 + $2 = $4. Llegá al billete de la meta antes de que se acabe el tiempo.',
     p2: 'Ahora Pinky va a sellar tus billetes. La meta sube.', p3: 'Pinky te mete un cheque rebotado que bloquea una casilla, sella billetes y mete uno de más. ¡Cuadrá igual!',
-    go: '¡A contar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!', ok: '¡Cuadrada!', okp: 'Pinky se quedó sin ceros. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
-    timeUpP: 'Pinky ya está cerrando la caja. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
-    win: '¡Pinky quedó en rojo!', winP: 'La caja cuadra y Margot queda libre.', end: 'Seguir', pts: p => p + ' pts', combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
-  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DETTE DE PINKY', goal: g => '🎯 OBJECTIF $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
+    go: '¡A contar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!', ok: '¡Cuadrada!', okp: 'Primer desafío superado. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
+    timeUpP: 'Pinky no te deja pasar. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
+    win: '¡Ganaste el desafío!', winP: 'Pinky te deja ir. ¡A seguir tras Margot!', end: 'Seguir', pts: p => p + ' pts', combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
+  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DÉFI PINKY', goal: g => '🎯 OBJECTIF $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
     kick: i => 'Manche ' + i, t1: 'Fusionne les billets identiques !', p1: 'Glisse le doigt : $2 + $2 = $4. Atteins le billet objectif avant la fin du temps.',
     p2: 'Pinky va tamponner tes billets. L’objectif monte.', p3: 'Pinky glisse un chèque en bois qui bloque une case, tamponne des billets et en ajoute un. Équilibre quand même !',
-    go: 'On compte !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !', ok: 'Équilibrée !', okp: 'Pinky n’a plus de zéros. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
-    timeUpP: 'Pinky ferme déjà la caisse. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
-    win: 'Pinky est dans le rouge !', winP: 'La caisse est équilibrée et Margot est libre.', end: 'Continuer', pts: p => p + ' pts', combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
+    go: 'On compte !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !', ok: 'Équilibrée !', okp: 'Défi réussi. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
+    timeUpP: 'Pinky ne te laisse pas passer. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
+    win: 'Défi relevé !', winP: 'Pinky te laisse passer. En route vers Margot !', end: 'Continuer', pts: p => p + ' pts', combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
 };
 const T = () => TX[lang];
 const rounds = roundsFor(hp), rng = makeRng(seed);
