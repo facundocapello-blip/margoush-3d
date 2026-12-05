@@ -1246,3 +1246,8 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Pendiente de arte: Pinky contador (saco, corbata, calculadora) — prompt en `/mnt/project-files/arte-pinky-contador/`; hoy se ve el de chaleco naranja.
 - QA: `npm test` 189/190 (el que falla es `check_sprites` por falta de scipy local); Chromium 430×932 táctil y 1280×720; partida de campaña simulada hasta ganar las 3 rondas y pasar a la mini-escena, sin errores de consola. No es Safari físico. Los e2e viejos de la arena de Pinky ya no aplican.
 - Rollback: `git revert` del commit de esta entrada (o volver a 032c871).
+
+## 2026-12-05 · «Cuadrá la caja»: se entiende sin leer (pedido de Facu: «no entiendo nada»)
+- La tarjeta de la ronda 1 ahora tiene una demo animada (dos billetes de $2 que se juntan en uno de $4 con un dedito) y una sola frase corta. La meta lleva 🎯 y, si el jugador se queda 3 s sin mover, aparece un dedo grande que muestra hacia dónde deslizar (la jugada que más junta).
+- QA: Chromium 430×932 táctil, capturas de la demo y del dedo, sin errores de consola. No es Safari físico.
+- Rollback: `git revert` del commit de esta entrada (o volver a c8c3007).
