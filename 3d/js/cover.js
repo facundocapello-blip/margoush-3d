@@ -72,14 +72,19 @@ const TEMPLATES = {
       <div class="pg-poster">
         <img class="pg-art" src="assets/portada_poster.webp?v=20261129b" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
         ${LANG('pg-lang')}
-        <button id="btn-play" class="pg-play">¡JUGAR!</button>
       </div>
       <div class="pg-side">
         ${CONTINUE}
+        <button id="btn-play" class="pg-play">¡JUGAR!</button>
         ${PODIUM('pa-record pg-record')}
-        <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
-        <a class="pg-rhythm-link" href="otra-margot.html">♫ ¡Otra, Margot!</a>
-        ${BOSS_JUMP}
+        <div class="pg-row">
+          <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
+          <button id="pg-more-btn" class="pg-more-btn" type="button" aria-expanded="false" aria-controls="pg-more"><i aria-hidden="true">⋯</i> <span>Jefes y minijuegos</span></button>
+        </div>
+        <div id="pg-more" class="pg-more" hidden>
+          <a class="pg-rhythm-link" href="otra-margot.html">♫ ¡Otra, Margot!</a>
+          ${BOSS_JUMP}
+        </div>
       </div>
     </div>`,
   a: `
@@ -220,5 +225,10 @@ export const COVER_VARIANT = (() => {
 // Reemplaza el contenido de la portada antes de que main.js conecte los botones
 if (COVER_VARIANT) {
   const menu = document.getElementById('screen-menu');
-  if (menu) { menu.dataset.v = COVER_VARIANT; menu.innerHTML = TEMPLATES[COVER_VARIANT]; }
+  if (menu) {
+    menu.dataset.v = COVER_VARIANT; menu.innerHTML = TEMPLATES[COVER_VARIANT];
+    // Jefes y minijuegos quedan guardados detrás de un solo botón (portada limpia, 5/12)
+    const btn = menu.querySelector('#pg-more-btn'), box = menu.querySelector('#pg-more');
+    if (btn && box) btn.addEventListener('click', () => { const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  }
 }

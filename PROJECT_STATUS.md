@@ -1231,3 +1231,9 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
   4. Experimento opcional y gratis: pasar a Lale a 3D (imagen→3D, animación de Mixamo, GLB en Three.js). Solo si el parecido con la cara aguanta; revisar límites del plan gratuito.
   5. Probar en Chromium 430×932 táctil y 1280×720, `npm test`, publicar, link `?probar=paris|caminito|campo`.
 - Pendiente de arte desde antes: ZIP `/mnt/project-files/arte-chaky-espaldas.zip`.
+
+## 2026-12-05 · Pantalla de inicio limpia (propuesta A elegida por Facu)
+- La portada G (póster) sigue, pero ahora: el ¡JUGAR! dibujado del póster queda desvanecido y hay un botón ¡JUGAR! real, grande, debajo; el podio es una sola línea; «Ver ranking completo» y un botón «Jefes y minijuegos» (guarda los atajos a jefes y ¡Otra, Margot!) quedan en una fila. Los ids que usa `main.js` no cambiaron. FR: «JOUER !», «Boss et mini-jeux».
+- Archivos: `3d/js/cover.js` (plantilla G + abrir/cerrar), `3d/css/game.css` (bloque G), `3d/js/i18n.js`. Maquetas en `docs/inicio-propuestas/`.
+- QA: `npm test` 181/181; Chromium 430×932 táctil (ES y FR, panel de jefes abierto) y 1280×720, sin errores. No es Safari físico.
+- Rollback: `git revert` del commit de esta entrada (o volver a c6fc903).

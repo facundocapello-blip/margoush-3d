@@ -251,6 +251,7 @@ export const TEXTOS = {
   '¡ALCANZASTE A CEPI! +{n}': 'TU AS RATTRAPÉ CEPI ! +{n}',
   '¡CHUPETAZO!': 'COUP DE TÉTINE !',
   'DEVOLVER': 'RENVOYER',
+  'Jefes y minijuegos': 'Boss et mini-jeux',
   '¡DEVUELTO! +{n}': 'RENVOYÉ ! +{n}',
   '¡LEJOS!': 'TROP LOIN !',
   '¡ALCANZASTE A CHAKY! +{n}': 'TU AS RATTRAPÉ CHAKY ! +{n}',
