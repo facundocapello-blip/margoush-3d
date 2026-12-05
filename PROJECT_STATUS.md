@@ -1261,3 +1261,6 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 ## 2026-12-05 · Portada: botones de Jefes y minijuegos grandes
 - Panel «Jefes y minijuegos»: botones de 52 px en 2 columnas (antes ~34 px). Solo CSS (`game.css`, final del archivo). Deshacer: revertir el commit.
 - Textos de «Cuadrá la caja» (pedido de Facu, 5/12): el cartel dice «DESAFÍO PINKY» (FR «DÉFI PINKY») en vez de «deuda», y al ganar «¡Ganaste el desafío! Pinky te deja ir. ¡A seguir tras Margot!». Rollback: `git revert` del commit de esta entrada.
+
+## 2026-12-05 · Manteca nueva (proyectil de Lale)
+- El proyectil de manteca pasó de cubo amarillo plano a un pan de manteca (mismo arte del charco `chase_ob_butter`) con brillo, giro y gotitas al volar. Solo `chase.js` (`butterBall`). Deshacer: revertir el commit.
