@@ -1190,3 +1190,9 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Pendiente de arte: Chaky de espaldas empujando el cochecito (hoy se usa la tira lateral `chaky_run`); prompt en `/mnt/project-files/diseno-tramos-fondo/`. Música: los tres usan la de persecución (`chase`).
 - QA: `npm test` 176/176; Chromium 430×932 táctil y 1280×720: los 3 tramos jugados hasta su jefe, sin errores de consola. `chase.e2e` y `checkpoint.e2e` ya fallaban igual en main antes del cambio (no relacionados). No es Safari físico.
 - Rollback: volver a `691609d` (el tag `estable-20261205-pre-tramos` quedó solo local: el proxy no deja subir tags) o `git revert` del commit de esta entrada.
+
+## 2026-12-05 · Minijuego «Margot con crayones» (interludio antes de Pinky)
+- Facu pidió minijuegos con otro verbo (los dos anteriores eran «tocar a tiempo») y aprobó la maqueta de dibujar con el dedo. Nuevo `3d/crayones.html` + `3d/js/crayones.js` (lógica pura: formas sol/casa/flor, cobertura × precisión^1,6 → estrellas y nota S–D) + `tests/crayones.test.mjs`.
+- Campaña: `openInterlude('pinky')` (iframe, mismo protocolo `om:result` que los otros) antes de la arena de Pinky; premio como los demás (S −20 % de vida del jefe). `BOSS_LINES.pinky` en `interlude.js` con ES/FR. Prueba: `3d/?probar=interludio-pinky`; suelto: `3d/crayones.html`.
+- Sin arte nuevo (Margot con crayones, fondo de Le Concept, Pinky). QA: `npm test` 181/181; Chromium 430×932 táctil y 1280×720: partida de 3 dibujos jugada con el mouse, resultado y mensaje al juego, sin errores. No es Safari físico. Pendiente: Facu prueba con el dedo y ajusta `TOLERANCE`/`ROUND_SECONDS`.
+- Rollback: `git revert` del commit de esta entrada (o volver a `396d0ca`).

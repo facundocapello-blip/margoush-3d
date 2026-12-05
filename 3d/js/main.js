@@ -468,7 +468,7 @@ function endIntro() {
   if (kind === 'post_cepi') { enterAct3Street(); return; }
   if (kind === 'pre_lale') { openInterlude('lale', hp => spawnLale({ hp })); return; }
   if (kind === 'post_lale') { enterAct4Street(); return; }
-  if (kind === 'pre_pinky') { spawnPinky(); return; }
+  if (kind === 'pre_pinky') { openInterlude('pinky', hp => spawnPinky({ hp })); return; }
   if (kind === 'post_pinky') { spawnFacu(); return; }
   const { actor } = game.hero;
   actor.position.set(LEVELS[0].start, 0, 0.5);
@@ -535,7 +535,7 @@ function openInterlude(boss, done) {
   const frame = document.createElement('iframe');
   frame.id = 'interlude-frame';
   frame.setAttribute('allow', 'autoplay');
-  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
+  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : boss === 'pinky' ? 'crayones.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
   const onMsg = (ev) => {
     if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'om:result') return;
     removeEventListener('message', onMsg);
@@ -956,6 +956,7 @@ const QUICK_TESTS = {
   cepi: { run: () => spawnCepi({ instant: true }) },
   'interludio-cepi': { run: () => openInterlude('cepi', hp => spawnCepi({ instant: true, hp })) },
   'interludio-lale': { run: () => openInterlude('lale', hp => spawnLale({ instant: true, hp })) },
+  'interludio-pinky': { run: () => openInterlude('pinky', hp => spawnPinky({ instant: true, hp })) },
   'cepi-duelo': { run: () => spawnCepi({ instant: true, hp: 20 }) },
   'cepi-carton': { run: () => spawnCepi({ instant: true, hp: 10 }) },
   lale: { run: () => spawnLale({ instant: true }) },

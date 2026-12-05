@@ -53,4 +53,21 @@ export const BOSS_LINES = {
     },
     back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
   },
+  pinky: {
+    name: 'Pinky',
+    poses: { idle: 'idle', hurt: 'hurt', ko: 'ko', mareado: 'stun', aturdido: 'idle', intento: 'idle' },
+    card: {
+      kicker: { es: 'Mientras tanto…', fr: 'Pendant ce temps…' },
+      line: { es: '¡Margot, el cartel de tarifas no se dibuja!', fr: 'Margot, on ne dessine pas sur le panneau des tarifs !' },
+      go: { es: '¡A dibujar!', fr: 'On dessine !' },
+      skip: { es: 'Saltar', fr: 'Passer' },
+    },
+    results: {
+      ko: { es: '¡Pinky quedó KO de la ternura! −20 % de vida', fr: 'Pinky est K.O. de tendresse ! −20 % de vie' },
+      mareado: { es: '¡Lo dejó mareado de tanto crayón! −13 % de vida', fr: 'Il a la tête qui tourne à force de crayons ! −13 % de vie' },
+      aturdido: { es: 'Pinky quedó medio aturdido. −7 % de vida', fr: 'Pinky est un peu sonné. −7 % de vie' },
+      intento: { es: 'Margot lo intentó… Pinky sigue cobrando como si nada', fr: 'Margot a essayé… Pinky continue à encaisser comme si de rien n’était' },
+    },
+    back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
+  },
 };
