@@ -265,7 +265,7 @@ const TEMPLATES = {
 export const COVER_VARIANT = (() => {
   let v = null;
   try { v = new URLSearchParams(location.search).get('portada'); } catch (_) {}
-  v = (v || 'g').toLowerCase(); // la G (póster ilustrado, 28/11) es la portada elegida; ?portada=a|b|c|d|e|f las anteriores, ?portada=vieja la original
+  v = (v || 'h').toLowerCase(); // la G (póster ilustrado, 28/11) es la portada elegida; ?portada=a|b|c|d|e|f las anteriores, ?portada=vieja la original
   return TEMPLATES[v] ? v : null;
 })();
 

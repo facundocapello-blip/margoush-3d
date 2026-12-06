@@ -1282,4 +1282,4 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 
 - (6/12) Pinky con camiseta de Boca Juniors (sin chaleco ni silbato, pantalón negro) en las 7 poses `arena_pinky_*` (idle, hurt, ko, charge, stun, wave, reveal). La persecución en auto (chase_pinky_run*) no cambia: ahí no se ve la camiseta. Assets ≈ 10,1 MB. Rollback: revertir este commit.
 
-- (6/12) Portada H (variante, NO por defecto): póster + ¡JUGAR! + récord + 3 accesos (Minijuegos, Jefes, Ranking); Minijuegos y Jefes abren una hoja grande con filas de 64 px. Se ve con `?portada=h`. Si Facu aprueba, cambiar el valor por defecto en `3d/js/cover.js` (`v = (v || 'g')` → `'h'`). Rollback: revertir el commit.
+- (6/12) Portada H (YA es la portada por defecto; ?portada=g = la anterior): póster + ¡JUGAR! + récord + 3 accesos (Minijuegos, Jefes, Ranking); Minijuegos y Jefes abren una hoja grande con filas de 64 px. Se ve con `?portada=h`. Si Facu aprueba, cambiar el valor por defecto en `3d/js/cover.js` (`v = (v || 'g')` → `'h'`). Rollback: revertir el commit.
