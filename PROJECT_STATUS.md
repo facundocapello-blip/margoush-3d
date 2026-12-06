@@ -1279,3 +1279,5 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - (6/12) Portada G: Minijuegos (3 tarjetas: ¡Otra, Margot!, Torre de medialunas, Cuadrá la caja) y Jefes (5 botones) siempre visibles, sin panel oculto. Los 3 minijuegos comparten `3d/css/minigames.css` (tipografía Fredoka/Nunito, tarjeta crema con borde tinta + aro dorado, botón naranja como ¡JUGAR!, píldoras oscuras con borde dorado). Rollback: revertir este commit.
 
 - (6/12) Portada G: botones unificados (CONTINUAR y ¡JUGAR! misma altura/radio/tipografía; tarjetas de minijuegos y jefes con insignia redonda igual) y récords centrados; el póster se achica en el celu para que entren todos los botones. Rollback: revertir este commit.
+
+- (6/12) Pinky con camiseta de Boca Juniors (sin chaleco ni silbato, pantalón negro) en las 7 poses `arena_pinky_*` (idle, hurt, ko, charge, stun, wave, reveal). La persecución en auto (chase_pinky_run*) no cambia: ahí no se ve la camiseta. Assets ≈ 10,1 MB. Rollback: revertir este commit.

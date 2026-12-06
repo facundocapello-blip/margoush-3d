@@ -990,7 +990,7 @@
  },
  "arena_pinky_wave": {
   "file": "arena_pinky_wave.webp",
-  "w": 487,
+  "w": 490,
   "h": 768,
   "frames": 1,
   "cols": 1,
@@ -1000,7 +1000,7 @@
  },
  "arena_pinky_charge": {
   "file": "arena_pinky_charge.webp",
-  "w": 457,
+  "w": 453,
   "h": 768,
   "frames": 1,
   "cols": 1,
@@ -1009,7 +1009,7 @@
  },
  "arena_pinky_reveal": {
   "file": "arena_pinky_reveal.webp",
-  "w": 314,
+  "w": 310,
   "h": 768,
   "frames": 1,
   "cols": 1,
@@ -1018,7 +1018,7 @@
  },
  "arena_pinky_hurt": {
   "file": "arena_pinky_hurt.webp",
-  "w": 577,
+  "w": 579,
   "h": 768,
   "frames": 1,
   "cols": 1,
@@ -1028,7 +1028,7 @@
  },
  "arena_pinky_ko": {
   "file": "arena_pinky_ko.webp",
-  "w": 693,
+  "w": 688,
   "h": 768,
   "frames": 1,
   "cols": 1,
@@ -1405,7 +1405,7 @@
  },
  "arena_pinky_stun": {
   "file": "arena_pinky_stun.webp",
-  "w": 313,
+  "w": 314,
   "h": 512,
   "frames": 1,
   "cols": 1,
