@@ -19,6 +19,12 @@ export const MARGOT_GAGS = {
 
 // baseY: altura del piso de la arena (tarima de Chaky) · idleVisible=false: Margot solo aparece durante el remate
 // (la arena ya dibuja su propia Margot en reposo)
+// Margot festejando con animación real (12 cuadros de video): devuelve la clave del cuadro para el reloj t (s) o null
+export function cheerKey(assets, t) {
+  const k = 'arena_margot_cheer_a' + (Math.floor(t * 12) % 12);
+  return assets.has(k) ? k : null;
+}
+
 export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'papilla', baseY = 0, idleVisible = true }) {
   const root = new T.Group(); root.position.y = baseY; scene.add(root);
   // Margot contenta en reposo: arena_margot_cheer (brazos arriba) o la celda «feliz» de margot_sheet;
@@ -127,6 +133,8 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
     const p = active ? 1 - mT / dur : 0; // 0 → 1
     if (!active) {
       mesh.visible = idleVisible;
+      const ck = cheerKey(assets, t);
+      if (ck) { const tx = assets.texture(ck); if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; } const cm = assets.meta(ck); aspect = cm.w / cm.h; }
       const h = 1.85; mesh.scale.set(h * aspect, h, 1);
       mesh.position.set(idle.x, Math.abs(Math.sin(t * 5)) * 0.12, idle.z);
       bowl.visible = false; for (const c of crayons) c.visible = false;

@@ -1273,3 +1273,5 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Video de Gemini (Pinky con la bandera sobre el auto rojo) → 12 cuadros → `chase_pinky_run0..11.webp`; `THEMES.campo.chaserFrames: 12`. Ya no hay Margot en la luneta (el arte del auto tiene un reflejo claro ahí). Deshacer: revertir el commit.
 - Ya no queda ningún perseguidor como imagen fija (Lale, Chaky y Pinky con cuadros reales). Pendiente: auditar jefes en arenas, Margot y secundarios.
 - **Peso de assets al límite (9,999 MB de 10 MB):** los 36 cuadros `chase_{lale,chaky,pinky}_run*` están a 400 px de alto y calidad ~45 para entrar en el tope. Cualquier asset nuevo obliga a recortar peso o subir el tope en `tests/assets.test.mjs`.
+
+- (6/12) Margot festejando ahora tiene animación real: 12 cuadros de video (`arena_margot_cheer_a0..11`, ~290 KB) en el remate/reposo de las arenas (margot_finish.js `cheerKey`) y en el festejo de Lale y Cepi. Assets ≈ 10,3 MB. Rollback: revertir este commit.

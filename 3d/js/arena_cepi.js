@@ -7,7 +7,7 @@ import { SWINGS } from './hero.js';
 import { CHASE } from './chase.js';
 import { fillText, tr } from './i18n.js';
 import { attachBossIntro } from './boss_intro.js';
-import { createMargotFinish } from './margot_finish.js';
+import { createMargotFinish, cheerKey } from './margot_finish.js';
 import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha, isReducedMotion } from './feedback.js';
@@ -188,10 +188,10 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       M.scale.set(MARGOT_H, MARGOT_H, 1); scene.add(M);
     }
     const setMargot = (cell) => {
-      if (!M || margotCell === cell) return;
+      if (!M || (margotCell === cell && cell !== 3)) return;
       margotCell = cell;
       // imagen propia: asustada (2) o festejando (3); si no está cargada, usa el cuadro de la hoja
-      const own = cell === 3 ? 'arena_margot_cheer' : 'arena_margot_scared';
+      const own = cell === 3 ? (cheerKey(assets, performance.now() / 1000) || 'arena_margot_cheer') : 'arena_margot_scared';
       if (assets.has(own)) {
         const om = assets.meta(own);
         M.material.map = assets.texture(own); M.material.needsUpdate = true;
