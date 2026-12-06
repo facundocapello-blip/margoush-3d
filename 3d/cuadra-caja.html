@@ -7,32 +7,44 @@
   <title>Cuadrá la caja</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%B5%3C/text%3E%3C/svg%3E">
   <style>
-    :root { --gold:#ffd36e; --ink:#2a1a40; --bs:min(92vw, 50vh, 460px); }
+    :root { --gold:#ffd36e; --ink:#2a1a40; --bs:min(90vw, 48vh, 430px); }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html, body { margin:0; height:100%; overflow:hidden; background:#1c1230; overscroll-behavior:none; }
     body { font-family:"Arial Black","Trebuchet MS",system-ui,sans-serif; color:#fff; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
     #stage { position:fixed; inset:0; overflow:hidden; touch-action:none; }
-    #bg { position:absolute; inset:-8px; background:url(assets/arena_pinky_fondo.webp) center/cover; filter:brightness(.38) saturate(1.1) blur(2px); }
+    #bg { position:absolute; inset:-8px; background:url(assets/arena_pinky_fondo.webp) center/cover; filter:brightness(.36) saturate(1.1) blur(2px); }
     .pill { background:rgba(32,22,70,.92); border:3px solid var(--gold); border-radius:20px; padding:6px 14px; font-size:15px; }
-    #top { position:absolute; left:calc(12px + env(safe-area-inset-left)); right:calc(12px + env(safe-area-inset-right)); top:calc(env(safe-area-inset-top) + 10px); display:flex; gap:10px; align-items:center; z-index:3; }
-    #back-link { display:inline-flex; align-items:center; min-height:44px; color:#fff; text-decoration:none; }
-    #back-link[hidden] { display:none; }
+    #top { position:absolute; left:calc(12px + env(safe-area-inset-left)); right:calc(12px + env(safe-area-inset-right)); top:calc(env(safe-area-inset-top) + 10px); display:flex; gap:8px; align-items:center; z-index:8; }
+    #back-link, #btn-menu { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 12px; color:#fff; text-decoration:none; cursor:pointer; }
+    #back-link[hidden], #btn-menu[hidden] { display:none; }
+    #btn-help { min-width:44px; min-height:44px; border-radius:14px; border:2px solid var(--gold); background:rgba(32,22,70,.92); color:var(--gold); font-size:18px; font-weight:900; cursor:pointer; }
     #top .sp { flex:1; }
     #lang { background:rgba(32,22,70,.92); color:#fff; border:3px solid var(--gold); border-radius:14px; font:inherit; font-size:13px; padding:5px 6px; }
-    #boss { position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top) + 54px); display:flex; flex-direction:column; align-items:center; gap:6px; }
-    #pinky { height:clamp(90px, calc(100dvh - var(--bs) - 235px), 300px); width:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)); animation:bob 2.2s ease-in-out infinite; transform-origin:50% 100%; }
+    #boss { position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top) + 56px); display:flex; flex-direction:column; align-items:center; gap:6px; padding:0 12px; }
+    #pinky { height:clamp(74px, calc(100dvh - var(--bs) - 255px), 220px); width:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)); animation:bob 2.2s ease-in-out infinite; transform-origin:50% 100%; }
     #pinky.hit { animation:hit .45s ease-out; } #pinky.ko { animation:none; transform:rotate(-8deg); }
     @keyframes bob { 50% { transform:translateY(-5px) scale(1.01,.99); } }
     @keyframes hit { 0% { transform:translateX(0) scale(1.06,.94); } 25% { transform:translateX(-12px) rotate(-3deg); } 55% { transform:translateX(9px) rotate(2deg); } 100% { transform:none; } }
-    #debtwrap { width:min(78vw,380px); }
-    #debtlab { font-size:13px; letter-spacing:1px; text-align:center; text-shadow:0 2px 0 #000a; margin-bottom:3px; }
-    .bar { height:18px; border-radius:12px; background:rgba(0,0,0,.5); border:3px solid var(--gold); overflow:hidden; }
-    .bar i { display:block; height:100%; transition:width .35s ease-out; }
-    #debt i { width:100%; background:linear-gradient(90deg,#ff6b81,#ff9a6b); } #tm i { width:100%; background:linear-gradient(90deg,#7ee0c3,#ffd24a); transition:width .1s linear; }
-    #goalrow { position:absolute; left:50%; transform:translateX(-50%); width:min(88vw,420px); display:flex; gap:10px; align-items:center; top:calc(var(--gy, 0px)); }
-    #goal { background:#fff0b8; color:#5a3200; border:4px solid #8a5a10; border-radius:16px; padding:4px 12px; font-size:clamp(14px,4.1vw,20px); white-space:nowrap; box-shadow:0 4px 0 #8a5a10; }
-    #goalrow .bar { flex:1; }
-    #board { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 20px); width:var(--bs); height:var(--bs); background:#33245a; border:4px solid var(--gold); border-radius:22px; padding:8px; box-shadow:0 14px 30px rgba(0,0,0,.55); touch-action:none; }
+
+    /* Escalera visual de billetes ($2 → $4 → ... → 🎯 $64) */
+    #ladder-wrap { width:min(94vw, 440px); display:flex; flex-direction:column; align-items:center; gap:5px; }
+    #ladder { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px; }
+    .step { display:inline-flex; align-items:center; justify-content:center; padding:3px 7px; border-radius:10px; font-size:clamp(11px, 3vw, 13px); font-weight:900; background:rgba(255,255,255,.12); color:rgba(255,255,255,.65); border:2px solid rgba(255,255,255,.22); transition:transform .2s, background .2s; }
+    .step.done { background:#d3f0a8; color:#2b2200; border-color:#5a8a10; }
+    .step.cur { background:#ffd966; color:#3b2400; border-color:#fff; transform:scale(1.12); box-shadow:0 0 10px rgba(255,217,102,.7); }
+    .step.target { background:#fff0b8; color:#5a3200; border:2px solid var(--gold); box-shadow:0 2px 0 #8a5a10; }
+    .step.target.cur { background:#7ee0a0; color:#10331c; border-color:#fff; }
+    .arr { font-size:11px; opacity:.55; }
+
+    #time-row { width:min(88vw, 420px); display:flex; align-items:center; gap:8px; }
+    #tm-txt { font-size:13px; font-weight:900; color:#fff0b8; text-shadow:0 2px 0 #000a; white-space:nowrap; min-width:56px; text-align:right; }
+    .bar { flex:1; height:14px; border-radius:10px; background:rgba(0,0,0,.5); border:2px solid var(--gold); overflow:hidden; }
+    .bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#7ee0c3,#ffd24a); transition:width .1s linear; }
+    .bar.low i { background:linear-gradient(90deg,#ff6b81,#ff9a6b); }
+
+    #board { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 46px); width:var(--bs); height:var(--bs); background:#33245a; border:4px solid var(--gold); border-radius:22px; padding:8px; box-shadow:0 14px 30px rgba(0,0,0,.55); touch-action:none; }
+    #board.shake { animation:bshake .26s ease-out; }
+    @keyframes bshake { 0%,100%{transform:translateX(-50%)} 25%{transform:translateX(calc(-50% - 7px))} 65%{transform:translateX(calc(-50% + 7px))} }
     #grid { position:absolute; inset:8px; }
     .cell { position:absolute; width:25%; height:25%; padding:4px; } .cell i { display:block; width:100%; height:100%; border-radius:14px; background:rgba(255,255,255,.07); }
     #tiles { position:absolute; inset:8px; }
@@ -45,37 +57,53 @@
     .bill s { position:absolute; z-index:2; top:5px; left:8px; font-size:calc(var(--bs) * .04); text-decoration:none; opacity:.7; } .bill u { position:absolute; z-index:2; bottom:5px; right:8px; font-size:calc(var(--bs) * .04); text-decoration:none; opacity:.7; }
     .v2 .bill{background:#e6f7e0} .v4 .bill{background:#d3f0a8} .v8 .bill{background:#ecf08e} .v16 .bill{background:#ffd966} .v32 .bill{background:#ffb15e} .v64 .bill{background:#ff8a72} .v128 .bill{background:#ff7aa8} .v256 .bill{background:#b58cff; color:#fff; text-shadow:0 2px 0 #3a1a80} .v512 .bill{background:#6ee0ff}
     .tile.new .bill { animation:appear .2s ease-out; } .tile.merged .bill { animation:merge .22s ease-out; }
+    .tile.hint-pair .bill { box-shadow:0 0 0 4px #fff, 0 0 16px #ffd36e; animation:hpulse .75s ease-in-out infinite alternate; }
+    @keyframes hpulse { to { transform:scale(1.06); filter:brightness(1.12); } }
     @keyframes appear { from { transform:scale(.3); opacity:0; } } @keyframes merge { 0% { transform:scale(1); } 45% { transform:scale(1.22); filter:brightness(1.25); } 100% { transform:scale(1); } }
     .cheque .bill { background:#fff; color:#c1121f; border-color:#c1121f; flex-direction:column; gap:2px; font-size:calc(var(--bs) * .042); transform:rotate(-4deg); }
     .cheque .bill::after { display:none; } .cheque .bill::before { border-color:rgba(193,18,31,.35); } .cheque .bill b { font-size:calc(var(--bs) * .047); letter-spacing:0; } .cheque .bill em { font-style:normal; position:relative; z-index:2; color:#555; font-size:calc(var(--bs) * .036); }
-    #margot { position:absolute; left:4px; top:calc(env(safe-area-inset-top) + 90px); height:min(16vh,150px); pointer-events:none; filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); transform-origin:50% 100%; z-index:2; }
+
+    #hint-msg { position:absolute; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 12px); text-align:center; font-size:clamp(13px, 3.6vw, 15px); font-weight:800; color:#fff0b8; text-shadow:0 2px 0 #000b; pointer-events:none; min-height:22px; }
+    #margot { position:absolute; left:4px; top:calc(env(safe-area-inset-top) + 64px); height:min(13vh,118px); pointer-events:none; filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); transform-origin:50% 100%; z-index:2; }
     #margot.hop { animation:hop .5s ease-out; } @keyframes hop { 0% { transform:none; } 30% { transform:scale(1.08,.92); } 60% { transform:translateY(-16px) scale(.96,1.06); } 100% { transform:none; } }
     #pop { position:absolute; left:0; right:0; top:44%; text-align:center; font-size:clamp(24px,8vw,36px); color:#ffe27a; text-shadow:0 3px 0 #6a3b00, 0 0 12px #000; opacity:0; pointer-events:none; z-index:6; }
     #pop.on { animation:pop 1s ease-out; } @keyframes pop { 0% { opacity:0; transform:scale(.6); } 20% { opacity:1; transform:scale(1.15); } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-24px); } }
-    #card { position:absolute; inset:0; background:rgba(20,12,40,.78); display:flex; align-items:center; justify-content:center; z-index:10; padding:20px; }
+
+    /* Banner automático de cambio de ronda (sin botón) */
+    #round-banner { position:fixed; left:50%; top:46%; transform:translate(-50%,-50%) scale(.8); z-index:12; width:min(90vw, 380px); padding:16px 20px; border-radius:22px; text-align:center; background:linear-gradient(#fff4d6,#ffd978); color:var(--ink); border:5px solid var(--ink); box-shadow:0 12px 26px rgba(0,0,0,.55), 0 0 0 4px var(--gold); opacity:0; pointer-events:none; transition:opacity .2s, transform .22s; }
+    #round-banner.on { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    #round-banner b { display:block; font-size:clamp(20px,6vw,26px); line-height:1.1; }
+    #round-banner span { display:block; margin-top:4px; font-size:clamp(14px,4vw,17px); font-weight:800; color:#6b3b00; }
+
+    /* Cinta breve no bloqueante para nuevas reglas de Ronda 2/3 */
+    #toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 60px); transform:translate(-50%, -12px); z-index:11; max-width:min(90vw, 380px); padding:8px 16px; border-radius:16px; background:rgba(26,20,51,.95); color:#ffd36e; border:2px solid var(--gold); font-size:14px; font-weight:800; text-align:center; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
+    #toast.on { opacity:1; transform:translate(-50%, 0); }
+
+    #card { position:absolute; inset:0; background:rgba(20,12,40,.78); display:flex; align-items:center; justify-content:center; z-index:14; padding:20px; }
     #card.hidden { display:none; }
     #cardbox { background:#fff7e3; color:var(--ink); border:5px solid var(--ink); border-radius:26px; padding:20px 22px; width:min(88vw,380px); text-align:center; box-shadow:0 10px 0 rgba(0,0,0,.4); }
-    #cardbox small { display:block; font-size:13px; letter-spacing:1px; opacity:.65; } #cardbox h2 { margin:6px 0 8px; font-size:clamp(22px,7vw,30px); line-height:1.05; } #cardbox p { margin:0 0 14px; font-family:system-ui,sans-serif; font-weight:700; font-size:clamp(14px,4vw,17px); line-height:1.25; }
-    #cardbox button { font:inherit; font-size:18px; background:#ff9ccf; color:#6a1245; border:4px solid #6a1245; border-radius:18px; padding:10px 20px; box-shadow:0 5px 0 #6a1245; cursor:pointer; touch-action:manipulation; }
-    #cardbox button:active { transform:translateY(3px); box-shadow:0 2px 0 #6a1245; }
+    #cardbox small { display:block; font-size:13px; letter-spacing:1px; opacity:.65; } #cardbox h2 { margin:6px 0 8px; font-size:clamp(22px,7vw,30px); line-height:1.05; } #cardbox p { margin:0 0 14px; font-family:system-ui,sans-serif; font-weight:700; font-size:clamp(14px,4vw,17px); line-height:1.3; }
+    .c-actions { display:flex; flex-direction:column; gap:10px; align-items:center; }
+    .c-actions button, .c-actions a { width:100%; }
+    #c-back[hidden] { display:none; }
     #demo { position:relative; height:92px; margin:4px 0 12px; }
-    #demo .mb { }
     #demo .a .bill, #demo .b .bill { background:#e6f7e0; } #demo .r .bill { background:#d3f0a8; }
     #demo .mb { position:absolute; top:10px; width:70px; height:70px; } #demo .mb .bill b { font-size:26px; }
     #demo .a { left:calc(50% - 110px); animation:dA 2.4s ease-in-out infinite; } #demo .b { left:calc(50% + 40px); animation:dB 2.4s ease-in-out infinite; } #demo .r { left:calc(50% - 35px); animation:dR 2.4s ease-in-out infinite; opacity:0; }
     @keyframes dA { 0%,25% { transform:translateX(0); opacity:1; } 55%,100% { transform:translateX(75px); opacity:1; } 56%,100% { opacity:0; } }
-    @keyframes dB { 0%,25% { transform:translateX(0); opacity:1; } 55% { transform:translateX(-75px); opacity:1; } 56%,100% { transform:translateX(-75px); opacity:0; } }
+    @keyframes dB { 0%,25% { transform:translateX(0); opacity:1; } 55%,100% { transform:translateX(-75px); opacity:1; } 56%,100% { transform:translateX(-75px); opacity:0; } }
     @keyframes dR { 0%,54% { opacity:0; transform:scale(.6); } 60% { opacity:1; transform:scale(1.2); } 70%,92% { opacity:1; transform:scale(1); } 100% { opacity:0; } }
     #demo .hd { position:absolute; top:60px; left:calc(50% + 60px); font-size:32px; animation:dH 2.4s ease-in-out infinite; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
     @keyframes dH { 0%,15% { transform:translateX(30px); opacity:0; } 25% { transform:translateX(30px); opacity:1; } 55% { transform:translateX(-85px); opacity:1; } 70%,100% { transform:translateX(-85px); opacity:0; } }
-    #hand { position:absolute; font-size:clamp(56px,16vw,76px); z-index:5; pointer-events:none; opacity:0; filter:drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+    #hand { position:absolute; font-size:clamp(50px,14vw,68px); z-index:5; pointer-events:none; opacity:0; filter:drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
     #hand.on { animation:swipeH 1.1s ease-in-out infinite; }
     @keyframes swipeH { 0% { opacity:0; transform:translate(var(--sx),var(--sy)); } 15% { opacity:1; transform:translate(var(--sx),var(--sy)); } 70% { opacity:1; transform:translate(var(--ex),var(--ey)); } 100% { opacity:0; transform:translate(var(--ex),var(--ey)); } }
     .seal .bill::after { display:none; } .seal .bill > * { display:none; }
     .seal .bill { background:#c1121f !important; border-color:#7a0a12; }
     .seal .bill::before { content:"?"; inset:auto; border:0; position:relative; font-size:calc(var(--bs) * .13); color:#fff; text-shadow:0 3px 0 #7a0a12; transform:rotate(-8deg); animation:stamp .25s ease-out; }
     .warn .bill { animation:warn .25s ease-in-out infinite alternate; } @keyframes warn { to { filter:brightness(1.5) saturate(1.6); transform:scale(1.07); } } @keyframes stamp { from { transform:scale(2.2) rotate(-20deg); opacity:0; } }
-    #tip { position:absolute; left:0; right:0; text-align:center; font-size:14px; text-shadow:0 2px 0 #000a; pointer-events:none; opacity:.9; }
+    .help-list { text-align:left; margin:0 0 12px; padding-left:18px; font-size:14px; font-weight:700; line-height:1.4; color:var(--ink); }
+    .help-list li { margin-bottom:6px; }
     @media (prefers-reduced-motion: reduce) { #pinky, .tile .bill { animation:none !important; } .tile { transition:none; } }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,46 +113,138 @@
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <div id="top"><a id="back-link" class="pill" href="./index.html" aria-label="Volver">‹ Volver</a><div class="pill" id="hud-round"></div><span class="sp"></span><div class="pill" id="hud-pts">0</div><select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select></div>
-  <div id="boss"><img id="pinky" alt="Pinky" src="assets/arena_pinky_idle.webp"><div id="debtwrap"><div id="debtlab"></div><div class="bar" id="debt"><i></i></div></div></div>
-  <div id="goalrow"><div id="goal"></div><div class="bar" id="tm"><i></i></div></div>
+  <div id="top">
+    <a id="back-link" class="pill" href="./index.html" aria-label="Volver">‹ Volver</a>
+    <button id="btn-menu" class="pill" type="button" hidden aria-label="Menú">‹ Menú</button>
+    <div class="pill" id="hud-round"></div>
+    <span class="sp"></span>
+    <button id="btn-help" type="button" aria-label="Ayuda">?</button>
+    <select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
+  </div>
+  <div id="boss">
+    <img id="pinky" alt="Pinky" src="assets/arena_pinky_idle.webp">
+    <div id="ladder-wrap">
+      <div id="ladder" aria-label="Escalera de billetes"></div>
+      <div id="time-row"><div class="bar" id="tm"><i></i></div><span id="tm-txt">1:30</span></div>
+    </div>
+  </div>
   <div id="board"><div id="grid"></div><div id="tiles"></div></div>
+  <div id="hint-msg"></div>
   <img id="margot" alt="" src="assets/arena_margot_cheer.webp">
   <div id="pop"></div>
   <div id="hand">👆</div>
-  <div id="card"><div id="cardbox"><small id="c-kick"></small><h2 id="c-title"></h2><div id="demo" hidden><div class="mb a"><div class="bill"><b>$2</b></div></div><div class="mb b"><div class="bill"><b>$2</b></div></div><div class="mb r v4"><div class="bill"><b>$4</b></div></div><span class="hd">👆</span></div><p id="c-text"></p><button id="c-btn" type="button"></button></div></div>
+  <div id="round-banner" aria-live="polite"><b id="rb-title"></b><span id="rb-sub"></span></div>
+  <div id="toast" aria-live="polite"></div>
+
+  <div id="card">
+    <div id="cardbox">
+      <small id="c-kick"></small>
+      <h2 id="c-title"></h2>
+      <div id="demo" hidden><div class="mb a"><div class="bill"><b>$2</b></div></div><div class="mb b"><div class="bill"><b>$2</b></div></div><div class="mb r v4"><div class="bill"><b>$4</b></div></div><span class="hd">👆</span></div>
+      <p id="c-text"></p>
+      <div class="c-actions">
+        <button id="c-btn" class="primary" type="button"></button>
+        <a id="c-back" class="ghost" href="./index.html" hidden>Volver al menú</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hoja de ayuda rápida (?) -->
+  <div id="help-sheet" class="mg-pause-sheet" role="dialog" aria-modal="true">
+    <div class="mg-pause-box">
+      <h2 id="hlp-title">¿Cómo se juega?</h2>
+      <ul class="help-list" id="hlp-list"></ul>
+      <button id="hlp-close" class="primary" type="button">Seguir</button>
+    </div>
+  </div>
+
+  <!-- Hoja de pausa/salida en campaña -->
+  <div id="pause-sheet" class="mg-pause-sheet" role="dialog" aria-modal="true">
+    <div class="mg-pause-box">
+      <h2 id="ps-title">Pausa</h2>
+      <button id="ps-resume" class="primary" type="button">Seguir jugando</button>
+      <button id="ps-retry" class="ghost" type="button">Reiniciar ronda</button>
+      <button id="ps-exit" class="ghost" type="button">Salir al menú</button>
+    </div>
+  </div>
 </div>
 <script type="module">
-import { SIZE, BLOCK, roundsFor, makeRng, newBoard, spawn, slide, slideTiles, maxTile, canMove, progress, debtLeft } from './js/cuadra-caja-logic.js';
+import { SIZE, BLOCK, roundsFor, makeRng, newBoard, spawn, slide, slideTiles, maxTile, canMove, ladderFor, findBestMergeHint } from './js/cuadra-caja-logic.js';
 const $ = id => document.getElementById(id);
-if (window.parent !== window) $('back-link').hidden = true;
+const inFrame = window.parent !== window;
+if (inFrame) { $('back-link').hidden = true; $('btn-menu').hidden = false; }
+
 const params = new URLSearchParams(location.search);
 let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
 const hp = Number(params.get('hp')) || 30, seed = Number(params.get('seed')) || undefined;
+const DIR_ARROW = { left: '←', right: '→', up: '↑', down: '↓' };
+
 const TX = {
-  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DESAFÍO PINKY', goal: (g, m = 0) => '🎯 ARMAR $' + g + (m ? ' (Mayor: $' + m + ')' : ''), goalTitle: g => '🎯 META: BILLETE $' + g, tip: '👆 Deslizá para juntar billetes iguales',
-    kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!', p1: (g = 64) => 'Deslizá el dedo: $2 + $2 = $4. Armá UN billete de $' + g + ' para pasar a la Ronda 2 (son 3 rondas, cada vez más difíciles).',
-    margotGoal: 'Margot bajó la primera meta de $64 a $32.', margotTime: 'Margot te dio 8 segundos extra.',
-    p2: 'Ahora Pinky va a sellar tus billetes. La meta sube.', p3: 'Pinky te mete un cheque rebotado que bloquea una casilla, sella billetes y mete uno de más. ¡Cuadrá igual!',
-    go: '¡A contar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!', ok: '¡Cuadrada!', okp: 'Primer desafío superado. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
+  es: {
+    back: '‹ Volver', menu: '‹ Menú', backMenu: 'Volver al menú', round: (i, n) => 'RONDA ' + i + '/' + n,
+    kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!',
+    p1: (g = 64) => 'Deslizá en cualquier dirección para juntar dos billetes iguales ($2 + $2 = $4) hasta armar el billete de $' + g + '.',
+    margotGoal: '¡Margot te ayudó! La primera meta bajó a $32.', margotTime: '¡Margot te dio 8 segundos extra!',
+    go: '¡Jugar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!',
+    nextTitle: (i) => '¡RONDA ' + i + ' LISTA!',
+    nextSub: (n, g) => (n === 3 ? 'RONDA FINAL · ARMÁ $' : 'RONDA ' + n + ' · ARMÁ $') + g,
+    r2Toast: 'Pinky ahora tapa algunos billetes con ? unos segundos',
+    r3Toast: 'Ronda final: cuidado con el cheque rojo bloqueado',
+    tryOther: 'Probá deslizar hacia otro lado',
+    hintPair: (d, v) => 'Deslizá ' + DIR_ARROW[d] + ' para juntar $' + v + ' + $' + v + ' = $' + (v * 2),
+    hintBase: '👆 Deslizá para juntar dos billetes iguales',
+    timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar ronda',
     timeUpP: 'Pinky no te deja pasar. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
-    win: '¡Ganaste el desafío!', winP: 'Pinky te deja ir. ¡A seguir tras Margot!', end: 'Seguir', pts: p => '★ ' + p, combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
-  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DÉFI PINKY', goal: (g, m = 0) => '🎯 BILLET $' + g + (m ? ' (Max : $' + m + ')' : ''), goalTitle: g => '🎯 OBJECTIF : BILLET $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
-    kick: i => 'Manche ' + i, t1: 'Fusionne les billets identiques !', p1: (g = 64) => 'Glisse le doigt : $2 + $2 = $4. Forme UN billet de $' + g + ' pour passer à la Manche 2 (3 manches de plus en plus dures).',
-    margotGoal: 'Margot a fait passer le premier objectif de $64 à $32.', margotTime: 'Margot t’a donné 8 secondes de plus.',
-    p2: 'Pinky va tamponner tes billets. L’objectif monte.', p3: 'Pinky glisse un chèque en bois qui bloque une case, tamponne des billets et en ajoute un. Équilibre quand même !',
-    go: 'On compte !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !', ok: 'Équilibrée !', okp: 'Défi réussi. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
+    win: '¡Ganaste el desafío!', winP: 'Pinky te deja pasar. ¡A seguir tras Margot!', end: 'Seguir', again: 'Otra vez',
+    good: ['¡Suma!', '¡Cuadra!', '¡Bien ahí!', '¡Genial!'],
+    helpTitle: '¿Cómo se juega?',
+    helpItems: (g) => [
+      'Deslizá el dedo (o flechas) en cualquier dirección: todos los billetes se mueven juntos.',
+      'Dos billetes iguales se suman: $2 + $2 = $4 → $8 → $16…',
+      'Armá UN billete de $' + g + ' para pasar automáticamente a la siguiente ronda.'
+    ],
+    helpClose: '¡Entendido!',
+    pauseTitle: 'Pausa', pauseResume: 'Seguir jugando', pauseRetry: 'Reiniciar ronda', pauseExit: 'Salir al menú'
+  },
+  fr: {
+    back: '‹ Retour', menu: '‹ Menu', backMenu: 'Retour au menu', round: (i, n) => 'MANCHE ' + i + '/' + n,
+    kick: i => 'Manche ' + i, t1: 'Fusionne les billets !',
+    p1: (g = 64) => 'Glisse dans n’importe quel sens pour fusionner deux billets identiques ($2 + $2 = $4) jusqu’au billet de $' + g + '.',
+    margotGoal: 'Margot t’a aidé ! Premier objectif abaissé à $32.', margotTime: 'Margot t’a donné 8 secondes de plus !',
+    go: 'Jouer !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !',
+    nextTitle: (i) => 'MANCHE ' + i + ' RÉUSSIE !',
+    nextSub: (n, g) => (n === 3 ? 'MANCHE FINALE · FORME $' : 'MANCHE ' + n + ' · FORME $') + g,
+    r2Toast: 'Pinky cache certains billets sous ? quelques secondes',
+    r3Toast: 'Manche finale : attention au chèque rouge bloqué',
+    tryOther: 'Essaie de glisser dans un autre sens',
+    hintPair: (d, v) => 'Glisse ' + DIR_ARROW[d] + ' pour fusionner $' + v + ' + $' + v + ' = $' + (v * 2),
+    hintBase: '👆 Glisse pour fusionner deux billets identiques',
+    timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
     timeUpP: 'Pinky ne te laisse pas passer. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
-    win: 'Défi relevé !', winP: 'Pinky te laisse passer. En route vers Margot !', end: 'Continuer', pts: p => '★ ' + p, combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
+    win: 'Défi relevé !', winP: 'Pinky te laisse passer. En route vers Margot !', end: 'Continuer', again: 'Encore',
+    good: ['Somme !', 'Bravo !', 'Super !', 'Bien joué !'],
+    helpTitle: 'Comment jouer ?',
+    helpItems: (g) => [
+      'Glisse le doigt (ou les flèches) : tous les billets bougent ensemble.',
+      'Deux billets identiques s’additionnent : $2 + $2 = $4 → $8 → $16…',
+      'Forme UN billet de $' + g + ' pour passer automatiquement à la manche suivante.'
+    ],
+    helpClose: 'Compris !',
+    pauseTitle: 'Pause', pauseResume: 'Continuer', pauseRetry: 'Recommencer la manche', pauseExit: 'Quitter au menu'
+  }
 };
 const T = () => TX[lang];
 const rounds = roundsFor(hp), rng = makeRng(seed);
-let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) - 1, board, tiles = [], nextId = 1, tLeft = 0, points = 0, state = 'card', cardAction = null, gained = 0;
-let pointsAtRoundStart = 0;
+let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) - 1;
+let board, tiles = [], nextId = 1, tLeft = 0, points = 0, state = 'card', prevState = 'play', cardAction = null;
+let pointsAtRoundStart = 0, movesInRound = 0, toastT = 0, nextRoundTimer = 0;
 const tilesEl = $('tiles');
 for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = c * 25 + '%'; d.style.top = r * 25 + '%'; d.innerHTML = '<i></i>'; $('grid').append(d); }
-let AC; const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
-// Margot festeja con animación real (12 cuadros de video, 12 fps); si no cargan, queda la imagen fija
+
+let AC;
+const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
+
+// Margot festeja con animación real (12 cuadros de video, 12 fps)
 (() => {
   const m = $('margot'), N = 12, fr = [];
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -132,9 +252,15 @@ let AC; const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||
   let k = 0;
   setInterval(() => { if (document.hidden || !fr[0].complete || !fr[0].naturalWidth) return; k = (k + 1) % N; m.src = fr[k].src; }, 1000 / 12);
 })();
+
 const hop = () => { const m = $('margot'); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); };
 const popTxt = (t) => { const p = $('pop'); p.textContent = t; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); };
+function showToast(txt, ms = 3200) {
+  const el = $('toast'); el.textContent = txt; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms);
+}
 function hitBoss() { const p = $('pinky'); p.src = 'assets/arena_pinky_hurt.webp'; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); clearTimeout(hitBoss.t); hitBoss.t = setTimeout(() => { if (state !== 'won') p.src = 'assets/arena_pinky_idle.webp'; p.classList.remove('hit'); }, 450); }
+function fmtTime(s) { const m = Math.floor(s / 60), r = Math.ceil(s % 60); return (r === 60 ? (m + 1) + ':00' : m + ':' + String(r).padStart(2, '0')); }
 
 function tileEl(t) {
   const d = document.createElement('div'); d.className = 'tile v' + t.v + (t.v === BLOCK ? ' cheque' : ''); d.dataset.id = t.id;
@@ -149,43 +275,100 @@ function renderAll(newOnes = []) {
 }
 function toBoard() { const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(0)); for (const t of tiles) b[t.r][t.c] = t.v; return b; }
 function spawnTile() { const b = toBoard(), s = spawn(b, rng); if (!s) return null; const t = { id: nextId++, r: s.r, c: s.c, v: s.v }; tiles.push(t); return t; }
+
+function renderLadder() {
+  const R = rounds[ri], maxV = maxTile(toBoard()), steps = ladderFor(R.goal);
+  $('ladder').innerHTML = steps.map((v, idx) => {
+    const isTarget = v === R.goal, isCur = v === maxV, isDone = v < maxV;
+    const cls = 'step' + (isTarget ? ' target' : '') + (isCur ? ' cur' : isDone ? ' done' : '');
+    return (idx ? '<span class="arr" aria-hidden="true">→</span>' : '') + '<span class="' + cls + '">' + (isTarget ? '🎯 $' : '$') + v + '</span>';
+  }).join('');
+}
+
 function startRound() {
-  pointsAtRoundStart = points;
+  clearTimeout(nextRoundTimer);
+  $('round-banner').classList.remove('on');
+  pointsAtRoundStart = points; movesInRound = 0;
   const R = rounds[ri]; board = newBoard(R, rng); tiles = [];
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c] !== 0) tiles.push({ id: nextId++, r, c, v: board[r][c] });
-  tLeft = R.secs; goalHit = false; clock = 0; sealT = R.seal ? R.seal.every : 0; inflT = R.inflate || 0; renderAll(tiles.map(t => t.id)); applyLang(); hud(); state = 'play';
+  tLeft = R.secs; goalHit = false; clock = 0; sealT = R.seal ? R.seal.every : 0; inflT = R.inflate || 0;
+  renderAll(tiles.map(t => t.id)); applyLang(); hud(); state = 'play';
+  if (ri === 0) {
+    setTimeout(() => { if (state === 'play' && movesInRound < 2) hint(); }, 250);
+  } else if (ri === 1) {
+    showToast(T().r2Toast);
+  } else if (ri === 2) {
+    showToast(T().r3Toast);
+  }
 }
+
 function hud() {
-  const R = rounds[ri]; $('hud-round').textContent = T().round(ri + 1, rounds.length); $('hud-pts').textContent = T().pts(points);
-  $('goal').textContent = T().goal(R.goal, maxTile(toBoard())); $('tm').firstElementChild.style.width = Math.max(0, tLeft / R.secs * 100) + '%';
-  $('debt').firstElementChild.style.width = Math.max(0, debtLeft(ri, progress(toBoard(), R.goal)) * 100) + '%';
+  const R = rounds[ri];
+  $('hud-round').textContent = T().round(ri + 1, rounds.length);
+  renderLadder();
+  const pct = Math.max(0, tLeft / R.secs * 100);
+  $('tm').firstElementChild.style.width = pct + '%';
+  $('tm').classList.toggle('low', tLeft <= 15);
+  $('tm-txt').textContent = '⏱ ' + fmtTime(tLeft);
 }
+
 function applyLang() {
-  document.documentElement.lang = lang; $('lang').value = lang; $('debtlab').textContent = T().debt; hud();
+  document.documentElement.lang = lang; $('lang').value = lang;
+  $('back-link').textContent = T().back; $('btn-menu').textContent = T().menu; $('c-back').textContent = T().backMenu;
+  $('hlp-title').textContent = T().helpTitle; $('hlp-close').textContent = T().helpClose;
+  $('hlp-list').innerHTML = T().helpItems(rounds[ri].goal).map(s => '<li>' + s + '</li>').join('');
+  $('ps-title').textContent = T().pauseTitle; $('ps-resume').textContent = T().pauseResume;
+  $('ps-retry').textContent = T().pauseRetry; $('ps-exit').textContent = T().pauseExit;
+  hud();
   if (tiles) for (const t of tiles) if (t.v === BLOCK && t.el) { t.el.replaceWith(t.el = Object.assign(tileEl(t), {})); place(t.el, t.r, t.c); }
   if (state === 'card' && cardAction) cardAction.render();
+  if (state === 'play' && !$('hint-msg').textContent) $('hint-msg').textContent = T().hintBase;
 }
-function showCard({ kick, title, text, btn, fn }) {
-  cardAction = { render() { $('c-kick').textContent = kick(); $('c-title').textContent = title(); $('c-text').textContent = text(); $('c-btn').textContent = btn(); }, fn };
-  cardAction.render(); $('demo').hidden = !(ri === 0 && arguments[0].btn() === T().go); $('card').classList.remove('hidden'); state = 'card';
+
+function showCard({ kick, title, text, btn, fn, showBack = false, showDemo = false }) {
+  cardAction = {
+    render() {
+      $('c-kick').textContent = kick(); $('c-title').textContent = title();
+      $('c-text').textContent = text(); $('c-btn').textContent = btn();
+      $('c-back').hidden = !(showBack && !inFrame);
+    },
+    fn
+  };
+  cardAction.render();
+  $('demo').hidden = !showDemo;
+  $('card').classList.remove('hidden');
+  state = 'card';
 }
 $('c-btn').addEventListener('click', () => { const a = cardAction; $('card').classList.add('hidden'); cardAction = null; a?.fn(); });
+
 const introCard = () => showCard({
   kick: () => T().kick(ri + 1),
-  title: () => ri === 0 ? T().t1 : T().goalTitle(rounds[ri].goal),
+  title: () => T().t1,
   text: () => {
-    if (ri > 0) return [T().p2, T().p3][ri - 1];
     const g0 = rounds[0].goal, advantage = g0 === 32 ? T().margotGoal : hp === 28 ? T().margotTime : '';
     return advantage ? advantage + ' ' + T().p1(g0) : T().p1(g0);
   },
   btn: () => T().go,
+  showBack: true,
+  showDemo: true,
   fn: startRound
 });
+
+function clearHintHighlight() {
+  for (const t of tiles) t.el?.classList.remove('hint-pair');
+}
 
 function move(dir) {
   if (state !== 'play') return;
   hideHint();
-  const res = slide(toBoard(), dir); if (!res.moved) { beep(120, 0.06, 0.03, 'square'); return; }
+  const res = slide(toBoard(), dir);
+  if (!res.moved) {
+    beep(120, 0.06, 0.03, 'square');
+    const bEl = $('board'); bEl.classList.remove('shake'); void bEl.offsetWidth; bEl.classList.add('shake');
+    $('hint-msg').textContent = T().tryOther;
+    return;
+  }
+  movesInRound++;
   const { moves, merges } = slideTiles(tiles, dir);
   const byId = new Map(tiles.map(t => [t.id, t]));
   for (const mv of moves) { const t = byId.get(mv.id); t.r = mv.r; t.c = mv.c; place(t.el, mv.r, mv.c); }
@@ -203,67 +386,155 @@ function move(dir) {
       if (res.gained >= 32) popTxt(T().good[Math.floor(rng() * T().good.length)] + ' +' + res.gained);
     }
     hud(); checkEnd();
+    if (state === 'play' && ri === 0 && movesInRound < 2) setTimeout(() => { if (state === 'play') hint(); }, 220);
   };
   clearTimeout(move.t); state = 'anim'; move.t = setTimeout(() => { state = 'play'; after(); }, 135);
 }
+
 function checkEnd() {
   const R = rounds[ri], b = toBoard();
-  if (maxTile(b) >= R.goal) { state = 'card'; beep(784, 0.12, 0.07); setTimeout(() => beep(1046, 0.25, 0.07), 120);
+  if (maxTile(b) >= R.goal) {
+    goalHit = true;
+    beep(784, 0.12, 0.07); setTimeout(() => beep(1046, 0.25, 0.07), 120);
     if (ri === rounds.length - 1) { win(); return; }
-    showCard({ kick: () => T().kick(ri + 1), title: () => T().ok, text: () => T().okp, btn: () => T().next, fn: () => { ri++; introCard(); } }); return; }
+    state = 'next';
+    hideHint();
+    $('rb-title').textContent = T().nextTitle(ri + 1);
+    $('rb-sub').textContent = T().nextSub(ri + 2, rounds[ri + 1].goal);
+    $('round-banner').classList.add('on');
+    clearTimeout(nextRoundTimer);
+    nextRoundTimer = setTimeout(() => { ri++; startRound(); }, 1250);
+    return;
+  }
   if (!canMove(b)) lose('stuck');
 }
 function lose(why) {
   clearTimeout(move.t);
   state = 'card';
-  showCard({ kick: () => T().kick(ri + 1), title: () => why === 'time' ? T().timeUp : T().stuck, text: () => why === 'time' ? T().timeUpP : T().stuckP, btn: () => T().retry, fn: () => { points = pointsAtRoundStart; startRound(); } });
+  showCard({ kick: () => T().kick(ri + 1), title: () => why === 'time' ? T().timeUp : T().stuck, text: () => why === 'time' ? T().timeUpP : T().stuckP, btn: () => T().retry, showBack: true, fn: () => { points = pointsAtRoundStart; startRound(); } });
 }
 function win() {
-  state = 'won'; const p = $('pinky'); p.src = 'assets/arena_pinky_ko.webp'; p.classList.add('ko'); $('debt').firstElementChild.style.width = '0%';
-  setTimeout(() => { showCard({ kick: () => '💵', title: () => T().win, text: () => T().winP, btn: () => T().end, fn: () => { state = 'done'; const m = { type: 'cc:result', won: true, score: points }; window.__ccMsg = m; try { window.parent.postMessage(m, '*'); } catch (_) {} } }); }, 700);
+  state = 'won'; const p = $('pinky'); p.src = 'assets/arena_pinky_ko.webp'; p.classList.add('ko');
+  setTimeout(() => {
+    showCard({
+      kick: () => '💵',
+      title: () => T().win,
+      text: () => T().winP,
+      btn: () => inFrame ? T().end : T().again,
+      showBack: true,
+      fn: () => {
+        if (inFrame) {
+          state = 'done';
+          const m = { type: 'cc:result', won: true, score: points };
+          window.__ccMsg = m;
+          try { window.parent.postMessage(m, '*'); } catch (_) {}
+        } else {
+          ri = 0; points = 0; p.src = 'assets/arena_pinky_idle.webp'; p.classList.remove('ko');
+          startRound();
+        }
+      }
+    });
+  }, 650);
 }
+
 let idleT = 0, handOn = false, clock = 0, sealT = 0, inflT = 0, goalHit = false;
 function hint() {
-  const b = toBoard(); let pick = null;
-  for (const d of ['down', 'left', 'right', 'up']) { const r = slide(b, d); if (r.moved && (!pick || r.gained > pick.g)) pick = { d, g: r.gained }; }
-  if (!pick) return;
-  const bb = $('board').getBoundingClientRect(), h = $('hand'), k = bb.width * 0.28, cx = bb.left + bb.width / 2 - 20, cy = bb.top + bb.height / 2 - 20;
-  const v = { left: [k, 0, -k, 0], right: [-k, 0, k, 0], up: [0, k, 0, -k], down: [0, -k, 0, k] }[pick.d];
+  clearHintHighlight();
+  const b = toBoard();
+  const mergeHint = findBestMergeHint(b);
+  let dir = mergeHint?.dir || null;
+  if (!dir) {
+    for (const d of ['right', 'down', 'left', 'up']) { if (slide(b, d).moved) { dir = d; break; } }
+  }
+  if (!dir) return;
+  if (mergeHint) {
+    const [a, c] = mergeHint.pairs[0];
+    for (const t of tiles) {
+      if ((t.r === a[0] && t.c === a[1]) || (t.r === c[0] && t.c === c[1])) t.el?.classList.add('hint-pair');
+    }
+    $('hint-msg').textContent = T().hintPair(dir, mergeHint.value);
+  } else {
+    $('hint-msg').textContent = T().hintBase;
+  }
+  const bb = $('board').getBoundingClientRect(), h = $('hand'), k = bb.width * 0.25, cx = bb.left + bb.width / 2 - 20, cy = bb.top + bb.height / 2 - 20;
+  const v = { left: [k, 0, -k, 0], right: [-k, 0, k, 0], up: [0, k, 0, -k], down: [0, -k, 0, k] }[dir];
   h.style.left = cx + 'px'; h.style.top = cy + 'px';
   h.style.setProperty('--sx', v[0] + 'px'); h.style.setProperty('--sy', v[1] + 'px'); h.style.setProperty('--ex', v[2] + 'px'); h.style.setProperty('--ey', v[3] + 'px');
   h.classList.add('on'); handOn = true;
 }
-const hideHint = () => { idleT = 0; if (handOn) { $('hand').classList.remove('on'); handOn = false; } };
+const hideHint = () => { idleT = 0; clearHintHighlight(); if (handOn) { $('hand').classList.remove('on'); handOn = false; } };
+
 function trick(dt) {
   const R = rounds[ri];
   for (const t of tiles) if (t.cov && t.cov <= clock && t.el) { t.cov = 0; t.el.classList.remove('seal'); }
   if (R.seal && state === 'play') {
     sealT -= dt;
-    if (sealT <= 1 && sealT + dt > 1) { // aviso: los billetes que va a tapar titilan
+    if (sealT <= 1 && sealT + dt > 1) {
       const pool = tiles.filter(t => t.v > 0 && !(t.cov > clock)); pool.sort(() => rng() - 0.5);
       for (const t of pool.slice(0, R.seal.count)) { t.warn = clock + 1.2; t.el?.classList.add('warn'); }
       popTxt(T().sealWarn); pinkyPose('wave');
     }
-    if (sealT <= 0) { sealT = R.seal.every;
+    if (sealT <= 0) {
+      sealT = R.seal.every;
       for (const t of tiles) if (t.warn > clock - 0.01 && t.v > 0) { t.cov = clock + R.seal.secs; t.warn = 0; t.el?.classList.remove('warn'); t.el?.classList.add('seal'); }
-      beep(150, 0.18, 0.08, 'square'); }
+      beep(150, 0.18, 0.08, 'square');
+    }
   }
   if (R.inflate && state === 'play') { inflT -= dt; if (inflT <= 0) { inflT = R.inflate; const t = spawnTile(); if (t) { renderAll([t.id]); popTxt(T().infl); pinkyPose('wave'); beep(200, 0.2, 0.07, 'sawtooth'); if (!canMove(toBoard())) lose('stuck'); } } }
 }
 function pinkyPose(n) { const p = $('pinky'); if (state === 'won') return; p.src = 'assets/arena_pinky_' + n + '.webp'; clearTimeout(pinkyPose.t); pinkyPose.t = setTimeout(() => { if (state !== 'won') p.src = 'assets/arena_pinky_idle.webp'; }, 900); }
+
+// Ayuda rápida (?) y Pausa en campaña
+$('btn-help').addEventListener('click', () => {
+  if (state === 'help' || state === 'pause') return;
+  prevState = state; state = 'help'; hideHint();
+  $('hlp-list').innerHTML = T().helpItems(rounds[ri].goal).map(s => '<li>' + s + '</li>').join('');
+  $('help-sheet').classList.add('on');
+});
+$('hlp-close').addEventListener('click', () => {
+  $('help-sheet').classList.remove('on');
+  state = prevState;
+});
+$('btn-menu').addEventListener('click', () => {
+  if (state === 'pause') return;
+  prevState = state; state = 'pause'; hideHint();
+  $('pause-sheet').classList.add('on');
+});
+$('ps-resume').addEventListener('click', () => { $('pause-sheet').classList.remove('on'); state = prevState; });
+$('ps-retry').addEventListener('click', () => { $('pause-sheet').classList.remove('on'); points = pointsAtRoundStart; startRound(); });
+$('ps-exit').addEventListener('click', () => { try { window.parent.postMessage({ type: 'mg:exit' }, '*'); } catch (_) {} });
+
 let last = performance.now();
-(function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (state === 'play') { idleT += dt; if (idleT > 3 && !handOn) hint(); } else if (handOn) hideHint();
-  if ((state === 'play' || state === 'anim') && !goalHit) { clock += dt; trick(dt); tLeft -= dt; if (tLeft <= 0) { tLeft = 0; hud(); lose('time'); } else if (Math.floor(tLeft * 10) % 2 === 0) $('tm').firstElementChild.style.width = Math.max(0, tLeft / rounds[ri].secs * 100) + '%'; } requestAnimationFrame(loop); })(last);
+(function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (state === 'play') { idleT += dt; if (idleT > 4 && !handOn) hint(); } else if (handOn) hideHint();
+  if ((state === 'play' || state === 'anim') && !goalHit) {
+    clock += dt; trick(dt); tLeft -= dt;
+    if (tLeft <= 0) { tLeft = 0; hud(); lose('time'); }
+    else if (Math.floor(tLeft * 10) % 2 === 0) {
+      $('tm').firstElementChild.style.width = Math.max(0, tLeft / rounds[ri].secs * 100) + '%';
+      $('tm').classList.toggle('low', tLeft <= 15);
+      $('tm-txt').textContent = '⏱ ' + fmtTime(tLeft);
+    }
+  }
+  requestAnimationFrame(loop);
+})(last);
+
 // Controles: deslizar (celular) o flechas / WASD (compu)
 let sw = null;
-$('stage').addEventListener('pointerdown', e => { if (e.target.closest('#card, #lang')) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('#card, #lang, #top, .mg-pause-sheet')) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
 $('stage').addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) { move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); sw = null; } });
-addEventListener('pointerup', (e) => { if (sw && state === 'play' && e.target.closest('#board') && !handOn) hint(); sw = null; }); addEventListener('pointercancel', () => { sw = null; });
-addEventListener('keydown', e => { const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' }[e.code]; if (m) { e.preventDefault(); move(m); } else if ((e.code === 'Enter' || e.code === 'Space') && state === 'card') $('c-btn').click(); });
+addEventListener('pointerup', (e) => { if (sw && state === 'play' && e.target.closest('#board') && !handOn) hint(); sw = null; });
+addEventListener('pointercancel', () => { sw = null; });
+addEventListener('keydown', e => {
+  const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' }[e.code];
+  if (m) { e.preventDefault(); move(m); }
+  else if ((e.code === 'Enter' || e.code === 'Space') && state === 'card') $('c-btn').click();
+  else if (e.code === 'Escape' && state === 'help') $('hlp-close').click();
+  else if (e.code === 'Escape' && inFrame && state === 'play') $('btn-menu').click();
+});
 $('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
-// posición de la fila de meta: entre Pinky y el tablero
-function layout() { const bt = $('board').getBoundingClientRect().top; $('goalrow').style.setProperty('--gy', Math.max(0, bt - 50) + 'px'); const tip = $('tip'); }
-addEventListener('resize', layout); layout();
+
 window.__cc = { get state() { return { state, ri, points, tLeft, board: toBoard(), goal: rounds[ri].goal }; }, move, start: () => $('c-btn').click(), setBoard(b) { tiles = []; for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (b[r][c] !== 0) tiles.push({ id: nextId++, r, c, v: b[r][c] }); renderAll(); hud(); } };
 applyLang(); introCard();
 </script>

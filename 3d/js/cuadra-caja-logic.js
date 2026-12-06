@@ -107,3 +107,46 @@ export function slideTiles(tiles, dir) {
   }
   return { moves, merges };
 }
+
+// Escalera visual de billetes desde $2 hasta la meta (p. ej. [2, 4, 8, 16, 32, 64])
+export function ladderFor(goal) {
+  const out = [];
+  for (let v = 2; v <= goal; v *= 2) out.push(v);
+  return out;
+}
+
+// Encuentra la mejor dirección con fusión y devuelve un par combinable para guiar al jugador.
+export function findBestMergeHint(board) {
+  let best = null;
+  for (const dir of ['right', 'down', 'left', 'up']) {
+    const r = slide(board, dir);
+    if (r.moved && r.gained > 0 && (!best || r.gained > best.gained)) {
+      best = { dir, gained: r.gained };
+    }
+  }
+  if (!best) return null;
+  const horiz = best.dir === 'left' || best.dir === 'right';
+  const rev = best.dir === 'right' || best.dir === 'down';
+  const pairs = [];
+  let bestVal = 0;
+  for (let k = 0; k < SIZE; k++) {
+    const order = Array.from({ length: SIZE }, (_, i) => (rev ? SIZE - 1 - i : i));
+    let prev = null;
+    for (const i of order) {
+      const r = horiz ? k : i, c = horiz ? i : k, v = board[r][c];
+      if (v === BLOCK) { prev = null; continue; }
+      if (v === 0) continue;
+      if (prev && prev.v === v) {
+        pairs.push([[prev.r, prev.c], [r, c]]);
+        if (v > bestVal) bestVal = v;
+        prev = null;
+      } else {
+        prev = { r, c, v };
+      }
+    }
+  }
+  if (!pairs.length) return null;
+  // Priorizar el par de mayor valor para que la guía muestre el movimiento más útil
+  pairs.sort((p1, p2) => board[p2[0][0]][p2[0][1]] - board[p1[0][0]][p1[0][1]]);
+  return { dir: best.dir, pairs, value: bestVal };
+}

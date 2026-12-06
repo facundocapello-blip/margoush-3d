@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { slide, newBoard, makeRng, canMove, maxTile, roundsFor, BLOCK, debtLeft } from '../3d/js/cuadra-caja-logic.js';
+import { slide, newBoard, makeRng, canMove, maxTile, roundsFor, BLOCK, debtLeft, slideTiles, ladderFor, findBestMergeHint } from '../3d/js/cuadra-caja-logic.js';
 
 test('junta billetes iguales una sola vez por movimiento', () => {
   const r = slide([[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
@@ -57,7 +57,6 @@ test('reintentar Pinky conserva solo los puntos de las rondas que se ganaron', (
   assert.equal(restarted, true);
 });
 
-import { slideTiles } from '../3d/js/cuadra-caja-logic.js';
 test('slideTiles coincide con slide en 200 tableros al azar', () => {
   const rng = makeRng(99);
   for (let n = 0; n < 200; n++) {
@@ -75,4 +74,36 @@ test('slideTiles coincide con slide en 200 tableros al azar', () => {
       assert.deepEqual(got, exp, dir);
     }
   }
+});
+
+test('ladderFor genera la escalera de billetes desde $2 hasta la meta', () => {
+  assert.deepEqual(ladderFor(32), [2, 4, 8, 16, 32]);
+  assert.deepEqual(ladderFor(64), [2, 4, 8, 16, 32, 64]);
+  assert.deepEqual(ladderFor(256), [2, 4, 8, 16, 32, 64, 128, 256]);
+});
+
+test('findBestMergeHint detecta dirección y par combinable, o null si no hay fusiones', () => {
+  const b1 = [[2, 0, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const h1 = findBestMergeHint(b1);
+  assert.ok(h1 && (h1.dir === 'right' || h1.dir === 'left'));
+  assert.equal(h1.value, 2);
+  assert.equal(h1.pairs.length >= 1, true);
+  const b2 = [[4, 0, 0, 0], [0, 0, 0, 0], [4, 0, 0, 0], [0, 0, 0, 0]];
+  const h2 = findBestMergeHint(b2);
+  assert.ok(h2 && (h2.dir === 'down' || h2.dir === 'up'));
+  assert.equal(h2.value, 4);
+  const noMerge = [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]];
+  assert.equal(findBestMergeHint(noMerge), null);
+});
+
+test('cuadra-caja.html tiene escalera visual, ayuda ?, paso automático de ronda y salida en suelto/campaña', () => {
+  const html = readFileSync(new URL('../3d/cuadra-caja.html', import.meta.url), 'utf8');
+  assert.match(html, /id="ladder"/);
+  assert.match(html, /id="btn-help"/);
+  assert.match(html, /id="tm-txt"/);
+  assert.match(html, /type:\s*'mg:exit'/);
+  assert.match(html, /href="\.\/index\.html"/);
+  const checkEndSrc = html.slice(html.indexOf('function checkEnd('), html.indexOf('function lose('));
+  assert.doesNotMatch(checkEndSrc, /showCard\(/, 'checkEnd no debe abrir cartel modal entre rondas');
+  assert.match(checkEndSrc, /ri\+\+;\s*startRound\(\)/, 'checkEnd debe pasar automáticamente a la siguiente ronda');
 });
