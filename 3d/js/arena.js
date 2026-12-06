@@ -234,7 +234,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     };
     const initialHeroKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle');
     const B = sprite(initialBossKey, BOSS_H, 0.95);
-    const preview = new URLSearchParams(location.search).get('modelo') !== 'sprite'
+    const preview = new URLSearchParams(location.search).get('modelo') === '3d'
       ? createChakyPreview(scene, BOSS_H) : null;
     const P = sprite(initialHeroKey, HERO_H, 0.85);
 
@@ -265,6 +265,12 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       M.material.map.offset.set((cell % c) / c, (r - 1 - Math.floor(cell / c)) / r);
     };
     setMargot(1);
+    const hasMargotCheerAnim = assets.has('arena_margot_cheer_a0') && assets.has('arena_margot_cheer_a11');
+    let MCheer = null, mCheerFrame = -1;
+    if (hasMargotCheerAnim) {
+      MCheer = sprite('arena_margot_cheer_a0', MARGOT_H, 0);
+      MCheer.visible = false;
+    }
     let mX = 1.45, mZ = DANCE_Z, mH = MARGOT_H;
 
     // Interfaz del Duelo de Baile (5 carriles con botones receptores ABAJO y flechas que BAJAN)
@@ -752,6 +758,12 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         introE.remove();
         document.body.classList.remove('chaky-intro-on');
         setMargot(1);
+    const hasMargotCheerAnim = assets.has('arena_margot_cheer_a0') && assets.has('arena_margot_cheer_a11');
+    let MCheer = null, mCheerFrame = -1;
+    if (hasMargotCheerAnim) {
+      MCheer = sprite('arena_margot_cheer_a0', MARGOT_H, 0);
+      MCheer.visible = false;
+    }
         phaseCard(practice ? 0 : logic.state.phase, practice ? 1.4 : 1.15);
         if (!practice) speak('dice');
       }
@@ -851,6 +863,10 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       let pose = phase === 'intro'
         ? (phaseT < INTRO.line2 ? 'dance_laugh' : phaseT < INTRO.reveal ? 'dance_jump' : 'dance_idle')
         : phase === 'down' ? 'dance_laugh' : S.pose;
+      if (phase === 'fight' && pose === 'dance_idle' && S.phase !== 'ko') {
+        const beatIdx = Math.floor(((S.dice?.t ?? t) / beatDur)) % 4;
+        pose = ['dance_idle', 'dance_attack', 'dance_dodge', 'dance_jump'][beatIdx] || 'dance_idle';
+      }
       if (pose !== prevPose) { prevPose = pose; poseT = 0; }
       poseT += dt;
       bossKey = bossTexFor(pose);
@@ -947,14 +963,29 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const kk = Math.min(1, dt * 5);
         if (dt === 0 || phase === 'intro' && phaseT < 0.05) { mX = tx; mZ = tz; mH = th; }
         else { mX += (tx - mX) * kk; mZ += (tz - mZ) * kk; mH += (th - mH) * kk; }
-        if (S.phase === 'ko' || feverOn || margotCheerT > 0) setMargot(3);
+        const cheering = S.phase === 'ko' || feverOn || margotCheerT > 0;
+        if (cheering) setMargot(3);
         else setMargot(1);
-        const mb = margotCell === 3 ? Math.abs(Math.sin(t * (margotCheerT > 0 ? 11 : 7))) * 0.24 : 0;
-        const msy = 1 + (margotCell === 3 ? 0.03 : Math.sin(beatPhase * 2) * 0.025);
-        M.scale.set(mH, mH * msy, 1);
-        place(M, mX, TARIMA_H + mb, mZ);
-        M.visible = S.margotT <= 0; // durante el remate la dibuja margotFx (pose del chupete)
-        if (M.userData.sh) M.userData.sh.visible = M.visible;
+        const mb = cheering ? Math.abs(Math.sin(t * (margotCheerT > 0 ? 11 : 7))) * 0.22 : 0;
+        const msy = 1 + (cheering ? 0.03 : Math.sin(beatPhase * 2) * 0.025);
+        const showMargot = S.margotT <= 0;
+        if (MCheer && cheering && showMargot) {
+          const cf = Math.floor(t * 14) % 12;
+          if (cf !== mCheerFrame) { mCheerFrame = cf; setTex(MCheer, 'arena_margot_cheer_a' + cf); }
+          MCheer.scale.set(MCheer.userData.w * (mH / MARGOT_H), MCheer.userData.hh * (mH / MARGOT_H) * msy, 1);
+          place(MCheer, mX, TARIMA_H + mb, mZ);
+          MCheer.visible = true;
+          M.visible = false;
+        } else {
+          if (MCheer) MCheer.visible = false;
+          M.scale.set(mH, mH * msy, 1);
+          place(M, mX, TARIMA_H + mb, mZ);
+          M.visible = showMargot; // durante el remate la dibuja margotFx (pose del chupete)
+        }
+        if (M.userData.sh) {
+          M.userData.sh.visible = showMargot;
+          M.userData.sh.position.set(mX, TARIMA_H + 0.025, mZ);
+        }
         M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : (margotCheerT > 0 ? Math.sin(t * 14) * 0.06 : 0);
       }
 

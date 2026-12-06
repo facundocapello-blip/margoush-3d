@@ -9,8 +9,8 @@ const DEFERRED = [
   'arena_fondo', 'arena_aeropuerto_fondo', 'arena_margot_',
   'arena_douge_victory', 'arena_marine_victory', 'arena_familia_festejo',
   'douge_dance_sheet', 'marine_dance_sheet', 'otra_margot_',
-  'chase_', 'cepi_walk_sheet', 'cepi_actions_sheet',
-  'lale_walk_sheet', 'lale_actions_sheet', 'pinky_walk_sheet', 'pinky_actions_sheet'
+  'chase_', 'cepi_actions_sheet',
+  'lale_actions_sheet', 'pinky_actions_sheet'
 ];
 const isDeferred = (name) => name !== 'arena_margot_pacifier' && DEFERRED.some((p) => name.startsWith(p));
 // Solo texturas exclusivas de una arena o de la persecución se pueden descargar al pasar de acto.

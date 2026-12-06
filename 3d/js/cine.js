@@ -198,21 +198,27 @@ export function createCine(ctx) {
         if (phase === 'pay' && Math.abs(c.a.position.x - (X + 7.6 + c.dx)) < 0.1) { c.a.lift = Math.abs(Math.sin(t * 8 + i)) * 0.12; c.a.update(dt, 0); }
       });
       if (phase !== 'family') { H.setFacing(1); partner.setFacing(1); }
-      // BIG CHAKY mismo agarra el cochecito de Margot (pose push) y escapa rumbo a Ezeiza
+      // BIG CHAKY mismo agarra el cochecito de Margot y escapa corriendo con su tira de pasos rumbo a Ezeiza
       if (phase === 'grab') {
         if (!grabbed) {
           if (walk(chaky, stroller.position.x + 1.0, 9.5, dt, 'walk')) {
             grabbed = true;
-            stroller.root.visible = false;
-            chaky.setFacing(1); chaky.setPose('push');
+            stroller.setPose('cry');
+            chaky.setFacing(1); chaky.setPose(chaky.poses.walk ? 'walk' : 'push');
             ctx.audio?.sfx('roar');
             say(chaky, '¡Jua! ¡A Ezeiza!', '#ff9b8a');
           }
         } else {
-          chaky.setFacing(1); chaky.setPose('push');
+          chaky.setFacing(1);
+          chaky.setPose(chaky.poses.walk ? 'walk' : 'push');
           chaky.position.x += 9.5 * dt;
-          chaky.lift = Math.abs(Math.sin(t * 14)) * 0.08;
+          chaky.lift = chaky.poses.walk ? 0 : Math.abs(Math.sin(t * 14)) * 0.08;
           chaky.update(dt, 9.5);
+          stroller.position.x = chaky.position.x + 1.15;
+          stroller.position.z = chaky.position.z + 0.35;
+          stroller.setFacing(1);
+          stroller.lift = Math.abs(Math.sin(t * 16)) * 0.07;
+          stroller.update(dt, 0);
           if (t > 11.6) heroRun = true;
         }
       }

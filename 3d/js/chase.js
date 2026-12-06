@@ -836,7 +836,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       const parked = cepiPose === 'dead', k = turnT / 0.2;
       const bob = parked ? 0 : Math.abs(Math.sin(t * 9)) * 0.07 + Math.sin(t * 23) * 0.015 + (ramT > 0 ? Math.abs(Math.sin(t * 36)) * 0.22 : 0);
       if (TH.chaserFrames && !parked) {
-        const frame = Math.floor(foot ? dist * 0.58 : t * 12) % TH.chaserFrames;
+        const frame = Math.floor(foot ? (v > 0.5 ? dist * 0.58 : t * 8) : t * 12) % TH.chaserFrames;
         if (frame !== chF) { chF = frame; setTex(C, 'cust_chaser' + frame); }
       }
       const pitStart = CAMINITO.pit.from - 1;

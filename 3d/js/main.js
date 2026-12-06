@@ -424,7 +424,7 @@ function resumeAt(cp, { retry = false } = {}) {
 }
 game.resumeAt = resumeAt;
 
-function startRun(heroId, withIntro = false, { keepCheckpoint = false, street = false } = {}) {
+function startRun(heroId, withIntro = false, { keepCheckpoint = false, street = false, deferRender = false } = {}) {
   if (!keepCheckpoint) clearCheckpoint();
   game.heroId = heroId;
   audio.setHero?.(heroId);
@@ -443,14 +443,15 @@ function startRun(heroId, withIntro = false, { keepCheckpoint = false, street = 
   $('#hud').classList.remove('hidden');
   $('#hud-name').textContent = HERO_CFG[heroId].name;
   $('#hud-portrait').style.backgroundImage = `url(${assets.url(HERO_CFG[heroId].poses.idle.tex)})`;
-  if (TOUCH) $('#touch').classList.remove('hidden');
+  if (TOUCH && !deferRender) $('#touch').classList.remove('hidden');
   updateCamera(0, true);
   resize();
   clearBanners();
   $('#boss-bar').classList.add('hidden');
   // Acto 1: Intro → Calle porteña (Buenos Aires) → BIG CHAKY en Ezeiza
-  audio.music(withIntro ? 'intro' : 'ba', { fade: 0 });
-  if (withIntro) { game.state = 'intro'; game.story.startIntro(game.hero, heroId, 'intro'); }
+  if (!deferRender) audio.music(withIntro ? 'intro' : 'ba', { fade: 0 });
+  if (deferRender) { game.state = 'curtain'; }
+  else if (withIntro) { game.state = 'intro'; game.story.startIntro(game.hero, heroId, 'intro'); }
   else {
     game.state = 'playing';
     if (!keepCheckpoint && !street) saveCheckpoint('calle');
@@ -495,6 +496,7 @@ function startChaseRun(theme = 'byd') {
   const toUnload = { byd: ['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet'], caminito: [], paris: ['arena_cepi_'], campo: ['arena_lale_'] }[theme] || [];
   curtain(() => {
     if (toUnload.length) assets.unload?.(toUnload);
+    if (TOUCH) $('#touch').classList.remove('hidden');
     game.chase.start(theme);
   }, { label: theme === 'byd' ? CHECKPOINTS.acto2.label : CHECKPOINTS[cpId].label, wait: assets.ensure(['chase_', ...extra]) });
 }
@@ -522,9 +524,9 @@ function startBydLevel() {
   audio.music('byd', { fade: 0.3 });
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
   const wait = assets.ensure(['chase_', 'cepi_actions_sheet', heroBack]);
-  if (assets.has('chase_cepi_dead') && assets.has(heroBack + 'idle')) { game.bonus.start(); return; }
+  if (assets.has('chase_cepi_dead') && assets.has(heroBack + 'idle')) { if (TOUCH) $('#touch').classList.remove('hidden'); game.bonus.start(); return; }
   game.state = 'curtain';
-  continueTransition(wait, () => game.bonus.start());
+  continueTransition(wait, () => { if (TOUCH) $('#touch').classList.remove('hidden'); game.bonus.start(); });
 }
 game.startBydLevel = startBydLevel;
 // Monta el iframe del minijuego sobre una cortina oscura y lo muestra recién cuando cargó (evita ver la calle/héroe un instante)
@@ -817,7 +819,7 @@ function spawnBoss({ instant = false, retry = false } = {}) {
   healBeforeBoss(instant);
   const wait = Promise.all([
     assets.ensure(['arena_chaky_dance_', 'arena_fondo', 'margot_sheet']), // solo el traje violeta de baile (sin sprites naranjas)
-    Promise.allSettled(['arena_aeropuerto_fondo', 'douge_dance_sheet', 'marine_dance_sheet'].map(name => assets.ensure(name)))
+    Promise.allSettled(['arena_aeropuerto_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'arena_margot_cheer_a'].map(name => assets.ensure(name)))
   ]);
   game.ctx.audio?.music('disco', { fade: instant ? 0 : 0.3 });
   if (!game.checkpoint || game.checkpoint.id !== 'chaky') saveCheckpoint('chaky');
@@ -1054,7 +1056,8 @@ game.debug = DEBUG;
 game.contextLost = false;
 function quickTest(heroId, id) {
   const q = QUICK_TESTS[id];
-  startRun(heroId, false, { street: true });
+  const deferRender = !!(q.run || q.stage === 'galpon');
+  startRun(heroId, false, { street: true, deferRender });
   if (q.stage) game.setStage(q.stage);
   if (q.run) q.run();
   if (q.bossHp) {
@@ -1212,6 +1215,13 @@ function frameStep(now) {
         return;
       }
     }
+  }
+  if (game.state === 'curtain' || game.state === 'interlude') {
+    // Evita que aparezca un destello de la calle (Caminito/París) mientras carga un jefe o minijuego
+    renderer.setClearColor(0x100a1e, 1);
+    renderer.clear();
+    requestAnimationFrame(frame);
+    return;
   }
   if (game.state === 'playing') {
     const t0 = performance.now();
