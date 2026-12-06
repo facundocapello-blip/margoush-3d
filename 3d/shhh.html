@@ -1,14 +1,66 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Shhh… Margot duerme · MARGOUSH 3D</title>
-<style>
-html,body{margin:0;height:100%;background:#0d0a1f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif}
-canvas{display:block;width:100%;height:100%}
-</style></head><body><canvas id="c"></canvas>
-<script>
-// Shhh… Margot duerme — minijuego (paso 1: puntaje local; el ranking online va en el paso 2)
-// Arte: se usan shhh_*.webp si existen en assets/; si no, dibujos provisorios (margot_sheet + código).
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#1b1442">
+  <title>Shhh… Margot duerme · MARGOUSH 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%98%B4%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { --gold:#ffd36e; --ink:#2a1a40; --sun:#ffd24a; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; height:100%; background:#0d0a1f; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; color:#fff; font-family:"Nunito",system-ui,sans-serif; }
+    canvas { display:block; width:100%; height:100%; }
+    #top { position:fixed; left:calc(12px + env(safe-area-inset-left)); right:calc(12px + env(safe-area-inset-right)); top:calc(env(safe-area-inset-top) + 10px); display:flex; gap:10px; align-items:center; z-index:15; pointer-events:none; }
+    #top > * { pointer-events:auto; }
+    #top .sp { flex:1; }
+    .pill { background:rgba(32,22,70,.92); border:3px solid var(--gold); border-radius:20px; padding:6px 14px; font-size:15px; color:#fff; text-decoration:none; font-weight:800; }
+    #btn-back { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 14px; }
+    #btn-back[hidden] { display:none; }
+    #lang { background:rgba(32,22,70,.92); color:#fff; border:3px solid var(--gold); border-radius:14px; font:inherit; font-size:13px; padding:6px 8px; min-height:44px; }
+    .sheet { position:fixed; inset:0; background:rgba(16,10,34,.82); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px 20px; text-align:center; z-index:20; }
+    .sheet.on { display:flex; }
+    .banner { background:var(--sun); color:#3a2410; border:4px solid #3a2410; border-radius:16px; padding:6px 18px; font-size:20px; font-weight:900; transform:rotate(-2deg); box-shadow:0 5px 0 #3a2410; margin:0; }
+    .panel { display:flex; align-items:center; gap:12px; max-width:420px; }
+    .panel img { height:min(32vh,240px); width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+    .panel p { margin:0; background:#fff; color:var(--ink); border:4px solid var(--ink); border-radius:24px; padding:12px 16px; font-size:clamp(16px,4.6vw,20px); font-weight:800; line-height:1.25; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+    button.primary { border-radius:18px; font:inherit; font-size:20px; font-weight:900; padding:12px 26px; cursor:pointer; }
+    button.ghost { background:transparent; color:#fff; border:3px solid rgba(255,255,255,.65); border-radius:16px; font:inherit; font-size:15px; font-weight:800; padding:10px 18px; min-height:44px; cursor:pointer; }
+    .grade { width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:68px; font-weight:900; color:#2b1407; background:radial-gradient(circle at 35% 30%,#ffd24a,#e08a1f); border:6px solid #fff; box-shadow:0 8px 0 #7a4a08; }
+    .grade[data-g="C"], .grade[data-g="D"] { color:#fff; background:radial-gradient(circle at 35% 30%,#5d6b87,#394359); box-shadow:0 8px 0 #1f2533; }
+    .big2 { font-size:clamp(20px,5.8vw,26px); font-weight:800; margin:0; max-width:360px; line-height:1.25; }
+    .sub { margin:0; font-size:16px; font-weight:700; opacity:.95; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;900&display=swap">
+  <link rel="stylesheet" href="css/minigames.css?v=57a778768b">
+</head>
+<body>
+<div id="top">
+  <a id="btn-back" class="pill" href="./index.html" aria-label="Volver">‹ Volver</a>
+  <span class="sp"></span>
+  <select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
+</div>
+<canvas id="c"></canvas>
+
+<section class="sheet" id="card">
+  <span class="banner" id="cd-kicker"></span>
+  <div class="panel"><img src="assets/arena_facu_idle.webp" alt="Facu" draggable="false"><p id="cd-line"></p></div>
+  <div class="row"><button class="primary" id="cd-go" type="button"></button><button class="ghost" id="cd-skip" type="button"></button></div>
+</section>
+
+<section class="sheet" id="result">
+  <div class="grade" id="r-grade" data-g="S">S</div>
+  <p class="big2" id="r-line"></p>
+  <p class="sub" id="r-score"></p>
+  <div class="row"><button class="primary" id="r-rescue" type="button"></button></div>
+</section>
+
+<script type="module">
+import { BOSS_LINES, interludeReward } from './js/interlude.js';
+
+// Shhh… Margot duerme — minijuego de equilibrio + modo interludio (?interludio=facu)
 const CFG = {
   gravity: 1.1,      // [inestabilidad] cuánto se va de lado sola
   control: 5.2,      // [fuerza del dedo]
@@ -22,10 +74,39 @@ const CFG = {
   kick: 2.6,         // [empujón de cada ruido]
   pointsPerSec: 10
 };
-// Ajuste rápido sin editar código: ?gravity=1.5&kick=3 (usa los nombres de CFG)
-new URLSearchParams(location.search).forEach((v, k) => { if (k in CFG && isFinite(+v)) CFG[k] = +v; });
+const GOAL_SECS = 25;
+const params = new URLSearchParams(location.search);
+params.forEach((v, k) => { if (k in CFG && isFinite(+v)) CFG[k] = +v; });
+const interlude = params.get('interludio') === 'facu';
+let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
+
+const TX = {
+  es: {
+    back: '‹ Volver', titleTop: 'Shhh…', titleSub: 'Margot duerme', tap: 'TOCÁ PARA JUGAR',
+    best: b => 'Tu mejor: ' + b, drag: 'Arrastrá el dedo para compensar',
+    sleep: '😴 Sueño', paci: '🍼 Chupete', pts: p => 'PUNTOS ' + p, left: s => '⏱ ' + s + 's',
+    woke: '¡SE DESPERTÓ!', dropped: '¡SE CAYÓ EL CHUPETE!', asleep: '¡SIGUE DORMIDA!',
+    rank: '🏆 RANKING', empty: 'Todavía no hay puntajes', place: (r, rec) => 'Puesto #' + r + (rec ? ' 👑 ¡NUEVO RÉCORD!' : ''),
+    save: 'Tocá para guardar tu nombre', askName: 'Tu nombre para el ranking:', anon: 'Anónimo',
+    survived: (s, p) => s + 's dormida · ' + p + ' pts'
+  },
+  fr: {
+    back: '‹ Retour', titleTop: 'Chut…', titleSub: 'Margot dort', tap: 'TOUCHE POUR JOUER',
+    best: b => 'Ton record : ' + b, drag: 'Glisse le doigt pour compenser',
+    sleep: '😴 Sommeil', paci: '🍼 Tétine', pts: p => 'POINTS ' + p, left: s => '⏱ ' + s + 's',
+    woke: 'ELLE S’EST RÉVEILLÉE !', dropped: 'LA TÉTINE EST TOMBÉE !', asleep: 'TOUJOURS ENDORMIE !',
+    rank: '🏆 CLASSEMENT', empty: 'Aucun score pour l’instant', place: (r, rec) => 'Rang #' + r + (rec ? ' 👑 NOUVEAU RECORD !' : ''),
+    save: 'Touche pour enregistrer ton nom', askName: 'Ton nom pour le classement :', anon: 'Anonyme',
+    survived: (s, p) => s + 's endormie · ' + p + ' pts'
+  }
+};
+const T = () => TX[lang];
+
+const $ = id => document.getElementById(id);
+if (interlude || window.parent !== window) $('btn-back').hidden = true;
+
 const KEY = 'shhh_scores';
-const cv = document.getElementById('c'), g = cv.getContext('2d');
+const cv = $('c'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', resize); resize();
@@ -34,8 +115,7 @@ const img = {};
 function load(name, files) {
   return new Promise(res => { let i = 0; const next = () => { if (i >= files.length) return res(); const im = new Image(); im.onload = () => { img[name] = im; res(); }; im.onerror = next; im.src = 'assets/' + files[i++]; }; next(); });
 }
-// Cuando estén listos los dibujos nuevos, agregar su nombre acá (así no se piden archivos que no existen):
-const ART = []; // 'fondo', 'margot_sheet', 'margot_llora'
+const ART = [];
 const has = n => ART.includes(n);
 const ready = Promise.all([
   load('bg', has('fondo') ? ['shhh_fondo.webp'] : []),
@@ -43,7 +123,6 @@ const ready = Promise.all([
   load('cry', has('margot_llora') ? ['shhh_margot_llora.webp'] : [])
 ]);
 
-// ---- Audio mínimo (arranca con el primer toque) ----
 let ac;
 function beep(f, d, type = 'sine', v = 0.12, f2) {
   try {
@@ -56,13 +135,64 @@ function beep(f, d, type = 'sine', v = 0.12, f2) {
 }
 const SFX = { warn: () => beep(880, 0.12, 'square', 0.06), hit: () => beep(120, 0.25, 'sawtooth', 0.15, 60), cry: () => beep(900, 0.7, 'triangle', 0.15, 400), pop: () => beep(500, 0.08, 'sine', 0.1, 900) };
 
-// ---- Estado ----
 const NOISES = [['🐕', 'GUAU'], ['🏍️', 'BRRUM'], ['🥁', 'BUM BUM'], ['📱', 'RIIING'], ['😈', 'JUA JUA']];
-let S, input = 0, ptr = null, best = 0, board = [];
+let S = { t: 0, th: 0, w: 0, slip: 0, score: 0, ev: [], next: 3, hit: 0, shake: 0, flash: 0 };
+let input = 0, ptr = null, best = 0, board = [];
 try { board = JSON.parse(localStorage.getItem(KEY) || '[]'); best = board.reduce((m, r) => Math.max(m, r.score), 0); } catch (_) {}
-let mode = 'menu', lastName = '', lastScore = 0, lastRank = 0, endAt = 0;
+let mode = interlude ? 'card' : 'menu', lastName = '', lastScore = 0, lastRank = 0, endAt = 0, lastGrade = 'C';
+
+function gradeForTime(secs) {
+  if (secs >= GOAL_SECS) return 'S';
+  if (secs >= 18) return 'A';
+  if (secs >= 12) return 'B';
+  if (secs >= 6) return 'C';
+  return 'D';
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('lang').value = lang;
+  $('btn-back').textContent = T().back;
+  const B = BOSS_LINES.facu;
+  $('cd-kicker').textContent = B.card.kicker[lang];
+  $('cd-line').textContent = B.card.line[lang];
+  $('cd-go').textContent = B.card.go[lang];
+  $('cd-skip').textContent = B.card.skip[lang];
+  $('r-rescue').textContent = B.back[lang];
+  if (mode === 'result') fillResult();
+}
+
+function showInterludeCard() {
+  mode = 'card';
+  $('card').classList.add('on');
+  $('result').classList.remove('on');
+}
+
+function fillResult() {
+  const B = BOSS_LINES.facu;
+  const key = interludeReward(lastGrade, false).key;
+  $('r-grade').textContent = lastGrade;
+  $('r-grade').dataset.g = lastGrade;
+  $('r-line').textContent = B.results[key][lang];
+  $('r-score').textContent = T().survived(Math.min(GOAL_SECS, Math.round(S.t)), lastScore);
+}
+
+function completeInterlude(won = false) {
+  if (mode === 'result') return;
+  mode = 'result';
+  endAt = performance.now();
+  lastScore = Math.round(S.score);
+  lastGrade = won ? 'S' : gradeForTime(S.t);
+  if (won) SFX.pop(); else SFX.cry();
+  fillResult();
+  $('card').classList.remove('on');
+  $('result').classList.add('on');
+  window.__shhhLast = { grade: lastGrade, score: lastScore, secs: S.t };
+}
 
 function newGame() {
+  $('card').classList.remove('on');
+  $('result').classList.remove('on');
   S = { t: 0, th: 0, w: 0, slip: 0, score: 0, ev: [], next: 3, hit: 0, shake: 0, flash: 0 };
   mode = 'play';
 }
@@ -75,7 +205,7 @@ function spawnNoise() {
 function update(dt) {
   if (mode !== 'play') return;
   S.t += dt;
-  // ruidos cada vez más seguidos
+  if (interlude && S.t >= GOAL_SECS) { S.t = GOAL_SECS; completeInterlude(true); return; }
   S.next -= dt;
   if (S.next <= 0) { spawnNoise(); if (S.t > 40 && Math.random() < 0.4) spawnNoise(); S.next = Math.max(1.6, 4.2 - S.t * 0.045) + Math.random() * 0.8; }
   let kick = 0;
@@ -83,7 +213,7 @@ function update(dt) {
   S.ev = S.ev.filter(e => e.t < CFG.warn + 0.7);
   const noise = (Math.random() - 0.5) * 2 * (CFG.noise + Math.min(S.t * 0.012, 1.2));
   const acc = CFG.gravity * S.th + noise + input * CFG.control - CFG.damp * S.w;
-  S.w += (acc) * dt + kick; // el empujón es un golpe de velocidad
+  S.w += acc * dt + kick;
   S.th += S.w * dt;
   S.hit = Math.max(0, S.hit - dt); S.shake = Math.max(0, S.shake - dt);
   const a = Math.abs(S.th);
@@ -94,6 +224,7 @@ function update(dt) {
   else if (S.slip >= 1) end('se cayó el chupete');
 }
 function end(why) {
+  if (interlude) { S.why = why; completeInterlude(false); return; }
   mode = 'over'; S.why = why; S.flash = 1; endAt = performance.now(); lastScore = Math.round(S.score); SFX.cry();
   lastRank = board.filter(r => r.score > lastScore).length + 1;
 }
@@ -104,22 +235,19 @@ function saveScore(name) {
   best = board[0].score; lastName = name; mode = 'menu';
 }
 
-// ---- Dibujo ----
 const PLANTS = ['🪴', '🌿', '🌱', '🍃', '🌵', '🪴'];
 function drawBg() {
   if (img.bg) { g.drawImage(img.bg, 0, 0, W, H); return; }
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b1442'); gr.addColorStop(1, '#3b2440');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  // ventana con luna
   g.fillStyle = '#12123a'; g.fillRect(W * 0.62, H * 0.1, W * 0.28, H * 0.2);
   g.font = Math.round(W * 0.12) + 'px serif'; g.textAlign = 'center'; g.fillText('🌙', W * 0.76, H * 0.24);
-  // alfombra y plantas
   g.fillStyle = 'rgba(255,200,140,.12)'; g.beginPath(); g.ellipse(W / 2, H * 0.86, W * 0.45, H * 0.07, 0, 0, 7); g.fill();
   const sz = Math.round(Math.min(W, H) * 0.13);
   g.font = sz + 'px serif'; g.textBaseline = 'alphabetic';
   const spots = [[0.1, 0.9, 1.3], [0.9, 0.92, 1.1], [0.2, 0.72, 0.8], [0.82, 0.7, 0.9], [0.08, 0.15, 0.8], [0.5, 0.06, 0.7], [0.3, 0.05, 0.6], [0.93, 0.5, 0.8], [0.06, 0.45, 0.7]];
   spots.forEach((s, i) => { g.font = Math.round(sz * s[2]) + 'px serif'; g.fillText(PLANTS[i % PLANTS.length], W * s[0], H * s[1]); });
-  g.fillStyle = 'rgba(255,190,110,.10)'; g.beginPath(); g.arc(W * 0.2, H * 0.3, W * 0.4, 0, 7); g.fill(); // luz del velador
+  g.fillStyle = 'rgba(255,190,110,.10)'; g.beginPath(); g.arc(W * 0.2, H * 0.3, W * 0.4, 0, 7); g.fill();
 }
 function drawMargot(cell, x, y, h, rot) {
   g.save(); g.translate(x, y); g.rotate(rot);
@@ -139,74 +267,83 @@ function bar(x, y, w, h, v, col, label) {
 function text(t, x, y, size, col = '#fff', align = 'center') {
   g.font = '800 ' + size + 'px system-ui'; g.textAlign = align; g.lineWidth = size / 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
 }
-function drawBoard(x, y, w) {
-  const rows = board.slice(0, 5); const sz = Math.max(14, Math.min(22, W * 0.045));
-  text('🏆 RANKING', x, y, sz * 1.2, '#ffe08a');
+function drawBoard(x, y) {
+  const rows = board.slice(0, 5), sz = Math.max(14, Math.min(22, W * 0.045));
+  text(T().rank, x, y, sz * 1.2, '#ffe08a');
   rows.forEach((r, i) => {
     const me = r.nick === lastName && r.score === lastScore;
     text((i === 0 ? '👑 ' : (i + 1) + '. ') + r.nick + '  ' + r.score, x, y + (i + 1.4) * sz * 1.35, sz * (i === 0 ? 1.15 : 1), i === 0 ? '#ffd23f' : (me ? '#7dffb0' : '#fff'));
   });
-  if (!rows.length) text('Todavía no hay puntajes', x, y + sz * 2, sz, '#ccc');
+  if (!rows.length) text(T().empty, x, y + sz * 2, sz, '#ccc');
 }
 function frame() {
-  const m = Math.min(W, H * 0.62);
   drawBg();
   const cx = W / 2, floor = H * 0.72, mh = Math.min(H * 0.42, W * 0.8);
-  if (mode === 'play' || mode === 'over') {
+  if (mode === 'play' || mode === 'over' || mode === 'result') {
     const th = S.th, a = Math.abs(th);
     const sx = S.shake > 0 ? (Math.random() - 0.5) * 8 : 0;
-    // cuna
     g.fillStyle = '#7b4b2a'; g.fillRect(cx - mh * 0.55 + sx, floor, mh * 1.1, mh * 0.12);
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx - mh * 0.55 + sx, floor + mh * 0.1, mh * 1.1, mh * 0.03);
     const cell = mode === 'over' ? 2 : 1;
     drawMargot(cell, cx + sx + th * mh * 0.18, floor, mh, th * 0.45);
-    // chupete que se resbala
     const slipV = S.slip;
     if (mode === 'play' || S.why !== 'se cayó el chupete') { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; g.fillText('🍼', cx + sx + th * mh * 0.18 + th * 30, floor - mh * (0.45 - slipV * 0.2)); }
     else { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; const dt = (performance.now() - endAt) / 1000; g.fillText('🍼', cx + 20, floor - mh * 0.25 + dt * dt * mh * 1.5); }
-    // avisos de ruido
     S.ev.forEach((e, i) => {
-      if (e.t < CFG.warn) { const k = 0.6 + 0.4 * Math.abs(Math.sin(e.t * 12)); g.globalAlpha = k; text('❗' + e.em, e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.32 + i * 56, Math.min(W * 0.14, 56)); text(e.dir < 0 ? '⬅' : '➡', e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.32 + i * 56 + 40, 30, '#ffdd55'); g.globalAlpha = 1; }
-      else { text(e.tx + '!', W / 2, H * 0.2 + i * 50, Math.min(W * 0.12, 54), '#ff7a7a'); }
+      if (e.t < CFG.warn) { const k = 0.6 + 0.4 * Math.abs(Math.sin(e.t * 12)); g.globalAlpha = k; text('❗' + e.em, e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.34 + i * 56, Math.min(W * 0.14, 56)); text(e.dir < 0 ? '⬅' : '➡', e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.34 + i * 56 + 40, 30, '#ffdd55'); g.globalAlpha = 1; }
+      else { text(e.tx + '!', W / 2, H * 0.22 + i * 50, Math.min(W * 0.12, 54), '#ff7a7a'); }
     });
-    // HUD
-    const bw = Math.min(W * 0.8, 380), bx = (W - bw) / 2, by = H * 0.04 + 6;
-    text('PUNTOS ' + Math.round(S.score), W / 2, by + 24, Math.min(36, W * 0.08), '#fff');
-    bar(bx, by + 40, bw, 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), '😴 Sueño');
-    bar(bx, by + 66, bw, 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', '🍼 Chupete');
+    const bw = Math.min(W * 0.8, 380), bx = (W - bw) / 2, by = H * 0.08 + 16;
+    const topLabel = interlude ? T().left(Math.max(0, Math.ceil(GOAL_SECS - S.t))) : T().pts(Math.round(S.score));
+    text(topLabel, W / 2, by + 24, Math.min(34, W * 0.078), interlude ? '#ffd24a' : '#fff');
+    bar(bx, by + 40, bw, 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), T().sleep);
+    bar(bx, by + 66, bw, 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', T().paci);
     if (mode === 'play') {
-      // marcador de dedo
       g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, H * 0.93); g.lineTo(W * 0.9, H * 0.93); g.stroke();
       g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(W / 2 + input * W * 0.4, H * 0.93, 14, 0, 7); g.fill();
-      if (S.t < 6) text('Arrastrá el dedo para compensar', W / 2, H * 0.89, Math.min(22, W * 0.05), '#fff');
+      if (S.t < 6) text(T().drag, W / 2, H * 0.89, Math.min(22, W * 0.05), '#fff');
     }
     if (S.hit > 0) { g.fillStyle = 'rgba(255,255,255,' + S.hit * 0.35 + ')'; g.fillRect(0, 0, W, H); }
     if (mode === 'over') {
       g.fillStyle = 'rgba(10,0,20,.62)'; g.fillRect(0, 0, W, H);
-      text('¡' + (S.why === 'se despertó' ? 'SE DESPERTÓ!' : 'SE CAYÓ EL CHUPETE!'), W / 2, H * 0.2, Math.min(W * 0.1, 46), '#ff7a7a');
-      text(lastScore + ' pts', W / 2, H * 0.29, Math.min(W * 0.14, 64), '#ffd23f');
-      text('Puesto #' + lastRank + (lastRank === 1 ? ' 👑 ¡NUEVO RÉCORD!' : ''), W / 2, H * 0.35, Math.min(W * 0.06, 26), '#7dffb0');
-      text('Tocá para guardar tu nombre', W / 2, H * 0.9, Math.min(W * 0.055, 24), '#fff');
+      text(S.why === 'se despertó' ? T().woke : T().dropped, W / 2, H * 0.22, Math.min(W * 0.095, 44), '#ff7a7a');
+      text(lastScore + ' pts', W / 2, H * 0.31, Math.min(W * 0.14, 64), '#ffd23f');
+      text(T().place(lastRank, lastRank === 1), W / 2, H * 0.37, Math.min(W * 0.06, 26), '#7dffb0');
+      text(T().save, W / 2, H * 0.9, Math.min(W * 0.055, 24), '#fff');
     }
   } else {
-    text('Shhh…', W / 2, H * 0.17, Math.min(W * 0.18, 84), '#ffe08a');
-    text('Margot duerme', W / 2, H * 0.17 + Math.min(W * 0.12, 60), Math.min(W * 0.11, 52), '#fff');
-    drawMargot(0 === 0 ? 1 : 1, W / 2, H * 0.62, Math.min(H * 0.3, W * 0.7), Math.sin(performance.now() / 900) * 0.08);
-    drawBoard(W / 2, H * 0.68, W);
-    const pulse = 1 + Math.sin(performance.now() / 300) * 0.04;
-    g.save(); g.translate(W / 2, H * 0.92); g.scale(pulse, pulse); text('TOCÁ PARA JUGAR', 0, 0, Math.min(W * 0.075, 34), '#7dffb0'); g.restore();
-    if (best) text('Tu mejor: ' + best, W / 2, H * 0.31 + Math.min(W * 0.12, 60), Math.min(W * 0.05, 22), '#ffd23f');
+    text(T().titleTop, W / 2, H * 0.19, Math.min(W * 0.16, 78), '#ffe08a');
+    text(T().titleSub, W / 2, H * 0.19 + Math.min(W * 0.11, 56), Math.min(W * 0.1, 48), '#fff');
+    drawMargot(1, W / 2, H * 0.62, Math.min(H * 0.3, W * 0.7), Math.sin(performance.now() / 900) * 0.08);
+    if (mode === 'menu') {
+      drawBoard(W / 2, H * 0.68);
+      const pulse = 1 + Math.sin(performance.now() / 300) * 0.04;
+      g.save(); g.translate(W / 2, H * 0.92); g.scale(pulse, pulse); text(T().tap, 0, 0, Math.min(W * 0.075, 34), '#7dffb0'); g.restore();
+      if (best) text(T().best(best), W / 2, H * 0.33 + Math.min(W * 0.11, 56), Math.min(W * 0.05, 22), '#ffd23f');
+    }
   }
 }
 
-// ---- Entrada: arrastrar horizontal ----
+function send(skipped) {
+  const m = skipped
+    ? { type: 'om:result', grade: 'C', score: 0, skipped: true }
+    : { type: 'om:result', grade: lastGrade, score: lastScore, skipped: false };
+  window.__shhhMsg = m;
+  try { window.parent.postMessage(m, '*'); } catch (_) {}
+}
+
+$('cd-go').addEventListener('click', newGame);
+$('cd-skip').addEventListener('click', () => send(true));
+$('r-rescue').addEventListener('click', () => send(false));
+$('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
+
 function setInput(px) { input = Math.max(-1, Math.min(1, (px - W / 2) / (W * 0.4))); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume();
   if (mode === 'menu') { newGame(); setInput(e.clientX); ptr = e.pointerId; input = 0; }
   else if (mode === 'over' && performance.now() - endAt > 700) {
-    let n = (prompt('Tu nombre para el ranking:', lastName || '') || '').trim().slice(0, 16);
-    if (!n) n = lastName || 'Anónimo'; saveScore(n);
+    let n = (prompt(T().askName, lastName || '') || '').trim().slice(0, 16);
+    if (!n) n = lastName || T().anon; saveScore(n);
   } else if (mode === 'play') { ptr = e.pointerId; setInput(e.clientX); }
 });
 cv.addEventListener('pointermove', e => { if (mode === 'play' && (ptr === e.pointerId || e.pointerType === 'mouse' && e.buttons)) { e.preventDefault(); setInput(e.clientX); } });
@@ -215,8 +352,12 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', e => { if (mode === 'play') { if (e.key === 'ArrowLeft') input = -1; if (e.key === 'ArrowRight') input = 1; } else if (e.key === ' ' || e.key === 'Enter') { if (mode === 'menu') newGame(); } });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') input = 0; });
 
+applyLang();
+if (interlude) showInterludeCard();
+
 let last = performance.now();
 ready.then(() => { (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt); frame(); requestAnimationFrame(loop); })(last); });
-// ganchos para pruebas automáticas
-window.__shhh = { get s() { return S; }, get mode() { return mode; }, setInput: v => { input = v; }, start: newGame };
-</script></body></html>
+window.__shhh = { get s() { return S; }, get mode() { return mode; }, setInput: v => { input = v; }, start: newGame, finish: (won = true) => completeInterlude(won) };
+</script>
+</body>
+</html>

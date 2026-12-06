@@ -231,7 +231,9 @@ test('H-6: continuidad de los 5 actos, Margot en cada traspaso, checkpoint facu,
   // 3) Checkpoint facu definido y soportado en resumeAt()
   assert.match(main, /facu:\s*\{\s*label:\s*'ACTO 5/);
   const resumeSrc = main.slice(main.indexOf('function resumeAt('), main.indexOf('game.resumeAt ='));
-  assert.match(resumeSrc, /if \(id === 'facu'\)[\s\S]*?spawnFacu\(\)/);
+  assert.match(resumeSrc, /if \(id === 'facu'\)[\s\S]*?spawnFacu\(/);
+  assert.match(main, /if \(kind === 'post_pinky'\) \{\s*openInterlude\('facu'/);
+  assert.match(main, /saveCheckpoint\('facu',\s*hp\)/);
 
   // 4) La foto final (CREW) incluye a toda la banda: Pinky, Lale, Cepi, Chaky y Facu
   const crewSrc = story.slice(story.indexOf('const CREW = ['), story.indexOf('];', story.indexOf('const CREW = [')));

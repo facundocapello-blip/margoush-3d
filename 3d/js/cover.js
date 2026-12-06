@@ -109,6 +109,7 @@ const TEMPLATES = {
           <a class="ph-item" href="torre-medialunas.html"><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
           <a class="ph-item" href="crayones.html"><span><b>Crayones en París</b><small>Dibujo · París</small></span></a>
           <a class="ph-item" href="cuadra-caja.html"><span><b>Cuadrá la caja</b><small>Cuentas · Pinky</small></span></a>
+          <a class="ph-item" href="shhh.html"><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
         </div>
       </div>
     </dialog>`,

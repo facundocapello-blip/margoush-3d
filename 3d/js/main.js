@@ -413,7 +413,7 @@ function resumeAt(cp, { retry = false } = {}) {
     clearWavesBefore(WAVES.length);
     p.set(GALPON_X + 8, 0, 0);
     updateCamera(0, true);
-    spawnFacu();
+    spawnFacu({ hp: cp.bossHp ?? null });
     return;
   }
   // pinky (jefe final)
@@ -471,7 +471,7 @@ function endIntro() {
   if (kind === 'pre_lale') { openInterlude('lale', hp => spawnLale({ hp })); return; }
   if (kind === 'post_lale') { enterAct4Street(); return; }
   if (kind === 'pre_pinky') { openInterlude('pinky', hp => spawnPinky({ hp })); return; }
-  if (kind === 'post_pinky') { spawnFacu(); return; }
+  if (kind === 'post_pinky') { openInterlude('facu', hp => spawnFacu({ hp })); return; }
   const { actor } = game.hero;
   actor.position.set(LEVELS[0].start, 0, 0.5);
   actor.setFacing(1);
@@ -553,7 +553,7 @@ function openInterlude(boss, done) {
   const frame = document.createElement('iframe');
   frame.id = 'interlude-frame';
   frame.setAttribute('allow', 'autoplay');
-  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : boss === 'pinky' ? 'crayones.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
+  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : boss === 'pinky' ? 'crayones.html' : boss === 'facu' ? 'shhh.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
   const onMsg = (ev) => {
     if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'om:result') return;
     removeEventListener('message', onMsg);
@@ -924,7 +924,7 @@ function spawnFacu({ instant = false, hp = null } = {}) {
     if (hp != null) { game.arenaFacu.logic._setHp(hp); game.arenaFacu.syncBar?.(); }
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'facu') saveCheckpoint('facu');
+  if (game.checkpoint?.id !== 'facu') saveCheckpoint('facu', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.facu.label, wait });
 }
@@ -1027,6 +1027,7 @@ const QUICK_TESTS = {
   'interludio-cepi': { run: () => openInterlude('cepi', hp => spawnCepi({ instant: true, hp })) },
   'interludio-lale': { run: () => openInterlude('lale', hp => spawnLale({ instant: true, hp })) },
   'interludio-pinky': { run: () => openInterlude('pinky', hp => spawnPinky({ instant: true, hp })) },
+  'interludio-facu': { run: () => openInterlude('facu', hp => spawnFacu({ instant: true, hp })) },
   'cepi-duelo': { run: () => spawnCepi({ instant: true, hp: 20 }) },
   'cepi-carton': { run: () => spawnCepi({ instant: true, hp: 10 }) },
   lale: { run: () => spawnLale({ instant: true }) },

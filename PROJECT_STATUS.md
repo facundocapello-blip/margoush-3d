@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-06 · Meta clara en Pinky, 4.º interludio (Facu/Shhh), ritmo y coherencia de cinemáticas y ZIP de tiras faltantes
+- **Pinky (`3d/cuadra-caja.html`):** separada visualmente la puntuación (`★ N`) del objetivo de ronda (`🎯 ARMAR $64 (Mayor: $X)`), con texto explícito de las 3 rondas progresivas (`$64` → `$128` → `$256`) y avance automático inmediato al armar el billete meta.
+- **4.º interludio antes de Facu (`3d/js/interlude.js`, `3d/shhh.html`, `3d/js/main.js`, `3d/js/cover.js`, `tools/stamp_versions.mjs`):** `shhh.html` suma modo `?interludio=facu&lang=es|fr` (tarjeta «Mientras tanto…» con Facu, cuenta regresiva de 25 s para nota S, pantalla de resultado y `om:result`), conectado tras `post_pinky` con ventaja guardada en el checkpoint `facu`, atajo `?probar=interludio-facu` y acceso directo en Desafíos.
+- **Cinemáticas con ritmo legible y coherencia narrativa (`3d/js/cine.js`, `3d/js/i18n.js`):** extendidas las 8 escenas entre actos de `4.6–5.6 s` a `8.2–9.8 s` (e `intro` de `15.6 s` a `19.2 s`) con subtítulos más espaciados y `SALTAR ⏭` siempre activo; corregida `pre_pinky` para reflejar el desafío de cuadrar la caja en el Galpón (eliminando el texto viejo de autos y «duelo final») y sumadas las traducciones FR.
+- **Arte faltante (`margoush_tiras_faltantes.zip`, local sin commitear):** 6 carpetas con referencia `.webp` + `PROMPT.txt` (autos de Douge, Marine y Cepi, caminata de Facu, y remates de Margot con pelota y mamadera).
+- QA: `node tools/stamp_versions.mjs`, `npm test` **208/208** (0 fallos), verificación visual y funcional en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) en `cuadra-caja.html`, `shhh.html?interludio=facu` y `?probar=interludio-facu` → `arena-facu` con 0 errores de consola. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `bda67db`).
+
 ## 2026-12-06 · Hoja más baja en Crayones, elección de héroe en portada y círculos centrados en Desafíos
 - **Crayones (`3d/crayones.html`):** bajados `#title`, `#row2` y `#paperwrap` (`top: 174px` + `.tape` más fina) para separar la hoja de la barra superior y del medidor en vertical y horizontal.
 - **Elección de héroe en portada (`3d/js/cover.js`, `3d/css/game.css`, `3d/js/main.js`):** selector táctil Douge / Marine integrado en `.ph-dock` sobre `¡JUGAR!` (guardado en `localStorage`); tanto `¡JUGAR!` como los atajos de jefes en Desafíos arrancan directo con el héroe elegido sin pasar por `#screen-select`.

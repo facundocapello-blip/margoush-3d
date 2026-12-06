@@ -163,38 +163,38 @@ export function createCine(ctx) {
     let phase = 'family', heroRun = false;
     const ev = [
       { at: 0, run: () => { ui.show(); ui.caption('LE CONCEPT', 'Domingo en Buenos Aires'); ctx.audio?.sfx('bell'); } },
-      { at: 1.2, run: () => { ui.sub(other === 'douge' ? 'DOUGE' : 'MARINE', '¡Qué lindo domingo, Margot!'); } },
-      { at: 2.3, run: () => { ui.caption(''); ui.sub('MARGOT', '¡Ajó, ajó!'); ctx.audio?.sfx('pickup'); } },
-      { at: 3.4, run: () => { phase = 'chaky'; ui.sub(''); ctx.audio?.sfx('roar'); } },
-      { at: 4.6, run: () => { ui.sub('BIG CHAKY', '¡Esa bebé va a ser mía! ¡Jua, jua, jua!'); fx.shake?.(0.25, 0.3); ctx.audio?.sfx('laugh'); chaky.setPose('arms'); } },
-      { at: 6.6, run: () => { phase = 'pay'; ui.sub('BIG CHAKY', '¡Les pago lo que quieran! ¡Tráiganmela!'); } },
-      { at: 7.2, run: () => { chaky.setPose('strike'); say(crew[0].a, '💵 ¡Cheque al día!', '#ffe08a', 19, 3.0); ctx.audio?.sfx('coin'); } },
-      { at: 8.0, run: () => { chaky.setPose('strike'); say(crew[1].a, '🧈 ¡Manteca de por vida!', '#ffe08a', 19, 3.6); ctx.audio?.sfx('coin'); } },
-      { at: 8.8, run: () => { chaky.setPose('strike'); say(cepi, '🔌 ¡Un cargador para mi BYD!', '#ffe08a', 19, 3.0); ctx.audio?.sfx('coin'); } },
-      { at: 9.8, run: () => { phase = 'grab'; ui.sub('BIG CHAKY', '¡Cepi, teneme el BYD listo en el hangar!'); chaky.setPose('arms'); } },
-      { at: 11.5, run: () => { ui.sub('MARGOT', cry); } },
-      { at: 13.6, run: () => { ui.sub(''); ui.caption('¡BIG CHAKY SE LLEVÓ A MARGOT!', '¡Cruzá Buenos Aires rumbo al aeropuerto!'); ctx.audio?.sfx('engine'); } }
+      { at: 1.4, run: () => { ui.sub(other === 'douge' ? 'DOUGE' : 'MARINE', '¡Qué lindo domingo, Margot!'); } },
+      { at: 2.7, run: () => { ui.caption(''); ui.sub('MARGOT', '¡Ajó, ajó!'); ctx.audio?.sfx('pickup'); } },
+      { at: 4.0, run: () => { phase = 'chaky'; ui.sub(''); ctx.audio?.sfx('roar'); } },
+      { at: 5.5, run: () => { ui.sub('BIG CHAKY', '¡Esa bebé va a ser mía! ¡Jua, jua, jua!'); fx.shake?.(0.25, 0.3); ctx.audio?.sfx('laugh'); chaky.setPose('arms'); } },
+      { at: 7.6, run: () => { phase = 'pay'; ui.sub('BIG CHAKY', '¡Les pago lo que quieran! ¡Tráiganmela!'); } },
+      { at: 8.4, run: () => { chaky.setPose('strike'); say(crew[0].a, '💵 ¡Cheque al día!', '#ffe08a', 19, 3.0); ctx.audio?.sfx('coin'); } },
+      { at: 9.5, run: () => { chaky.setPose('strike'); say(crew[1].a, '🧈 ¡Manteca de por vida!', '#ffe08a', 19, 3.6); ctx.audio?.sfx('coin'); } },
+      { at: 10.6, run: () => { chaky.setPose('strike'); say(cepi, '🔌 ¡Un cargador para mi BYD!', '#ffe08a', 19, 3.0); ctx.audio?.sfx('coin'); } },
+      { at: 12.2, run: () => { phase = 'grab'; ui.sub('BIG CHAKY', '¡Cepi, teneme el BYD listo en el hangar!'); chaky.setPose('arms'); } },
+      { at: 14.4, run: () => { ui.sub('MARGOT', cry); } },
+      { at: 16.8, run: () => { ui.sub(''); ui.caption('¡BIG CHAKY SE LLEVÓ A MARGOT!', '¡Cruzá Buenos Aires rumbo al aeropuerto!'); ctx.audio?.sfx('engine'); } }
     ];
     let grabbed = false;
     const frame = (t, dt) => {
       // cámara por planos
-      if (t < 3.4) cam(S.wide, S.close, t / 3.4);
-      else if (t < 6.6) cam(S.right, S.right, 0);
-      else if (t < 9.8) cam(S.right, S.pay, (t - 6.6) / 1.2);
-      else if (t < 13.6) cam(S.grab, S.out, (t - 9.8) / 3.8);
+      if (t < 4.0) cam(S.wide, S.close, t / 4.0);
+      else if (t < 7.6) cam(S.right, S.right, 0);
+      else if (t < 12.2) cam(S.right, S.pay, (t - 7.6) / 1.4);
+      else if (t < 16.8) cam(S.grab, S.out, (t - 12.2) / 4.6);
       else cam(S.out, S.out, 1);
       // la familia
       stroller.lift = phase === 'family' ? Math.abs(Math.sin(t * 5)) * 0.05 : 0;
       if (!grabbed) stroller.update(dt, 0);
       partner.update(dt, 0);
       // BIG CHAKY y la banda entran caminando
-      if (t > 3.4 && phase !== 'grab') walk(chaky, X + 6.6, 4.2, dt);
+      if (t > 4.0 && phase !== 'grab') walk(chaky, X + 6.6, 4.2, dt);
       crew.forEach((c, i) => {
         if (phase === 'grab') {
           walk(c.a, X + 30, 8.5 + i * 0.4, dt, 'walk');
           return;
         }
-        if (t > 3.6 + i * 0.2) walk(c.a, X + 7.6 + c.dx, 4.2, dt);
+        if (t > 4.2 + i * 0.25) walk(c.a, X + 7.6 + c.dx, 4.2, dt);
         if (phase === 'pay' && Math.abs(c.a.position.x - (X + 7.6 + c.dx)) < 0.1) { c.a.lift = Math.abs(Math.sin(t * 8 + i)) * 0.12; c.a.update(dt, 0); }
       });
       if (phase !== 'family') { H.setFacing(1); partner.setFacing(1); }
@@ -219,13 +219,13 @@ export function createCine(ctx) {
           stroller.setFacing(1);
           stroller.lift = Math.abs(Math.sin(t * 16)) * 0.07;
           stroller.update(dt, 0);
-          if (t > 11.6) heroRun = true;
+          if (t > 14.6) heroRun = true;
         }
       }
       if (heroRun) { H.setFacing(1); H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 4 * dt; H.update(dt, 4); } else H.update(dt, 0);
     };
     const dispose = () => { ctx.world?.setIntroMode?.(false); game.pickups?.setTrailVisible?.(true); partner.dispose(); stroller.dispose(); chaky.dispose(); crew.forEach(c => c.a.dispose()); };
-    return timeline(ev, 15.6, frame, dispose, 'intro');
+    return timeline(ev, 19.2, frame, dispose, 'intro');
   }
 
   // ===== MINI-ESCENA 1: Fin Calle BA → Hangar VIP (Big Chaky) =====
@@ -243,21 +243,21 @@ export function createCine(ctx) {
     };
     const ev = [
       { at: 0, run: () => { ui.show(); ui.caption('Hangar VIP · Ezeiza'); ctx.audio?.sfx('bell'); } },
-      { at: 1.4, run: () => { ui.caption(''); margotGag(stroller, chaky, heroId); say(cepi, '🚗 ¡Chaky, el BYD ya está listo!', '#9fe4ff', 17, 3.0); ctx.audio?.sfx('pickup'); } },
-      { at: 2.6, run: () => { chaky.setPose('arms'); ui.sub('BIG CHAKY', '¡Es mi fiesta de despegue, en mi jet! ¡Ganame en mi pista disco!'); fx.shake?.(0.22, 0.25); ctx.audio?.sfx('laugh'); } },
-      { at: 4.8, run: () => { ui.sub(''); ctx.audio?.sfx('roar'); } }
+      { at: 2.0, run: () => { ui.caption(''); margotGag(stroller, chaky, heroId); say(cepi, '🚗 ¡Chaky, el BYD ya está listo!', '#9fe4ff', 17, 3.0); ctx.audio?.sfx('pickup'); } },
+      { at: 4.4, run: () => { chaky.setPose('arms'); ui.sub('BIG CHAKY', '¡Es mi fiesta de despegue, en mi jet! ¡Ganame en mi pista disco!'); fx.shake?.(0.22, 0.25); ctx.audio?.sfx('laugh'); } },
+      { at: 7.4, run: () => { ui.sub(''); ctx.audio?.sfx('roar'); } }
     ];
     const frame = (t, dt) => {
-      if (t < 2.2) cam(S.a, S.b, t / 2.2);
-      else cam(S.b, S.c, Math.min(1, (t - 2.2) / 2.4));
+      if (t < 3.4) cam(S.a, S.b, t / 3.4);
+      else cam(S.b, S.c, Math.min(1, (t - 3.4) / 3.4));
       walk(chaky, X + 2.8, 6.4, dt);
       cepi.update(dt, 0);
       stroller.lift = Math.abs(Math.sin(t * 9)) * 0.08;
       stroller.update(dt, 0);
-      if (t > 4.6) { H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 3.5 * dt; H.update(dt, 3.5); } else H.update(dt, 0);
+      if (t > 7.4) { H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 3.5 * dt; H.update(dt, 3.5); } else H.update(dt, 0);
     };
     const dispose = () => { stroller.dispose(); chaky.dispose(); cepi.dispose(); };
-    return timeline(ev, 5.9, frame, dispose, 'pre_chaky');
+    return timeline(ev, 9.0, frame, dispose, 'pre_chaky');
   }
 
   // ===== PASE DE POSTA 1 (EN PANTALLA): Big Chaky KO → Cepi se lleva a Margot en el BYD =====
@@ -274,13 +274,13 @@ export function createCine(ctx) {
     let grabbed = false;
     const ev = [
       { at: 0, run: () => { ui.show(); ui.sub('BIG CHAKY', '¡CEPI! ¡PLAN B! ¡LLEVATELA EN EL BYD!'); fx.shake?.(0.2, 0.22); ctx.audio?.sfx('roar'); } },
-      { at: 1.5, run: () => { ui.sub('CEPI', '¡A fondo por la 9 de Julio!'); ctx.audio?.sfx('horn'); } },
-      { at: 2.6, run: () => { margotGag(stroller, cepi, heroId); ctx.audio?.sfx('engine'); } },
-      { at: 3.4, run: () => { ui.sub(''); ui.caption('¡CEPI ESCAPA EN EL BYD!', '¡Subite a tu vehículo y alcanzalos!'); } }
+      { at: 2.4, run: () => { ui.sub('CEPI', '¡A fondo por la 9 de Julio!'); ctx.audio?.sfx('horn'); } },
+      { at: 4.8, run: () => { margotGag(stroller, cepi, heroId); ctx.audio?.sfx('engine'); } },
+      { at: 6.2, run: () => { ui.sub(''); ui.caption('¡CEPI ESCAPA EN EL BYD!', '¡Subite a tu vehículo y alcanzalos!'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.4));
-      if (t < 1.5) {
+      cam(S.a, S.b, Math.min(1, t / 5.4));
+      if (t < 2.4) {
         chaky.lean = Math.sin(t * 24) * 0.08;
         chaky.lift = Math.abs(Math.sin(t * 10)) * 0.06;
         chaky.update(dt, 0);
@@ -289,20 +289,20 @@ export function createCine(ctx) {
         walk(chaky, X + 26, 9.5, dt, 'walk');
       }
       if (!grabbed) {
-        if (walk(cepi, stroller.position.x + 0.9, 10.5, dt, 'walk')) {
+        if (walk(cepi, stroller.position.x + 0.9, 8.2, dt, 'walk')) {
           grabbed = true;
           say(cepi, '🚗 ¡Al BYD!', '#9fe4ff', 20, 3.2);
         }
         stroller.update(dt, 0);
       } else {
-        walk(cepi, X + 26, 11.5, dt, 'walk');
+        walk(cepi, X + 26, 9.5, dt, 'walk');
         stroller.position.x = cepi.position.x + 1.05; stroller.setFacing(1);
         stroller.lift = Math.abs(Math.sin(t * 14)) * 0.08; stroller.update(dt, 0);
       }
-      if (t > 2.4) { H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 5 * dt; H.update(dt, 5); } else H.update(dt, 0);
+      if (t > 4.6) { H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 5 * dt; H.update(dt, 5); } else H.update(dt, 0);
     };
     const dispose = () => { chaky.dispose(); stroller.dispose(); cepi.dispose(); };
-    return timeline(ev, 4.6, frame, dispose, 'post_chaky');
+    return timeline(ev, 8.2, frame, dispose, 'post_chaky');
   }
 
   // ===== MINI-ESCENA 2: BYD roto → Cancha de Pádel (Cepi se lleva a Margot) =====
@@ -320,14 +320,14 @@ export function createCine(ctx) {
     let furious = false;
     const ev = [
       { at: 0, run: () => { ui.show(); ui.caption('¡EL BYD QUEDÓ FUMANDO!', 'Cepi todavía lo paga en 48 cuotas'); ctx.audio?.sfx('crate'); } },
-      { at: 1.4, run: () => { ui.caption(''); furious = true; cepi.setPose('strike'); ui.sub('CEPI', '¡MI ELÉCTRICO EN 48 CUOTAS! ¡Si querés a Margot, ganame un Punto de Oro!'); fx.shake?.(0.25, 0.25); ctx.audio?.sfx('roar'); } },
-      { at: 3.4, run: () => { margotGag(stroller, cepi, heroId); say(cepi, '🎾 ¡A mi cancha!', '#9fe4ff', 20, 3.2); ctx.audio?.sfx('bell'); } },
-      { at: 4.5, run: () => { ui.sub(''); ui.caption('CLUB DE PÁDEL', '¡Devolvé el Punto de Oro para vencer a Cepi!'); ctx.audio?.sfx('whoosh'); } }
+      { at: 2.2, run: () => { ui.caption(''); furious = true; cepi.setPose('strike'); ui.sub('CEPI', '¡MI ELÉCTRICO EN 48 CUOTAS! ¡Si querés a Margot, ganame un Punto de Oro!'); fx.shake?.(0.25, 0.25); ctx.audio?.sfx('roar'); } },
+      { at: 5.2, run: () => { margotGag(stroller, cepi, heroId); say(cepi, '🎾 ¡A mi cancha!', '#9fe4ff', 20, 3.2); ctx.audio?.sfx('bell'); } },
+      { at: 6.8, run: () => { ui.sub(''); ui.caption('CLUB DE PÁDEL', '¡Devolvé el Punto de Oro para vencer a Cepi!'); ctx.audio?.sfx('whoosh'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 4.2));
-      if (furious && t > 3.2) {
-        walk(cepi, X + 18, 8.2, dt);
+      cam(S.a, S.b, Math.min(1, t / 6.2));
+      if (furious && t > 5.0) {
+        walk(cepi, X + 18, 7.2, dt);
         stroller.position.x = cepi.position.x + 1.1; stroller.setFacing(1);
         stroller.lift = Math.abs(Math.sin(t * 13)) * 0.08;
       } else {
@@ -339,7 +339,7 @@ export function createCine(ctx) {
       H.update(dt, 0);
     };
     const dispose = () => { cepi.dispose(); stroller.dispose(); };
-    return timeline(ev, 5.6, frame, dispose, 'pre_cepi');
+    return timeline(ev, 8.6, frame, dispose, 'pre_cepi');
   }
 
   // ===== PASE DE POSTA 2 (EN PANTALLA): Cepi KO → Lale se lleva a Margot a París =====
@@ -355,28 +355,31 @@ export function createCine(ctx) {
     };
     let grabbed = false;
     const ev = [
-      { at: 0, run: () => { ui.show(); ui.sub('LALE', '¡Lo vi todo desde las gradas! Chaky me presta su jet: ¡me llevo a Margot a la casa central de Le Blé, en París!'); ctx.audio?.sfx('laugh'); } },
-      { at: 2.1, run: () => { ui.sub('CEPI', '¡Fue Lale… se escapó en el jet de Chaky a Le Blé, en París!'); ctx.audio?.sfx('bell'); } },
-      { at: 3.4, run: () => { ui.sub(''); ui.caption('✈ RUMBO A PARÍS', '¡Seguí a Lale hasta la casa central de Le Blé!'); ctx.audio?.sfx('secret'); } }
+      { at: 0, run: () => { ui.show(); ui.sub('LALE', '¡Lo vi todo desde las gradas! Chaky me presta su jet…'); ctx.audio?.sfx('laugh'); } },
+      { at: 2.6, run: () => { ui.sub('LALE', '¡Me llevo a Margot a la casa central de Le Blé, en París!'); } },
+      { at: 5.2, run: () => { ui.sub('CEPI', '¡Fue Lale… se escapó en el jet de Chaky a Le Blé, en París!'); ctx.audio?.sfx('bell'); } },
+      { at: 7.2, run: () => { ui.sub(''); ui.caption('✈ RUMBO A PARÍS', '¡Seguí a Lale hasta la casa central de Le Blé!'); ctx.audio?.sfx('secret'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.4));
+      cam(S.a, S.b, Math.min(1, t / 5.4));
       cepi.update(dt, 0);
       if (!grabbed) {
-        if (walk(lale, stroller.position.x + 0.9, 10.0, dt, 'walk')) {
+        if (walk(lale, stroller.position.x + 0.9, 6.2, dt, 'walk')) {
           grabbed = true;
           say(lale, '✈ ¡Al jet de Chaky!', '#ffe08a', 20, 3.2);
         }
         stroller.update(dt, 0);
-      } else {
-        walk(lale, X + 26, 10.8, dt, 'walk');
+      } else if (t > 2.6) {
+        walk(lale, X + 26, 8.8, dt, 'walk');
         stroller.position.x = lale.position.x + 1.05; stroller.setFacing(1);
         stroller.lift = Math.abs(Math.sin(t * 14)) * 0.08; stroller.update(dt, 0);
+      } else {
+        stroller.update(dt, 0);
       }
       H.update(dt, 0);
     };
     const dispose = () => { cepi.dispose(); stroller.dispose(); lale.dispose(); };
-    return timeline(ev, 4.6, frame, dispose, 'post_cepi');
+    return timeline(ev, 8.8, frame, dispose, 'post_cepi');
   }
 
   // ===== MINI-ESCENA 3: Fin Calle París → Obrador de Le Blé (Lale) =====
@@ -392,19 +395,19 @@ export function createCine(ctx) {
     };
     const ev = [
       { at: 0, run: () => { ui.show(); ui.caption('LE BLÉ · CASA CENTRAL · PARÍS', '¡La casa de la Le Blé porteña! ¡Qué olor a manteca!'); ctx.audio?.sfx('bell'); } },
-      { at: 1.4, run: () => { ui.caption(''); ui.sub('LALE', 'Pasá, esta es la casa central de Le Blé. ¡Tengo manteca para todos!'); say(lale, '🧈 ¡Suavecito!', '#ffe08a', 20, 3.2); ctx.audio?.sfx('laugh'); } },
-      { at: 3.0, run: () => { margotGag(stroller, lale, heroId); ctx.audio?.sfx('pickup'); } },
-      { at: 4.1, run: () => { ui.sub(''); ui.caption('¡A ENHARINAR A LALE!', 'Pegale a las bolsas de harina para frenarlo'); ctx.audio?.sfx('roar'); } }
+      { at: 2.2, run: () => { ui.caption(''); ui.sub('LALE', 'Pasá, esta es la casa central de Le Blé. ¡Tengo manteca para todos!'); say(lale, '🧈 ¡Suavecito!', '#ffe08a', 20, 3.2); ctx.audio?.sfx('laugh'); } },
+      { at: 4.8, run: () => { margotGag(stroller, lale, heroId); ctx.audio?.sfx('pickup'); } },
+      { at: 6.6, run: () => { ui.sub(''); ui.caption('¡A ENHARINAR A LALE!', 'Pegale a las bolsas de harina para frenarlo'); ctx.audio?.sfx('roar'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.0));
-      walk(lale, X + 2.4, 6.5, dt);
+      cam(S.a, S.b, Math.min(1, t / 4.8));
+      walk(lale, X + 2.4, 5.5, dt);
       stroller.lift = Math.abs(Math.sin(t * 9)) * 0.08;
       stroller.update(dt, 0);
       H.update(dt, 0);
     };
     const dispose = () => { lale.dispose(); stroller.dispose(); };
-    return timeline(ev, 5.4, frame, dispose, 'pre_lale');
+    return timeline(ev, 8.6, frame, dispose, 'pre_lale');
   }
 
   // ===== PASE DE POSTA 3 (EN PANTALLA): Lale KO → Pinky traiciona por el cheque rebotado =====
@@ -421,27 +424,29 @@ export function createCine(ctx) {
     let grabbed = false;
     const ev = [
       { at: 0, run: () => { ui.show(); ui.sub('PINKY', 'Viajé en su jet cuidándole el estacionamiento a Chaky… ¡y el cheque rebotó!'); fx.shake?.(0.22, 0.25); ctx.audio?.sfx('roar'); } },
-      { at: 2.1, run: () => { ui.sub('PINKY', '¡Me llevo a Margot al Galpón hasta que paguen!'); ctx.audio?.sfx('horn'); } },
-      { at: 3.4, run: () => { ui.sub(''); ui.caption('¡PINKY TRAICIONÓ A LA BANDA!', '¡Alcanzalo pasando la Ferme LaPadite!'); ctx.audio?.sfx('bell'); } }
+      { at: 3.2, run: () => { ui.sub('PINKY', '¡Me llevo a Margot al Galpón hasta que me cuadren la caja!'); ctx.audio?.sfx('horn'); } },
+      { at: 6.0, run: () => { ui.sub(''); ui.caption('¡PINKY TRAICIONÓ A LA BANDA!', '¡Alcanzalo pasando la Ferme LaPadite!'); ctx.audio?.sfx('bell'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.4));
+      cam(S.a, S.b, Math.min(1, t / 5.4));
       lale.update(dt, 0);
       if (!grabbed) {
-        if (walk(pinky, stroller.position.x + 0.9, 10.5, dt, 'walk')) {
+        if (walk(pinky, stroller.position.x + 0.9, 6.5, dt, 'walk')) {
           grabbed = true;
           say(pinky, '💸 ¡Al Galpón!', '#ffe08a', 20, 3.2);
         }
         stroller.update(dt, 0);
-      } else {
-        walk(pinky, X + 26, 11.2, dt, 'walk');
+      } else if (t > 3.2) {
+        walk(pinky, X + 26, 9.2, dt, 'walk');
         stroller.position.x = pinky.position.x + 1.05; stroller.setFacing(1);
         stroller.lift = Math.abs(Math.sin(t * 14)) * 0.08; stroller.update(dt, 0);
+      } else {
+        stroller.update(dt, 0);
       }
       H.update(dt, 0);
     };
     const dispose = () => { lale.dispose(); stroller.dispose(); pinky.dispose(); };
-    return timeline(ev, 4.6, frame, dispose, 'post_lale');
+    return timeline(ev, 8.6, frame, dispose, 'post_lale');
   }
 
   // ===== MINI-ESCENA 4: Fin Ferme LaPadite → Galpón (Pinky Final) =====
@@ -456,20 +461,20 @@ export function createCine(ctx) {
       b: { p: [X + 1.8, 1.9, 7.0], l: [X + 2.6, 1.8, 0] }
     };
     const ev = [
-      { at: 0, run: () => { ui.show(); ui.caption('EL GALPÓN · ÚLTIMA PARADA', '¡Margot está ahí adentro!'); ctx.audio?.sfx('bell'); } },
-      { at: 1.4, run: () => { ui.caption(''); ui.sub('PINKY', '¡Acá mando yo! ¡Son dos mil por adelantado!'); fx.shake?.(0.24, 0.25); ctx.audio?.sfx('roar'); } },
-      { at: 3.1, run: () => { margotGag(stroller, pinky, heroId); say(pinky, '🚗 ¡Son 2 lucas!', '#ffe08a', 20, 3.2); ctx.audio?.sfx('horn'); } },
-      { at: 4.4, run: () => { ui.sub(''); ui.caption('¡DUELO FINAL EN EL GALPÓN!', '¡Esquivá los autos y rescatá a Margot!'); ctx.audio?.sfx('clear'); } }
+      { at: 0, run: () => { ui.show(); ui.caption('EL GALPÓN · CUENTAS PENDIENTES', '¡Margot está ahí adentro con Pinky!'); ctx.audio?.sfx('bell'); } },
+      { at: 2.2, run: () => { ui.caption(''); ui.sub('PINKY', '¡Acá nadie pasa sin cuadrar la caja! ¡Juntá los billetes y pagá la deuda!'); fx.shake?.(0.24, 0.25); ctx.audio?.sfx('roar'); } },
+      { at: 5.0, run: () => { margotGag(stroller, pinky, heroId); say(pinky, '💵 ¡A cuadrar la caja!', '#ffe08a', 20, 3.2); ctx.audio?.sfx('coin'); } },
+      { at: 6.6, run: () => { ui.sub(''); ui.caption('¡DESAFÍO DE PINKY EN EL GALPÓN!', '¡Cuadrá los billetes de las 3 rondas para seguir!'); ctx.audio?.sfx('clear'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.0));
-      walk(pinky, X + 2.2, 6.8, dt);
+      cam(S.a, S.b, Math.min(1, t / 5.0));
+      walk(pinky, X + 2.2, 5.5, dt);
       stroller.lift = Math.abs(Math.sin(t * 10)) * 0.1;
       stroller.update(dt, 0);
       H.update(dt, 0);
     };
     const dispose = () => { pinky.dispose(); stroller.dispose(); };
-    return timeline(ev, 5.6, frame, dispose, 'pre_pinky');
+    return timeline(ev, 8.6, frame, dispose, 'pre_pinky');
   }
 
   // ===== PASE DE POSTA 4 (EN PANTALLA): Pinky KO → el cheque lo firmó Facu → duelo final en la galería HENRIS =====
@@ -487,23 +492,23 @@ export function createCine(ctx) {
     let grabbed = false;
     const ev = [
       { at: 0, run: () => { ui.show(); ui.caption('EL GALPÓN · ¡PINKY CAYÓ!', ''); fx.shake?.(0.22, 0.25); ctx.audio?.sfx('roar'); } },
-      { at: 1.2, run: () => { ui.caption(''); ui.sub('PINKY', '¡Bueno, bueno! Hoy no se cobra… ¡pero mirá, el cheque lo firmó Facu!'); say(pinky, '💵 Cheque firmado: FACU', '#9fe4ff', 20, 3.2); ctx.audio?.sfx('bell'); } },
-      { at: 3.0, run: () => { ui.sub('FACU', 'Pinky nunca pensó solo… ¡Los espero en mi galería HENRIS, con Margot!'); ctx.audio?.sfx('horn'); } },
-      { at: 4.1, run: () => { margotGag(stroller, facu, heroId); } },
-      { at: 4.9, run: () => { ui.sub(''); ui.caption('¡DUELO FINAL EN LA GALERÍA HENRIS!', '¡Rescatá a Margot del cerebro de la banda!'); ctx.audio?.sfx('clear'); } }
+      { at: 1.8, run: () => { ui.caption(''); ui.sub('PINKY', '¡Bueno, bueno! Hoy no se cobra… ¡pero mirá, el cheque lo firmó Facu!'); say(pinky, '💵 Cheque firmado: FACU', '#9fe4ff', 20, 3.2); ctx.audio?.sfx('bell'); } },
+      { at: 4.8, run: () => { ui.sub('FACU', 'Pinky nunca pensó solo… ¡Los espero en mi galería HENRIS, con Margot!'); ctx.audio?.sfx('horn'); } },
+      { at: 7.2, run: () => { margotGag(stroller, facu, heroId); } },
+      { at: 8.2, run: () => { ui.sub(''); ui.caption('¡DUELO FINAL EN LA GALERÍA HENRIS!', '¡Rescatá a Margot del cerebro de la banda!'); ctx.audio?.sfx('clear'); } }
     ];
     const frame = (t, dt) => {
-      cam(S.a, S.b, Math.min(1, t / 3.4));
+      cam(S.a, S.b, Math.min(1, t / 5.4));
       pinky.update(dt, 0);
-      if (t > 2.4 && !grabbed) {
-        if (walk(facu, stroller.position.x + 0.9, 10.5, dt, 'walk')) {
+      if (t > 4.2 && !grabbed) {
+        if (walk(facu, stroller.position.x + 0.9, 8.5, dt, 'walk')) {
           grabbed = true;
           say(facu, '🎨 ¡A HENRIS!', '#ffd36e', 20, 3.2);
         }
         stroller.lift = Math.abs(Math.sin(t * 9)) * 0.06;
         stroller.update(dt, 0);
       } else if (grabbed) {
-        walk(facu, X + 22, 10.2, dt, 'walk');
+        walk(facu, X + 22, 9.0, dt, 'walk');
         stroller.position.x = facu.position.x + 1.05; stroller.setFacing(1);
         stroller.lift = Math.abs(Math.sin(t * 14)) * 0.08;
         stroller.update(dt, 0);
@@ -515,7 +520,7 @@ export function createCine(ctx) {
       H.update(dt, 0);
     };
     const dispose = () => { pinky.dispose(); stroller.dispose(); facu.dispose(); };
-    return timeline(ev, 6.2, frame, dispose, 'post_pinky');
+    return timeline(ev, 9.8, frame, dispose, 'post_pinky');
   }
 
   return {

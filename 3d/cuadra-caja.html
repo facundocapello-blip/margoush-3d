@@ -30,7 +30,7 @@
     .bar i { display:block; height:100%; transition:width .35s ease-out; }
     #debt i { width:100%; background:linear-gradient(90deg,#ff6b81,#ff9a6b); } #tm i { width:100%; background:linear-gradient(90deg,#7ee0c3,#ffd24a); transition:width .1s linear; }
     #goalrow { position:absolute; left:50%; transform:translateX(-50%); width:min(88vw,420px); display:flex; gap:10px; align-items:center; top:calc(var(--gy, 0px)); }
-    #goal { background:#fff0b8; color:#5a3200; border:4px solid #8a5a10; border-radius:16px; padding:3px 14px; font-size:clamp(18px,5.4vw,24px); white-space:nowrap; box-shadow:0 4px 0 #8a5a10; }
+    #goal { background:#fff0b8; color:#5a3200; border:4px solid #8a5a10; border-radius:16px; padding:4px 12px; font-size:clamp(14px,4.1vw,20px); white-space:nowrap; box-shadow:0 4px 0 #8a5a10; }
     #goalrow .bar { flex:1; }
     #board { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom) + 20px); width:var(--bs); height:var(--bs); background:#33245a; border:4px solid var(--gold); border-radius:22px; padding:8px; box-shadow:0 14px 30px rgba(0,0,0,.55); touch-action:none; }
     #grid { position:absolute; inset:8px; }
@@ -102,20 +102,20 @@ const params = new URLSearchParams(location.search);
 let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
 const hp = Number(params.get('hp')) || 30, seed = Number(params.get('seed')) || undefined;
 const TX = {
-  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DESAFÍO PINKY', goal: g => '🎯 META $' + g, tip: '👆 Deslizá para juntar billetes iguales',
-    kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!', p1: 'Deslizá el dedo: $2 + $2 = $4. Llegá al billete de la meta antes de que se acabe el tiempo.',
+  es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DESAFÍO PINKY', goal: (g, m = 0) => '🎯 ARMAR $' + g + (m ? ' (Mayor: $' + m + ')' : ''), goalTitle: g => '🎯 META: BILLETE $' + g, tip: '👆 Deslizá para juntar billetes iguales',
+    kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!', p1: (g = 64) => 'Deslizá el dedo: $2 + $2 = $4. Armá UN billete de $' + g + ' para pasar a la Ronda 2 (son 3 rondas, cada vez más difíciles).',
     margotGoal: 'Margot bajó la primera meta de $64 a $32.', margotTime: 'Margot te dio 8 segundos extra.',
     p2: 'Ahora Pinky va a sellar tus billetes. La meta sube.', p3: 'Pinky te mete un cheque rebotado que bloquea una casilla, sella billetes y mete uno de más. ¡Cuadrá igual!',
     go: '¡A contar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!', ok: '¡Cuadrada!', okp: 'Primer desafío superado. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
     timeUpP: 'Pinky no te deja pasar. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
-    win: '¡Ganaste el desafío!', winP: 'Pinky te deja ir. ¡A seguir tras Margot!', end: 'Seguir', pts: p => p + ' pts', combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
-  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DÉFI PINKY', goal: g => '🎯 OBJECTIF $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
-    kick: i => 'Manche ' + i, t1: 'Fusionne les billets identiques !', p1: 'Glisse le doigt : $2 + $2 = $4. Atteins le billet objectif avant la fin du temps.',
+    win: '¡Ganaste el desafío!', winP: 'Pinky te deja ir. ¡A seguir tras Margot!', end: 'Seguir', pts: p => '★ ' + p, combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
+  fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DÉFI PINKY', goal: (g, m = 0) => '🎯 BILLET $' + g + (m ? ' (Max : $' + m + ')' : ''), goalTitle: g => '🎯 OBJECTIF : BILLET $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
+    kick: i => 'Manche ' + i, t1: 'Fusionne les billets identiques !', p1: (g = 64) => 'Glisse le doigt : $2 + $2 = $4. Forme UN billet de $' + g + ' pour passer à la Manche 2 (3 manches de plus en plus dures).',
     margotGoal: 'Margot a fait passer le premier objectif de $64 à $32.', margotTime: 'Margot t’a donné 8 secondes de plus.',
     p2: 'Pinky va tamponner tes billets. L’objectif monte.', p3: 'Pinky glisse un chèque en bois qui bloque une case, tamponne des billets et en ajoute un. Équilibre quand même !',
     go: 'On compte !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !', ok: 'Équilibrée !', okp: 'Défi réussi. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
     timeUpP: 'Pinky ne te laisse pas passer. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
-    win: 'Défi relevé !', winP: 'Pinky te laisse passer. En route vers Margot !', end: 'Continuer', pts: p => p + ' pts', combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
+    win: 'Défi relevé !', winP: 'Pinky te laisse passer. En route vers Margot !', end: 'Continuer', pts: p => '★ ' + p, combo: 'FUSIONNE', good: ['Somme !', 'Ça tombe juste !', 'Quel calcul !', 'Remise !'] }
 };
 const T = () => TX[lang];
 const rounds = roundsFor(hp), rng = makeRng(seed);
@@ -157,7 +157,7 @@ function startRound() {
 }
 function hud() {
   const R = rounds[ri]; $('hud-round').textContent = T().round(ri + 1, rounds.length); $('hud-pts').textContent = T().pts(points);
-  $('goal').textContent = T().goal(R.goal); $('tm').firstElementChild.style.width = Math.max(0, tLeft / R.secs * 100) + '%';
+  $('goal').textContent = T().goal(R.goal, maxTile(toBoard())); $('tm').firstElementChild.style.width = Math.max(0, tLeft / R.secs * 100) + '%';
   $('debt').firstElementChild.style.width = Math.max(0, debtLeft(ri, progress(toBoard(), R.goal)) * 100) + '%';
 }
 function applyLang() {
@@ -172,11 +172,11 @@ function showCard({ kick, title, text, btn, fn }) {
 $('c-btn').addEventListener('click', () => { const a = cardAction; $('card').classList.add('hidden'); cardAction = null; a?.fn(); });
 const introCard = () => showCard({
   kick: () => T().kick(ri + 1),
-  title: () => ri === 0 ? T().t1 : T().goal(rounds[ri].goal),
+  title: () => ri === 0 ? T().t1 : T().goalTitle(rounds[ri].goal),
   text: () => {
     if (ri > 0) return [T().p2, T().p3][ri - 1];
-    const advantage = rounds[0].goal === 32 ? T().margotGoal : hp === 28 ? T().margotTime : '';
-    return advantage ? advantage + ' ' + T().p1 : T().p1;
+    const g0 = rounds[0].goal, advantage = g0 === 32 ? T().margotGoal : hp === 28 ? T().margotTime : '';
+    return advantage ? advantage + ' ' + T().p1(g0) : T().p1(g0);
   },
   btn: () => T().go,
   fn: startRound

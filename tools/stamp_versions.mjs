@@ -54,7 +54,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   if (stamped !== page) fs.writeFileSync(mini, stamped);
   const mgCssHash = hash(path.join(DIR, 'css', 'minigames.css'));
   const torreJsHash = hash(path.join(DIR, 'js', 'torre-medialunas.js'));
-  for (const name of ['otra-margot.html', 'torre-medialunas.html', 'cuadra-caja.html', 'crayones.html']) {
+  for (const name of ['otra-margot.html', 'torre-medialunas.html', 'cuadra-caja.html', 'crayones.html', 'shhh.html']) {
     const p = path.join(DIR, name);
     const src = fs.readFileSync(p, 'utf8');
     let out = src.replace(/href="css\/minigames\.css(?:\?v=[a-f0-9]+)?"/g, `href="css/minigames.css?v=${mgCssHash}"`);

@@ -74,4 +74,21 @@ export const BOSS_LINES = {
     },
     back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
   },
+  facu: {
+    name: 'Facu',
+    poses: { idle: 'idle', hurt: 'hurt', ko: 'ko', mareado: 'love', aturdido: 'idle', intento: 'idle' },
+    card: {
+      kicker: { es: 'Mientras tanto…', fr: 'Pendant ce temps…' },
+      line: { es: '¡Shhh, Margot! Si te dormís un rato termino de colgar los cuadros en HENRIS.', fr: 'Chut, Margot ! Si tu dors un peu, je finis d’accrocher mes tableaux chez HENRIS.' },
+      go: { es: '¡A dormirla!', fr: 'Chut !' },
+      skip: { es: 'Saltar', fr: 'Passer' },
+    },
+    results: {
+      ko: { es: '¡Facu quedó KO susurrando de puntitas! −20 % de vida', fr: 'Facu est K.O. à force de chuchoter sur la pointe des pieds ! −20 % de vie' },
+      mareado: { es: '¡Lo dejó mareado haciendo shhh! −13 % de vida', fr: 'Il en a la tête qui tourne à force de faire chut ! −13 % de vie' },
+      aturdido: { es: 'Facu quedó medio aturdido. −7 % de vida', fr: 'Facu est un peu sonné. −7 % de vie' },
+      intento: { es: 'Margot lo intentó… Facu sigue despierto como un búho', fr: 'Margot a essayé… Facu est toujours réveillé comme un hibou' },
+    },
+    back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },
+  },
 };
