@@ -120,8 +120,11 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     const TH = THEMES[themeId] || THEMES.byd, foot = !!TH.foot;
     const byd = themeId === 'byd';
     const T = THREE, hero = game.hero, isM = game.heroId === 'marine', pre = foot ? 'arena_' + (isM ? 'marine' : 'douge') + '_back' : 'chase_' + (isM ? 'marine' : 'douge');
-    // Pose del héroe: en vehículo (Hongo/Maceta móvil) o a pie, de espaldas, corriendo
-    const hk = (n, d = 0) => foot ? ({ drive: pre + '_run' + (Math.floor(d * 0.75) % 4), idle: pre + '_idle', hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n] : pre + '_' + (n === 'hit' ? 'hit' : n);
+    const hasHeroDriveAnim = !foot && assets.has(pre + '_drive0');
+    // Pose del héroe: en vehículo (Hongo/Maceta móvil, 6 cuadros animados) o a pie, de espaldas, corriendo
+    const hk = (n, d = 0) => foot
+      ? ({ drive: pre + '_run' + (Math.floor(d * 0.75) % 4), idle: pre + '_idle', hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n]
+      : (n === 'drive' && hasHeroDriveAnim ? pre + '_drive' + (Math.floor(d * 0.65) % 6) : pre + '_' + (n === 'hit' ? 'hit' : n));
     const L = (h) => new T.Color(h).convertSRGBToLinear();
     const own = [], keep = (o) => (own.push(o), o);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 400);
@@ -838,6 +841,9 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (TH.chaserFrames && !parked) {
         const frame = Math.floor(foot ? (v > 0.5 ? dist * 0.58 : t * 8) : t * 12) % TH.chaserFrames;
         if (frame !== chF) { chF = frame; setTex(C, 'cust_chaser' + frame); }
+      } else if (themeId === 'byd' && cepiPose === 'drive' && !parked && assets.has('chase_cepi_drive0')) {
+        const frame = Math.floor(t * 7) % 6;
+        if (frame !== chF || C.userData.key === CEPI_DRIVE) { chF = frame; setTex(C, 'chase_cepi_drive' + frame); }
       }
       const pitStart = CAMINITO.pit.from - 1;
       const pitEnd = CAMINITO.pit.to + 1;

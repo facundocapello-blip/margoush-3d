@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-06 · Tiras animadas de 6 cuadros para los 3 vehículos de persecución (Douge, Marine y BYD de Cepi)
+- **Arte (`3d/assets/chase_{douge,marine,cepi}_drive0..5.webp`, `3d/assets/manifest.json`):** generados en Google Flow (`Omni 1.2 Flash · 360p · 4 s`) sobre lienzos `16:9` con margen (croma verde para Douge y Cepi; croma azul para Marine para preservar las hojas verdes de hiedra), recortados a 6 cuadros WebP livianos por vehículo (`~270 KB` en total; peso total de `3d/assets/`: `10.69 MB < 12.0 MB`).
+- **Animación en persecución (`3d/js/chase.js`):** el héroe en vehículo cicla `chase_{douge,marine}_drive0..5` según el avance y el BYD de Cepi cicla `chase_cepi_drive0..5` (con Cepi mirando atrás + Margot en la luneta).
+- QA: `node tools/stamp_versions.mjs`, `npm test` **208/208** (0 fallos), capturas verificadas en Chromium escritorio (`1280×720`, Douge) y móvil emulado (`430×932` táctil, Marine) en `?probar=persecucion` con 0 errores de consola y bordes limpios sin halo. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `4f8c0df`).
+
 ## 2026-12-06 · Meta clara en Pinky, 4.º interludio (Facu/Shhh), ritmo y coherencia de cinemáticas y ZIP de tiras faltantes
 - **Pinky (`3d/cuadra-caja.html`):** separada visualmente la puntuación (`★ N`) del objetivo de ronda (`🎯 ARMAR $64 (Mayor: $X)`), con texto explícito de las 3 rondas progresivas (`$64` → `$128` → `$256`) y avance automático inmediato al armar el billete meta.
 - **4.º interludio antes de Facu (`3d/js/interlude.js`, `3d/shhh.html`, `3d/js/main.js`, `3d/js/cover.js`, `tools/stamp_versions.mjs`):** `shhh.html` suma modo `?interludio=facu&lang=es|fr` (tarjeta «Mientras tanto…» con Facu, cuenta regresiva de 25 s para nota S, pantalla de resultado y `om:result`), conectado tras `post_pinky` con ventaja guardada en el checkpoint `facu`, atajo `?probar=interludio-facu` y acceso directo en Desafíos.
