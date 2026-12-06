@@ -48,7 +48,7 @@ export const THEMES = {
     kinds: [['butter', 0.30], ['table', 0.22], ['scooter', 0.20], ['maceta', 0.16], ['pigeons', 0.12]]
   },
   campo: {
-    id: 'campo', tip: false, chaserH: 4.3, icon: '🅿️', goal: '🏚️', pick: 'coin', proj: 'cone', hitTxt: '¡CONAZO!', wideTxt: '¡CERRADO!',
+    id: 'campo', tip: false, chaserH: 4.3, chaserFrames: 12, icon: '🅿️', goal: '🏚️', pick: 'coin', proj: 'cone', hitTxt: '¡CONAZO!', wideTxt: '¡CERRADO!',
     start: '¡SEGUÍ A PINKY!', startSub: 'Se la lleva en su auto hacia el Galpón: esquivá lo que te tira.',
     endBanner: '¡PINKY SE QUEDÓ SIN NAFTA!', endSub: 'Cobrándose el estacionamiento…', caughtTxt: '¡ALCANZASTE A PINKY! +', wonLabel: 'ÚLTIMA PARADA · EL GALPÓN',
     kinds: [['cono', 0.34], ['cajones', 0.22], ['maceta', 0.22], ['pigeons', 0.12], ['butter', 0.10]]
@@ -276,11 +276,8 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         setFacades(['granja_lapadite'], '#8a6a45');
         setRoad((g, w, h) => { g.fillStyle = '#a9855a'; g.fillRect(0, 0, w, h); grain(g, w, h, 4000, 0.06); g.fillStyle = 'rgba(90,62,35,.35)'; g.fillRect(w * 0.3, 0, w * 0.08, h); g.fillRect(w * 0.62, 0, w * 0.08, h); g.fillStyle = 'rgba(120,160,70,.6)'; g.fillRect(0, 0, w * 0.05, h); g.fillRect(w * 0.95, 0, w * 0.05, h); }, 1, 30);
         setWalk((g, w, h) => { g.fillStyle = '#6f9a3e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `hsl(${85 + rn() * 25},45%,${28 + rn() * 22}%)`; g.fillRect(rn() * w, rn() * h, 2, 5); } }, 2, 60);
-        // Pinky asomado al techo de su auto rojo, con Margot en la luneta
-        const [c, g] = mkCv(560, 760), car = imgOf('arena_pinky_car'), pw = imgOf('arena_pinky_wave'), mg = imgOf('arena_margot_scared');
-        g.drawImage(pw, 0, 0, 487, 430, 70, 0, 420, 371); g.drawImage(car, 24, 276, 512, 484);
-        g.save(); g.beginPath(); g.roundRect(140, 352, 280, 120, 26); g.clip(); g.drawImage(mg, 90, 40, 300, 300, 210, 350, 150, 150); g.restore();
-        reg('cust_chaser', c);
+        // Pinky agitando la bandera sobre su auto rojo: 12 cuadros reales (video → cuadros)
+        for (let f = 0; f < 12; f++) reg('cust_chaser' + f, imgOf('chase_pinky_run' + f));
         const [k, y] = mkCv(200, 240); y.fillStyle = '#ff6a1a'; y.beginPath(); y.moveTo(100, 8); y.lineTo(160, 210); y.lineTo(40, 210); y.fill();
         y.fillStyle = '#fff'; y.beginPath(); y.moveTo(82, 80); y.lineTo(118, 80); y.lineTo(128, 116); y.lineTo(72, 116); y.fill(); y.beginPath(); y.moveTo(64, 146); y.lineTo(136, 146); y.lineTo(146, 178); y.lineTo(54, 178); y.fill();
         y.fillStyle = '#c2410c'; y.fillRect(20, 206, 160, 26); reg('cust_cono', k);

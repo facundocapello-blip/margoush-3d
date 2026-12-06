@@ -1268,3 +1268,8 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 ## 2026-12-05 · Chaky corre de espaldas con animación real (Caminito)
 - Video de Gemini desde la imagen de espaldas con cochecito → 12 cuadros sin fondo verde → `chase_chaky_run0..11.webp` (512 px de alto; Lale también bajó a 512 para no pasar el tope de 10 MB de assets). `THEMES.caminito.chaserFrames: 12`. Ya no usa la tira de costado `chaky_run` en la persecución. Deshacer: revertir el commit.
 - Pendiente (regla de animación): Pinky (campo).
+
+## 2026-12-06 · Pinky agita la bandera con animación real (campo)
+- Video de Gemini (Pinky con la bandera sobre el auto rojo) → 12 cuadros → `chase_pinky_run0..11.webp`; `THEMES.campo.chaserFrames: 12`. Ya no hay Margot en la luneta (el arte del auto tiene un reflejo claro ahí). Deshacer: revertir el commit.
+- Ya no queda ningún perseguidor como imagen fija (Lale, Chaky y Pinky con cuadros reales). Pendiente: auditar jefes en arenas, Margot y secundarios.
+- **Peso de assets al límite (9,999 MB de 10 MB):** los 36 cuadros `chase_{lale,chaky,pinky}_run*` están a 400 px de alto y calidad ~45 para entrar en el tope. Cualquier asset nuevo obliga a recortar peso o subir el tope en `tests/assets.test.mjs`.
