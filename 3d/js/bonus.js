@@ -133,28 +133,33 @@ export function createBonus({ game, input, audio, assets, renderer, updateHud, p
     const deadMeta = deadTex ? assets.meta('chase_cepi_dead') : null;
     // El cargador (a la derecha del auto) con Cepi enchufándolo: se le puede pegar para desenchufarlo
     const chargerX = carW / 2 + 2.2, cepiX = carW / 2 + 1.25;
-    // Margot a salvo afuera del auto, pero del lado de Cepi (detrás del cargador a la derecha)
-    let margotM = null, margotCell = -1;
-    const MARGOT_H = 1.55, margotX = chargerX + 0.78;
-    if (assets.has('margot_sheet')) {
-      const mm = assets.meta('margot_sheet');
-      const tx = keep(assets.texture('margot_sheet').clone());
-      tx.needsUpdate = true;
-      tx.repeat.set(1 / (mm.cols || 2), 1 / (mm.rows || 2));
-      margotM = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ map: tx, alphaTest: 0.42, transparent: true, side: T.DoubleSide })));
-      margotM.userData.cols = mm.cols || 2;
-      margotM.userData.rows = mm.rows || 2;
-      margotM.scale.set(MARGOT_H, MARGOT_H, 1);
+    // Margot a salvo afuera del auto, animada con tira de 12 cuadros (sin cochecito)
+    let margotM = null, margotFrame = -1;
+    const MARGOT_H = 1.65, margotX = chargerX + 0.78;
+    const margotFrames = [];
+    for (let i = 0; i < 12; i++) {
+      const k = 'arena_margot_cheer_a' + i;
+      if (assets.has(k)) margotFrames.push(k);
+    }
+    if (!margotFrames.length && assets.has('arena_margot_cheer')) margotFrames.push('arena_margot_cheer');
+    if (margotFrames.length) {
+      const k0 = margotFrames[0], mm = assets.meta(k0);
+      margotM = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ map: assets.texture(k0), alphaTest: 0.42, transparent: true, side: T.DoubleSide })));
+      margotM.scale.set(MARGOT_H * (mm.w / mm.h), MARGOT_H, 1);
       margotM.position.set(margotX, 0, CAR_Z + 0.45);
       scene.add(margotM);
     }
-    const setMargot = (cell) => {
-      if (!margotM || margotCell === cell) return;
-      margotCell = cell;
-      const c = margotM.userData.cols, r = margotM.userData.rows;
-      margotM.material.map.offset.set((cell % c) / c, (r - 1 - Math.floor(cell / c)) / r);
+    const setMargotFrame = (idx) => {
+      if (!margotM || !margotFrames.length) return;
+      const fi = idx % margotFrames.length;
+      if (fi === margotFrame) return;
+      margotFrame = fi;
+      const k = margotFrames[fi], mm = assets.meta(k);
+      margotM.material.map = assets.texture(k);
+      margotM.material.needsUpdate = true;
+      margotM.scale.set(MARGOT_H * (mm.w / mm.h), MARGOT_H, 1);
     };
-    setMargot(2);
+    setMargotFrame(0);
     const spotX = (i) => (SPOTS[i].u / meta.w - 0.5) * carW;
     const spotY = (i) => (1 - SPOTS[i].v / meta.h) * CAR_H;
     const post = mk(new T.BoxGeometry(0.55, 1.9, 0.45), new T.MeshLambertMaterial({ color: L('#e9edf2') }));
@@ -441,10 +446,10 @@ export function createBonus({ game, input, audio, assets, renderer, updateHud, p
       setHero(swing ? 'punch' : (movedX > 0.004 || moving) ? 'run' + (Math.floor(stepT) % 4) : 'idle');
       P.position.set(x, 0, HERO_Z);
       heroSh.position.set(x, 0.03, HERO_Z);
-      // Margot a salvo afuera mirando la escena (nunca llora: despierta con chupete y festeja cuando cae el BYD)
+      // Margot a salvo afuera alentando con sus 12 cuadros (sin cochecito)
       if (margotM) {
-        setMargot(S.wrecked ? 3 : 1);
-        const mb = S.wrecked ? Math.abs(Math.sin(t * 7)) * 0.28 : Math.abs(Math.sin(t * 3.2)) * 0.05;
+        setMargotFrame(Math.floor(t * (S.wrecked ? 12 : 7)));
+        const mb = S.wrecked ? Math.abs(Math.sin(t * 7)) * 0.28 : Math.abs(Math.sin(t * 3.2)) * 0.06;
         margotM.position.set(margotX, mb, CAR_Z + 0.85);
       }
       // Textos que flotan

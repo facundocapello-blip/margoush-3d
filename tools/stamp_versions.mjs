@@ -52,4 +52,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   const page = fs.readFileSync(mini, 'utf8');
   const stamped = stampedOtraMargot(page);
   if (stamped !== page) fs.writeFileSync(mini, stamped);
+  const mgCssHash = hash(path.join(DIR, 'css', 'minigames.css'));
+  const torreJsHash = hash(path.join(DIR, 'js', 'torre-medialunas.js'));
+  for (const name of ['otra-margot.html', 'torre-medialunas.html', 'cuadra-caja.html', 'crayones.html']) {
+    const p = path.join(DIR, name);
+    const src = fs.readFileSync(p, 'utf8');
+    let out = src.replace(/href="css\/minigames\.css(?:\?v=[a-f0-9]+)?"/g, `href="css/minigames.css?v=${mgCssHash}"`);
+    if (name === 'torre-medialunas.html') {
+      out = out.replace(/src="js\/torre-medialunas\.js(?:\?v=[a-f0-9]+)?"/g, `src="js/torre-medialunas.js?v=${torreJsHash}"`);
+    }
+    if (out !== src) fs.writeFileSync(p, out);
+  }
 }

@@ -185,7 +185,7 @@ test('señales de Margot en fuga/Pinky y claridad de objetivo en ¡Rompé el BYD
   assert.match(bonus, /CEPI SE QUEDÓ SIN BYD/);
   assert.match(bonus, /bonus-goal/);
   assert.doesNotMatch(bonus, /drawImage\(bydCanvasWithMargot/);
-  assert.match(bonus, /margot_sheet/);
+  assert.match(bonus, /arena_margot_cheer_a/);
   assert.match(pinky, /pinky-margot-cue/);
   assert.match(pinky, /¡MARGOT SE PREPARA PARA AYUDAR!/);
   assert.match(i18n, /¡CUIDADO! ¡CAMBIÁ DE CARRIL!/);

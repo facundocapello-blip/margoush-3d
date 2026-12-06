@@ -105,10 +105,10 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     const glassM = keep(new T.MeshBasicMaterial({ color: L('#7cc6ff'), transparent: true, opacity: 0.14, side: T.DoubleSide, depthWrite: false }));
     const frameM = keep(new T.MeshLambertMaterial({ color: L('#1a2436') }));
     for (const sd of [-1, 1]) {
-      const gw = new T.Mesh(keep(new T.PlaneGeometry(24, 4.2)), glassM);
-      gw.rotation.y = Math.PI / 2; gw.position.set(sd * (CEPI_ARENA.xMax + 0.55), 2.1, -7); scene.add(gw);
-      const topBar = new T.Mesh(keep(new T.BoxGeometry(0.14, 0.14, 24)), frameM);
-      topBar.position.set(sd * (CEPI_ARENA.xMax + 0.55), 4.2, -7); scene.add(topBar);
+      const gw = new T.Mesh(keep(new T.PlaneGeometry(24, 3.2)), glassM);
+      gw.rotation.y = Math.PI / 2; gw.position.set(sd * (CEPI_ARENA.xMax + 0.55), 1.6, -7); scene.add(gw);
+      const topBar = new T.Mesh(keep(new T.BoxGeometry(0.12, 0.1, 24)), frameM);
+      topBar.position.set(sd * (CEPI_ARENA.xMax + 0.55), 3.2, -7); scene.add(topBar);
     }
 
     // Red de pádel en el medio (z = CEPI_ARENA.netZ)
@@ -227,7 +227,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     // Lale mirando el partido desde las gradas (rincón derecho, atrás): después se lleva a Margot en el jet de Chaky.
     // Se crea al primer cuadro en que su imagen ya está cargada (la arena se arma antes de la precarga).
     let LS = null, lsTried = false;
-    const LS_X = CEPI_ARENA.xMax + 1.45, LS_Z = CEPI_ARENA.bossZ + 1.35, LS_Y = 0.95;
+    const LS_X = CEPI_ARENA.xMax + 1.45, LS_Z = CEPI_ARENA.bossZ + 1.35, LS_Y = 1.25;
     function makeLale() {
       if (LS || !assets.has('arena_lale_idle')) return;
       LS = sprite('arena_lale_idle', 3.45, 0);

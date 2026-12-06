@@ -230,13 +230,32 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     if (result.won && winPhoto) {
       const shareBtn = el('button', { id: 'btn-photo', class: 'ghost-btn', text: '📸 Guardar la foto' });
       shareBtn.addEventListener('click', async () => {
+        let blob = null, mime = 'image/jpeg', ext = 'jpg';
         try {
-          const blob = await (await fetch(winPhoto)).blob();
-          const file = new File([blob], 'margoush-foto-familiar.jpg', { type: 'image/jpeg' });
-          if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'MARGOUSH: ¡Margot está a salvo!' }); return; }
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = winPhoto; });
+          const cv = document.createElement('canvas');
+          cv.width = im.naturalWidth || 1200; cv.height = im.naturalHeight || 900;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+          cx.drawImage(im, 0, 0);
+          blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.92));
         } catch (_) {}
-        const a = el('a', { href: winPhoto, download: 'margoush-foto-familiar.jpg' });
+        if (!blob) {
+          try { blob = await (await fetch(winPhoto)).blob(); mime = blob.type || 'image/webp'; ext = mime.includes('webp') ? 'webp' : 'jpg'; } catch (_) {}
+        }
+        const fname = 'margoush-foto-familiar.' + ext;
+        try {
+          if (blob) {
+            const file = new File([blob], fname, { type: mime });
+            if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'MARGOUSH: ¡Margot está a salvo!' }); return; }
+          }
+        } catch (_) {}
+        const url = blob ? URL.createObjectURL(blob) : winPhoto;
+        const a = el('a', { href: url, download: fname });
         document.body.append(a); a.click(); a.remove();
+        if (blob) setTimeout(() => URL.revokeObjectURL(url), 4000);
       });
       photoRow = el('div', { class: 'photo-row' }, [el('img', { id: 'result-photo', src: winPhoto, alt: 'Foto familiar del rescate' }), shareBtn]);
     }

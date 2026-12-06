@@ -72,10 +72,26 @@ export function createPinkyArena({ game, input, audio, assets, renderer, updateH
         g.moveTo(x0, y0); g.lineTo(x0 + (rnd() - 0.5) * 60, y0 + (rnd() - 0.5) * 60); g.stroke();
       }
     }, 15, 8);
-    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ color: L('#23262e') }));
+    const outerTex = canvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#242832'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 360; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.07)';
+        g.fillRect((i * 73) % w, (i * 41) % h, 3, 3);
+      }
+      g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 1;
+      for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    }, 10, 6);
+    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ map: outerTex }));
     outer.rotation.x = -Math.PI / 2; outer.position.set(0, -0.02, -6);
     const floor = mk(new T.PlaneGeometry(64, 26), new T.MeshLambertMaterial({ map: concTex }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -7);
+    const mistTex = canvasTex(64, 128, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(26,29,38,0)'); gr.addColorStop(0.55, 'rgba(26,29,38,0.68)'); gr.addColorStop(1, 'rgba(26,29,38,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    const horizonMist = mk(new T.PlaneGeometry(76, 5.2), new T.MeshBasicMaterial({ map: mistTex, transparent: true, depthWrite: false, fog: false }));
+    horizonMist.position.set(0, 0.85, PINKY_ARENA.bossZ - 6.8);
 
     // Líneas amarillas de los 3 cajones + topes laterales de estacionamiento
     const yelM = keep(new T.MeshBasicMaterial({ color: L('#f6c945') }));

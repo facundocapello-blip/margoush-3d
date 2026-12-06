@@ -79,10 +79,24 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
         g.fillRect(((i * 97) % w), i * 32, 2, 32);
       }
     }, 11, 6);
-    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ color: L('#1d1320') }));
+    const outerTex = canvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#241828'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) {
+        g.fillStyle = y % 32 === 0 ? 'rgba(255,220,180,.04)' : 'rgba(0,0,0,.1)';
+        g.fillRect(0, y, w, 14);
+      }
+    }, 10, 6);
+    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ map: outerTex }));
     outer.rotation.x = -Math.PI / 2; outer.position.set(0, -0.02, -6);
     const floor = mk(new T.PlaneGeometry(64, 26), new T.MeshLambertMaterial({ map: parquet }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -7);
+    const galMistTex = canvasTex(64, 128, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(34,20,38,0)'); gr.addColorStop(0.55, 'rgba(42,24,42,0.62)'); gr.addColorStop(1, 'rgba(34,20,38,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    const galHorizon = mk(new T.PlaneGeometry(76, 5.2), new T.MeshBasicMaterial({ map: galMistTex, transparent: true, depthWrite: false, fog: false }));
+    galHorizon.position.set(0, 0.85, FACU_ARENA.bossZ - 6.8);
     const carpetM = keep(new T.MeshLambertMaterial({ color: L('#7a1f38') }));
     const trimM = keep(new T.MeshBasicMaterial({ color: L('#e8b84a') }));
     for (const lx of FACU_ARENA.lanes) {

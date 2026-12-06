@@ -99,14 +99,16 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       const rail = new T.Mesh(keep(new T.BoxGeometry(0.32, 0.34, 22)), railM);
       rail.position.set(sd * (LALE_ARENA.xMax + 0.55), 0.17, -6); scene.add(rail);
     }
-    // Resplandor cálido en el horizonte para fundir el piso 3D con los hornos ilustrados
+    // Zócalo de madera + sombra suave en la unión del piso 3D con la pared de hornos (sin corte recto duro)
+    const backTrim = mk(new T.BoxGeometry(66, 0.42, 0.35), railM);
+    backTrim.position.set(0, 0.21, LALE_ARENA.bossZ - 6.75);
     const ovenGlowTex = canvasTex(64, 128, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, 'rgba(65,34,14,0)'); gr.addColorStop(0.55, 'rgba(92,50,20,0.58)'); gr.addColorStop(1, 'rgba(65,34,14,0)');
+      gr.addColorStop(0, 'rgba(65,34,14,0)'); gr.addColorStop(0.55, 'rgba(72,38,16,0.68)'); gr.addColorStop(1, 'rgba(55,28,12,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
-    const ovenHorizon = mk(new T.PlaneGeometry(76, 5.4), new T.MeshBasicMaterial({ map: ovenGlowTex, transparent: true, depthWrite: false, fog: false }));
-    ovenHorizon.position.set(0, 0.9, LALE_ARENA.bossZ - 6.8);
+    const ovenHorizon = mk(new T.PlaneGeometry(76, 5.8), new T.MeshBasicMaterial({ map: ovenGlowTex, transparent: true, depthWrite: false, fog: false }));
+    ovenHorizon.position.set(0, 0.85, LALE_ARENA.bossZ - 6.8);
 
     // Fondo pintado del obrador (recorte UV superior para alinear los 3 hornos encendidos con el piso 3D de baldosas)
     const bgKey = assets.has('arena_lale_fondo') ? 'arena_lale_fondo' : 'le_ble';

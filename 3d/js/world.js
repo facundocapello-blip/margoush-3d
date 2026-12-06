@@ -880,7 +880,7 @@ export function buildStreet(scene, assets) {
     treeXs.push(x);
   }
   for (const x of baSpots) {
-    if (binXs.length >= 3 || x < 14 || keepClear(x) || Math.abs(x - LE_CONCEPT_X) < 12) continue;
+    if (binXs.length >= 3 || x < LE_CONCEPT_X + 20 || keepClear(x)) continue;
     if (treeXs.some(t => Math.abs(t - x) < 4) || binXs.some(b => Math.abs(b - x) < 24)) continue;
     binXs.push(x);
   }

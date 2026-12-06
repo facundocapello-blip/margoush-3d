@@ -253,7 +253,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
           '<div class="piu-judge"></div>' +
         '</div>' +
         '<div class="lanes">' +
-          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><i class="beam"></i><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""></b></div>').join('') +
+          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><i class="beam"></i><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""><kbd class="lane-kbd">' + ['D', 'F', 'J', 'K'][i] + '</kbd></b></div>').join('') +
         '</div>' +
       '</div>' +
       '<div class="fever-pill hidden"></div>' +

@@ -12,11 +12,11 @@ h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b
   box-shadow: 0 10px 0 rgba(0, 0, 0, .35), 0 0 0 3px var(--mg-gold); }
 .sheet h1, #cardbox h2 { color: var(--mg-ink); text-shadow: none; -webkit-text-stroke: 0; letter-spacing: .3px; }
 .sheet h1 { font-size: clamp(30px, 9vw, 40px); line-height: 1.05; }
-.kicker, #cardbox small { font-family: Fredoka, system-ui, sans-serif; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a5a10; opacity: 1; }
+.kicker, #cardbox small { font-family: Fredoka, system-ui, sans-serif; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6b4408; opacity: 1; }
 
 /* Botón principal (igual que ¡JUGAR!) y secundario */
 .primary, #cardbox button {
-  background: linear-gradient(#ffd24c, #ff9922); color: #fff; text-shadow: 0 2px 0 var(--mg-brown);
+  background: linear-gradient(#ffd24c, #ff9922); color: #1a1433; text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
   border: 3px solid var(--mg-brown); border-radius: 16px; box-shadow: 0 5px 0 var(--mg-brown);
   font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 19px; min-height: 52px; padding: 10px 26px; }
 .primary:active, #cardbox button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mg-brown); }
