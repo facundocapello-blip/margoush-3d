@@ -1272,3 +1272,32 @@ body:not(.chasing) #chase-help { display: none; }
 .pg-bosses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .pg-bosses button { min-height: 58px; padding: 6px 2px; }
 @media (max-width: 360px) { .pg-tile b, .pg-bosses b { font-size: 11px; } }
+
+/* Portada G: un solo sistema de botones (6/12) — mismas alturas, radios, bordes y tipografía */
+.pg-side { --pg-r: 18px; }
+#screen-menu[data-v="g"] #btn-continue, .pg-side #btn-continue {
+  min-height: 64px; padding: 8px 14px 12px; border-radius: 22px; font: 400 clamp(24px, 6.5vw, 30px) / 1 'Lilita One', Fredoka, sans-serif; letter-spacing: 1px;
+  color: #fff; text-shadow: 0 2px 0 #1d6a55; background: linear-gradient(180deg, #7fe6c6, #2fb592 60%, #249a7b); box-shadow: 0 6px 0 #1d6a55, 0 10px 18px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .5); }
+.pg-side #btn-continue small { font: 700 13px Nunito, sans-serif; letter-spacing: 0; text-shadow: 0 1px 0 #1d6a55; opacity: .95; }
+.pg-tile, .pg-bosses button { border-radius: var(--pg-r); min-height: 72px; gap: 4px; }
+.pg-tile i, .pg-bosses button { font-size: 0; } /* el emoji va dentro de una insignia del mismo tamaño */
+.pg-tile i::before, .pg-bosses button::before {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #4a3590, #2a1c58); box-shadow: inset 0 0 0 2px rgba(255, 211, 110, .55); }
+.pg-tile:nth-child(1) i::before { content: "🎵"; } .pg-tile:nth-child(2) i::before { content: "🥐"; } .pg-tile:nth-child(3) i::before { content: "💵"; }
+.pg-bosses button[data-probar="chaky"]::before { content: "🕺"; } .pg-bosses button[data-probar="cepi"]::before { content: "🎾"; }
+.pg-bosses button[data-probar="lale"]::before { content: "🧈"; } .pg-bosses button[data-probar="pinky"]::before { content: "🅿️"; } .pg-bosses button[data-probar="facu"]::before { content: "🎨"; }
+.pg-bosses button { flex-direction: column; display: flex; }
+.pg-tile b, .pg-bosses b { font-size: 13px; }
+
+/* Récords: fila centrada (antes quedaba pegada a la izquierda) */
+.pg-record { text-align: center; }
+.pg-record ol { align-items: stretch; }
+.pg-record li { grid-template-columns: auto auto auto auto; justify-content: center; column-gap: 12px; }
+.pg-record .nick { overflow: visible; }
+@media (max-width: 820px) {
+  .pg-poster { width: min(100vw, 600px, calc((100dvh - 455px - var(--safe-t) - var(--safe-b)) * 0.7467)); }
+  .pg-tile, .pg-bosses button { min-height: 62px; }
+  .pg-tile i::before, .pg-bosses button::before { width: 30px; height: 30px; font-size: 18px; }
+  .pg-side { gap: 6px; }
+}
