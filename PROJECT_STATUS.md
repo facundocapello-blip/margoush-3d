@@ -1275,3 +1275,5 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - **Peso de assets al límite (9,999 MB de 10 MB):** los 36 cuadros `chase_{lale,chaky,pinky}_run*` están a 400 px de alto y calidad ~45 para entrar en el tope. Cualquier asset nuevo obliga a recortar peso o subir el tope en `tests/assets.test.mjs`.
 
 - (6/12) Margot festejando ahora tiene animación real: 12 cuadros de video (`arena_margot_cheer_a0..11`, ~290 KB) en el remate/reposo de las arenas (margot_finish.js `cheerKey`) y en el festejo de Lale y Cepi. Assets ≈ 10,3 MB. Rollback: revertir este commit.
+
+- (6/12) Portada G: Minijuegos (3 tarjetas: ¡Otra, Margot!, Torre de medialunas, Cuadrá la caja) y Jefes (5 botones) siempre visibles, sin panel oculto. Los 3 minijuegos comparten `3d/css/minigames.css` (tipografía Fredoka/Nunito, tarjeta crema con borde tinta + aro dorado, botón naranja como ¡JUGAR!, píldoras oscuras con borde dorado). Rollback: revertir este commit.

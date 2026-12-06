@@ -1255,3 +1255,20 @@ body:not(.chasing) #chase-help { display: none; }
 .pg-more .pg-rhythm-link { display: flex; align-items: center; justify-content: center; min-height: 52px; font-size: 17px; border-radius: 16px; }
 .pg-more-btn { min-height: 48px; font-size: 16px; }
 .pg-more .pg-rhythm-link { align-self: stretch; }
+
+/* Portada G (6/12): Minijuegos y Jefes siempre visibles, ordenados en dos filas del mismo estilo */
+.pg-side { gap: 8px; }
+.pg-side > .pg-link { align-self: center; font-size: 14px; padding: 4px 8px; }
+.pg-block { display: flex; flex-direction: column; gap: 6px; }
+.pg-h { font: 700 12px Fredoka, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); text-align: center; text-shadow: 0 2px 0 #000a; }
+.pg-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pg-tile, .pg-bosses button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 4px;
+  border-radius: 16px; background: var(--panel); border: 2px solid var(--gold); color: #fff; text-decoration: none; cursor: pointer;
+  font-family: Fredoka, sans-serif; box-shadow: 0 4px 0 #0007; touch-action: manipulation; }
+.pg-tile i, .pg-bosses button { font-style: normal; font-size: 22px; line-height: 1; }
+.pg-tile b, .pg-bosses b { font-weight: 700; font-size: 12px; line-height: 1.1; text-align: center; color: #ffe9b0; }
+.pg-tile:active, .pg-bosses button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0007; }
+.pg-bosses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pg-bosses button { min-height: 58px; padding: 6px 2px; }
+@media (max-width: 360px) { .pg-tile b, .pg-bosses b { font-size: 11px; } }

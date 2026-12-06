@@ -38,6 +38,10 @@ const BOSS_JUMP = `<div id="boss-jump" class="boss-jump" role="group" aria-label
   </div>
 </div>`;
 
+const BOSS_JUMP_ROW = `<div id="boss-jump" class="pg-bosses" role="group" aria-label="Ir directo al jefe">
+  <button data-probar="chaky">🕺<b>Chaky</b></button><button data-probar="cepi">🎾<b>Cepi</b></button><button data-probar="lale">🧈<b>Lale</b></button><button data-probar="pinky">🅿️<b>Pinky</b></button><button data-probar="facu">🎨<b>Facu</b></button>
+</div>`;
+
 const STAR_EMBLEM = `<svg class="pa-star-svg" viewBox="0 0 240 240" aria-hidden="true">
   <defs>
     <radialGradient id="pa-halo" cx="50%" cy="50%" r="50%">
@@ -77,13 +81,18 @@ const TEMPLATES = {
         ${CONTINUE}
         <button id="btn-play" class="pg-play">¡JUGAR!</button>
         ${PODIUM('pa-record pg-record')}
-        <div class="pg-row">
-          <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
-          <button id="pg-more-btn" class="pg-more-btn" type="button" aria-expanded="false" aria-controls="pg-more"><i aria-hidden="true">⋯</i> <span>Jefes y minijuegos</span></button>
+        <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
+        <div class="pg-block" role="group" aria-label="Minijuegos">
+          <span class="pg-h">Minijuegos</span>
+          <div class="pg-tiles">
+            <a class="pg-tile" href="otra-margot.html"><i aria-hidden="true">🎵</i><b>¡Otra, Margot!</b></a>
+            <a class="pg-tile" href="torre-medialunas.html"><i aria-hidden="true">🥐</i><b>Torre de medialunas</b></a>
+            <a class="pg-tile" href="cuadra-caja.html"><i aria-hidden="true">💵</i><b>Cuadrá la caja</b></a>
+          </div>
         </div>
-        <div id="pg-more" class="pg-more" hidden>
-          <a class="pg-rhythm-link" href="otra-margot.html">♫ ¡Otra, Margot!</a>
-          ${BOSS_JUMP}
+        <div class="pg-block">
+          <span class="pg-h">Jefes</span>
+          ${BOSS_JUMP_ROW}
         </div>
       </div>
     </div>`,
@@ -227,8 +236,5 @@ if (COVER_VARIANT) {
   const menu = document.getElementById('screen-menu');
   if (menu) {
     menu.dataset.v = COVER_VARIANT; menu.innerHTML = TEMPLATES[COVER_VARIANT];
-    // Jefes y minijuegos quedan guardados detrás de un solo botón (portada limpia, 5/12)
-    const btn = menu.querySelector('#pg-more-btn'), box = menu.querySelector('#pg-more');
-    if (btn && box) btn.addEventListener('click', () => { const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   }
 }

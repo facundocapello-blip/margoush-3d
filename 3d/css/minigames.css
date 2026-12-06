@@ -1,0 +1,34 @@
+/* Minijuegos con el mismo idioma visual que el juego (6/12): misma tipografía, tarjetas crema con borde tinta + aro dorado,
+   botón naranja como ¡JUGAR!, píldoras oscuras con borde dorado. Se carga ÚLTIMO en cada minijuego. */
+:root { --mg-ink: #1a1433; --mg-gold: #ffd36e; --mg-panel: rgba(26, 20, 51, 0.92); --mg-brown: #8a4a00; }
+body, .sheet, #cardbox, button, select { font-family: Nunito, "Trebuchet MS", system-ui, sans-serif; }
+h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b {
+  font-family: Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 700; }
+
+/* Tarjeta / modal */
+.sheet, #cardbox {
+  background: linear-gradient(#fff4d6, #ffe2a1); color: var(--mg-ink);
+  border: 4px solid var(--mg-ink); border-radius: 22px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .35), 0 0 0 3px var(--mg-gold); }
+.sheet h1, #cardbox h2 { color: var(--mg-ink); text-shadow: none; -webkit-text-stroke: 0; letter-spacing: .3px; }
+.sheet h1 { font-size: clamp(30px, 9vw, 40px); line-height: 1.05; }
+.kicker, #cardbox small { font-family: Fredoka, system-ui, sans-serif; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a5a10; opacity: 1; }
+
+/* Botón principal (igual que ¡JUGAR!) y secundario */
+.primary, #cardbox button {
+  background: linear-gradient(#ffd24c, #ff9922); color: #fff; text-shadow: 0 2px 0 var(--mg-brown);
+  border: 3px solid var(--mg-brown); border-radius: 16px; box-shadow: 0 5px 0 var(--mg-brown);
+  font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 19px; min-height: 52px; padding: 10px 26px; }
+.primary:active, #cardbox button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mg-brown); }
+.ghost {
+  background: #fff; color: var(--mg-ink); border: 3px solid var(--mg-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--mg-ink);
+  font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 17px; min-height: 52px; }
+
+/* Barra superior: píldoras oscuras con borde dorado y botones de 44 px */
+.pill, .hud, .who, #lang, select.lang-sel, .iconbtn, .settings button, .settings select, .lang select {
+  background: var(--mg-panel); color: #fff; border: 2px solid var(--mg-gold); border-radius: 14px; }
+.pill { padding: 6px 14px; font-size: 15px; }
+.hud b { color: var(--mg-gold); }
+#lang, select.lang-sel, .iconbtn, .settings button, .settings select, .lang select { min-height: 44px; min-width: 44px; font-size: 14px; font-weight: 700; }
+.brand { color: #fff; }
+.settings { gap: 8px; }
