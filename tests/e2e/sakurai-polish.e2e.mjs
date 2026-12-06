@@ -43,10 +43,10 @@ async function play(tag, viewport, mobile) {
     else await page.keyboard.press('KeyJ');
     await waitFor(() => document.querySelector('#chase-help.ready') &&
       window.__sakuraiBonuses.some(points => points === 200 || points === 300));
-    if (mobile) await hit('#chase-help');
+    if (mobile) await page.touchscreen.tap(56, viewport.height - 138);
     else await page.keyboard.press('KeyL');
-    await waitFor(() => !document.querySelector('#chase-margot.hidden'));
-    assert.ok(await page.evaluate(() => window.__sakuraiBonuses.includes(250)));
+    await waitFor(() => document.querySelector('#chase-margot:not(.hidden)') &&
+      window.__sakuraiBonuses.includes(250));
     await shot(page, 'sakurai-' + tag + '-chupetazo');
     console.log(tag, 'BYD: esquive, devolución y chupetazo jugados');
 
