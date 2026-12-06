@@ -5,7 +5,7 @@ import { CEPI_ARENA, createCepiArenaLogic } from './arena_cepi_logic.js';
 import { createVoice, PROFILES } from './voice.js';
 import { SWINGS } from './hero.js';
 import { CHASE } from './chase.js';
-import { fillText, tr } from './i18n.js';
+import { fillText, getLang, tr } from './i18n.js';
 import { attachBossIntro } from './boss_intro.js';
 import { createMargotFinish, cheerKey } from './margot_finish.js';
 import { placePops } from './pop_layout.js';
@@ -27,11 +27,14 @@ const CAM = { y: 5.4, back: 10.2, lookY: 2.8, fov: 52, fovPortrait: 70 };
 export function createCepiArena({ game, input, audio, assets, renderer, updateHud, pause, POWER, onWin, onDown }) {
   let cur = null;
 
-  function start() {
+  function start({ retry = false } = {}) {
     if (cur) return;
     const T = THREE, hero = game.hero, isM = game.heroId === 'marine';
     const heroPre = 'arena_' + (isM ? 'marine' : 'douge') + '_back_';
-    const logic = createCepiArenaLogic();
+    const guidedServe = !retry && (!game.probar || game.probar === 'cepi');
+    const logic = createCepiArenaLogic({ guidedServe });
+    const french = getLang() === 'fr';
+    const touch = matchMedia('(pointer: coarse)').matches;
     const voice = createVoice({ speak: (text, prof, o) => { try { audio.bossLine?.(text, prof, o.dur); } catch (_) {} } });
     const L = (h) => new T.Color(h).convertSRGBToLinear();
     const own = [], keep = (o) => (own.push(o), o);
@@ -245,6 +248,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       '<div class="arena-flash"></div>' +
       '<button type="button" class="margot-btn hidden"><i class="margot-ico" aria-hidden="true"></i><span>' + tr('¡TOCÁ: MARGOT MUERDE LA PELOTA!') + '</span></button>' +
       '<div class="phase-card"><small></small><b></b><span></span></div>' +
+      '<div class="cepi-tell ok hidden" role="status" data-cepi-return></div>' +
       '<div class="cepi-duel hidden">' +
         '<div class="cepi-tell"></div>' +
         '<div class="cepi-btns"><button type="button" data-side="-1">' + tr('← IZQ') + '</button><button type="button" data-side="1">' + tr('DER →') + '</button></div>' +
@@ -257,9 +261,13 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     margotBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); handle(logic.triggerMargot()); });
     const margotFx = createMargotFinish({ T, scene, assets, keep, unit, L, kind: 'pelota', idleVisible: false });
     const cardE = ui.querySelector('.phase-card');
-    const duelE = ui.querySelector('.cepi-duel'), tellE = ui.querySelector('.cepi-tell');
+    const returnE = ui.querySelector('[data-cepi-return]');
+    returnE.textContent = touch
+      ? (french ? '👊 Renvoie maintenant !' : '👊 ¡Devolvé ahora!')
+      : (french ? 'J · Renvoie maintenant !' : 'J · ¡Devolvé ahora!');
+    const duelE = ui.querySelector('.cepi-duel'), tellE = duelE.querySelector('.cepi-tell');
     const duelBtns = [...ui.querySelectorAll('.cepi-btns button')];
-    const bossIntro = attachBossIntro(ui, {
+    const bossIntro = retry ? null : attachBossIntro(ui, {
       name: 'CEPI «EL NIÑO»',
       line1: '¡Me rompiste el eléctrico que todavía pago en cuotas!',
       line2: '¡Si querés a Margot, ganame un Punto de Oro!',
@@ -268,6 +276,9 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     });
 
     const CARDS = {
+      0: french
+        ? ['POINT EN OR', 'LA BALLE DORÉE', 'Frappe quand le cercle s’allume']
+        : ['PUNTO DE ORO', 'LA DORADA', 'Pegale cuando se encienda el aro'],
       1: ['FASE 1 · 🎾', '¡SAQUE Y REMATE!', 'Devolvé la dorada o pegale cuando se cansa'],
       2: ['FASE 2 · ↔️', 'DUELO DE LA FLECHITA', '¡Esquivá al lado CONTRARIO al que apunta!'],
       3: ['FASE 3 · 📦', '¡SEÑUELOS DE CARTÓN!', 'Volteá los cartones y pegale al Cepi real']
@@ -310,7 +321,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     const koFlash = (op = 0.55) => { flash('#ffffff', op); setTimeout(() => { if (flashE.isConnected) flash('#12081f', 0.45); }, 70); };
 
     let x = 0, z = -1.2, y = 0, vy = 0, t = 0;
-    let phase = 'entrance', phaseT = 0, ended = false, closing = false, disposed = false;
+    let phase = retry ? 'fight' : 'entrance', phaseT = 0, ended = false, closing = false, disposed = false;
     let dashT = 0, dashCd = 0, dashX = 1, dashZ = 0, hurtT = 0, inv = 0, powT = 0, holdT = 0;
     let swing = null, swingT = 0, swingHit = false, comboStep = 0, comboWindow = 0, buffer = 0, stepT = 0;
     let bossHurtT = 0, freezeT = 0, bossFlash = 0, moving = false, heroPose = 'idle', bossKey = 'arena_cepi_idle';
@@ -547,9 +558,9 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       hero.holdT = holdT;
       vy -= CHASE.gravity * dt; y = Math.max(0, y + vy * dt); if (y <= 0) vy = Math.max(0, vy);
 
-      if (phase === 'entrance' && bossIntro.update(phaseT)) {
+      if (phase === 'entrance' && bossIntro?.update(phaseT)) {
         phase = 'fight'; phaseT = 0; sfx('roar'); shake(0.25, 0.3);
-        phaseCard(logic.state.phase === 'ko' ? 3 : logic.state.phase, 2.0);
+        phaseCard(guidedServe && logic.state.phase === 1 ? 0 : logic.state.phase === 'ko' ? 3 : logic.state.phase, 2.0);
         after(1.9, () => speak('intro'));
       }
       for (let i = delayed.length - 1; i >= 0; i--) {
@@ -707,7 +718,9 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       P.rotation.z = dashT > 0 && !hasDodge ? -dashX * 0.25 : lean;
       P.userData.sh.visible = true; P.userData.sh.scale.set(1.55 * (1 - Math.min(0.5, y * 0.2)), 1, 0.75);
 
-      // Pelotas de pádel (con aro brillante en el piso cuando entran en rango de devolución)
+      // El aro y el aviso usan la misma ventana de distancia y alineación que el golpe.
+      const returnable = phase === 'fight' && hurtT <= 0 ? logic.returnableShotAt({ x, z }) : null;
+      returnE.classList.toggle('hidden', !returnable?.opening);
       activeIds.clear();
       for (const s of S.shots) {
         activeIds.add(s.id);
@@ -727,8 +740,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
         obj.m.position.set(s.x, arcY, s.z);
         obj.m.rotation.x += dt * 14;
         obj.sh.position.set(s.x, 0.04, s.z);
-        const dz = s.z - z;
-        const inRange = !s.returning && dz >= CEPI_ARENA.returnZMin - 1.2 && dz <= CEPI_ARENA.returnZMax;
+        const inRange = returnable === s;
         obj.ring.visible = inRange;
         if (inRange) {
           obj.ring.position.set(s.x, 0.045, s.z);
@@ -763,7 +775,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       if (disposed) return;
       disposed = true;
       clearTimeout(cardTimer); clearTimeout(flashTimer);
-      bossIntro.finish();
+      bossIntro?.finish();
       removeEventListener('keydown', onKey);
       lifeEl?.remove();
       ui.remove();

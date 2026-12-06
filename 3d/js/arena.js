@@ -7,7 +7,7 @@
 import { ARENA, createArenaLogic } from './arena_logic.js';
 import { createVoice } from './voice.js';
 import { CHASE } from './chase.js';
-import { fillText, tr } from './i18n.js';
+import { fillText, getLang, tr } from './i18n.js';
 import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha } from './feedback.js';
@@ -40,11 +40,13 @@ const TILE_COLORS = ['#38bdf8', '#e879f9', '#facc15', '#34d399', '#fb7185', '#a7
 export function createArena({ game, input, audio, assets, renderer, updateHud, pause, POWER, onWin, onDown }) {
   let cur = null;
 
-  function start() {
+  function start({ retry = false } = {}) {
     if (cur) return;
     const T = THREE, hero = game.hero, isM = game.heroId === 'marine';
     const heroId = isM ? 'marine' : 'douge';
-    const logic = createArenaLogic();
+    const practice = !retry && (!game.probar || game.probar === 'chaky');
+    const logic = createArenaLogic({ practice });
+    const french = getLang() === 'fr';
     const voice = createVoice({ speak: (text, prof, o) => { try { audio.bossLine?.(text, prof, o.dur); } catch (_) {} } });
     const L = (h) => new T.Color(h).convertSRGBToLinear();
     const own = [], keep = (o) => (own.push(o), o);
@@ -276,7 +278,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       '<div class="phase-card hidden"><small></small><b></b><span></span><em hidden></em></div>' +
       '<div class="chaky-intro"><small>BIG CHAKY</small><p class="l1"></p><b class="l2"></b><i class="skip"></i></div>';
     document.body.append(ui);
-    document.body.classList.add('arena-on', 'chaky-dance', 'piu-on', 'chaky-intro-on');
+    document.body.classList.add('arena-on', 'chaky-dance', 'piu-on');
+    if (!retry) document.body.classList.add('chaky-intro-on');
 
     const flashE = ui.querySelector('.arena-flash');
     const cardE = ui.querySelector('.phase-card'), dotsE = ui.querySelector('.dice-dots');
@@ -286,6 +289,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     let lastCountText = '';
     const introE = ui.querySelector('.chaky-intro');
     fillText(introE.querySelector('.skip'), 'Tocá para empezar');
+    if (retry) introE.remove();
     const laneEls = [...piuE.querySelectorAll('.lane')], noteEls = new Map();
     // Remate de Margot (ronda 3): botón arriba, lejos de los carriles; un toque y vuela el chupete
     const margotBtn = ui.querySelector('.margot-btn');
@@ -310,6 +314,9 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     renderLives();
 
     const PHASE_CARDS = {
+      0: french
+        ? ['ENTRAÎNEMENT', 'DEUX NOTES POUR ESSAYER', '', 'Appuie quand la note atteint le bouton']
+        : ['PRÁCTICA', 'DOS NOTAS PARA PROBAR', '', 'Tocá cuando la nota llegue al botón'],
       1: ['RONDA 1', '¡DUELO DE BAILE!', '«Si querés a Margot, vas a tener que seguirme el ritmo»', 'Tocá cada botón cuando baja la flecha'],
       2: ['RONDA 2', '¡SUBE EL RITMO!', '¡Seguí los pasos de Big Chaky!', 'Tocá cada botón cuando baja la flecha'],
       3: ['RONDA 3', '¡FINAL A TODO DISCO!', '¡Última ronda para ganarle el duelo!', 'Tocá cada botón cuando baja la flecha']
@@ -361,7 +368,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       audio.music('disco', { fade: 0.25 });
     } catch (_) {}
 
-    let judgeLeft = 0, captionLeft = 0, piuRound = -1;
+    let judgeLeft = 0, captionLeft = 0, piuRound = null;
     let laneHeight = 0, viewportHeight = 0, viewportWidth = 0;
     let heroStepLane = -1, heroStepTimer = 0;
 
@@ -454,7 +461,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
 
     // Estado del escenario y los bailarines
     let x = logic.state.heroX, z = STAGE_Z + 0.25, y = 0, vy = 0, t = 0;
-    let phase = 'intro', phaseT = 0, ended = false, closing = false;
+    let phase = retry ? 'fight' : 'intro', phaseT = 0, practiceTime = 0, ended = false, closing = false;
     let hurtT = 0, inv = 0, bossFlash = 0;
     const shaker = createShake({ decay: 2.4, maxX: 0.38, maxY: 0.24 });
     let heroPose = 'dance_idle', bossKey = initialBossKey, prevPose = 'dance_idle', poseT = 0, danceStep = 0;
@@ -485,6 +492,13 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     }
 
     function piuJudge(e) {
+      if (e.practice) {
+        const feedback = e.ok ? tr('¡BIEN!') : (french ? 'Essaie au passage de la note' : 'Probá al llegar la nota');
+        piuText(feedback, e.ok ? 'good' : 'bad');
+        recBurst(e.lane, e.ok ? 'hit-good' : 'hit-bad');
+        if (e.ok) sfx('pickup');
+        return;
+      }
       if (e.grade === 'empty') return;
       if (e.grade === 'miss') {
         piuText('¡FALLÓ!', 'bad');
@@ -524,6 +538,11 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const b = d.beatDur || ARENA.dice.beats[d.round] || ARENA.dice.beat;
         const firstIn = d.notes?.[0] ? Math.max(0, d.notes[0].time - d.t) : 0;
         try { audio.setBeat?.(b); audio.alignBeat?.(firstIn % b); } catch (_) {}
+      }
+      if (d.practice && d.stage === 'result') {
+        for (const el of noteEls.values()) el.remove();
+        noteEls.clear();
+        return;
       }
       if (!laneHeight || innerHeight !== viewportHeight || innerWidth !== viewportWidth) {
         viewportHeight = innerHeight;
@@ -671,7 +690,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     function end(won) {
       if (ended) return;
       ended = true;
-      const secs = t;
+      const secs = t - practiceTime;
       dispose();
       game.time += secs;
       input.reset();
@@ -682,6 +701,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       if (ended) return;
       if (input.consume('pause')) { pause(); return; }
       t += dt;
+      if (phase === 'fight' && logic.state.dice?.practice) practiceTime += dt;
       phaseT += dt;
       if (cardLeft > 0 && (cardLeft -= dt) <= 0) cardE.classList.add('hidden');
       if (judgeLeft > 0 && (judgeLeft -= dt) <= 0) judgeE.classList.remove('on');
@@ -706,8 +726,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         introE.remove();
         document.body.classList.remove('chaky-intro-on');
         setMargot(1);
-        phaseCard(logic.state.phase, 1.15);
-        speak('dice');
+        phaseCard(practice ? 0 : logic.state.phase, practice ? 1.4 : 1.15);
+        if (!practice) speak('dice');
       }
       if (phase === 'fight') {
         handle(logic.update(dt, { x, z, y, moving: false, dodging: false, inv: inv > 0 }));
@@ -737,7 +757,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       const rv = phase === 'intro' ? Math.max(0, Math.min(1, (phaseT - INTRO.reveal) / (INTRO.end - INTRO.reveal))) : 1;
       const e = 1 - rv * rv * (3 - 2 * rv);
       const isPortrait = innerWidth / innerHeight < 0.9;
-      const focusX = (S.bossX - 0.85) * e;
+      const focusX = (isPortrait ? 0.4 : S.bossX - 0.85) * e;
       const baseZ = isPortrait ? STAGE_CAM.zPortrait : STAGE_CAM.z;
       const extraZ = innerHeight < 420 ? 0.8 : 0;
 
@@ -745,7 +765,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       cam.position.set(
         focusX + sh.x * shakeX,
         STAGE_CAM.y - e * 0.45 + sh.y,
-        baseZ + extraZ - e * (isPortrait ? 3.2 : 4.0)
+        baseZ + extraZ - e * (isPortrait ? 0.4 : 4.0)
       );
       cam.lookAt(focusX, STAGE_CAM.lookY + e * 0.35, STAGE_Z);
       cam.aspect = innerWidth / innerHeight;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INTERLUDE_HP, interludeReward, lifeCut, BOSS_LINES } from '../3d/js/interlude.js';
+import { INTERLUDE_HP, interludeReward, lifeCut, bossLifeAdvantage, BOSS_LINES } from '../3d/js/interlude.js';
 
 test('la nota decide la vida del jefe', () => {
   assert.deepEqual(interludeReward('S'), { hp: 24, key: 'ko' });
@@ -20,6 +20,13 @@ test('saltear no da premio, ni con nota S', () => {
 test('porcentaje de vida recortada', () => {
   assert.equal(lifeCut(24), 20);
   assert.equal(lifeCut(30), 0);
+});
+
+test('la ventaja visible corresponde a los premios reales de Margot, no a otras fases', () => {
+  assert.equal(bossLifeAdvantage(24), 20);
+  assert.equal(bossLifeAdvantage(26), 13);
+  assert.equal(bossLifeAdvantage(28), 7);
+  for (const hp of [null, undefined, 30, 20, 10]) assert.equal(bossLifeAdvantage(hp), 0);
 });
 
 test('cada jefe tiene textos ES y FR para los 4 resultados y la tarjeta', () => {

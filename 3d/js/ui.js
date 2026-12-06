@@ -3,8 +3,8 @@ import { fillText, tr } from './i18n.js';
 
 const NICK_KEY = 'margoush3d_nick';
 const HERO_NAME = { douge: 'Douge', marine: 'Marine' };
-const OFFLINE_SAVE = 'Sin conexión: tu puntaje quedó guardado en este celular';
-const OFFLINE_LIST = 'Sin conexión: mostrando los puntajes de este celular';
+const OFFLINE_SAVE = 'Puntaje guardado en este dispositivo';
+const OFFLINE_LIST = 'Ranking de este dispositivo';
 
 const el = (tag, props = {}, children = []) => {
   const n = document.createElement(tag);
@@ -32,7 +32,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
   function writeNick(v) { try { localStorage.setItem(NICK_KEY, v); } catch (_) {} }
 
   // retry: { label, onRetry } si hay un checkpoint para volver a intentar ese tramo
-  function showResult(result, heroId, retry = null) {
+  function showResult(result, heroId, retry = null, { trackRecord = false } = {}) {
     resultEl.replaceChildren();
     const cepiHd = assets.exists?.('arena_cepi_smash');
     const cepiSheet = !cepiHd && assets.has?.('cepi_sheet');
@@ -53,6 +53,15 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     const title = el('h2', { text: result.won ? '¡MARGOT ESTÁ A SALVO!' : '¡Margot te sigue esperando!' });
     const rank = el('div', { id: 'result-rank', class: 'rank rank-' + result.rank, text: result.rank });
     const total = el('div', { id: 'result-total', class: 'total', text: '0' });
+    const previousBest = trackRecord ? ranking.recordLocalRun(result.total) : 0;
+    const newRecord = trackRecord && result.total > previousBest;
+    const comparison = previousBest || newRecord
+      ? el('p', { id: 'result-record', class: 'status' })
+      : null;
+    if (comparison) {
+      const previous = previousBest > 0 ? tr('Récord anterior') + ' · ' + fmt(previousBest) : '';
+      comparison.textContent = [newRecord ? tr('¡Nuevo récord!') : '', previous].filter(Boolean).join('  •  ');
+    }
     const b = result.breakdown;
     const rows = el('div', { class: 'breakdown' }, [
       el('span', { text: 'Pelea y objetos' }), el('b', { text: fmt(b.play) }),
@@ -116,6 +125,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       title,
       photoRow,
       el('div', { class: 'score-row' }, [rank, el('div', {}, [el('small', { text: 'PUNTAJE' }), total])]),
+      comparison,
       rows,
       el('div', { class: 'save-row' }, [nick, save]),
       status,
@@ -144,6 +154,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       el('button', { id: 'tab-week', class: 'tab', text: 'Esta semana' }),
       el('button', { id: 'tab-all', class: 'tab', text: 'Histórico' })
     ]);
+    const title = el('h2', { text: '🏆 Ranking' });
     const status = el('p', { id: 'rank-status', class: 'status', text: 'Cargando…' });
     const table = el('table', { id: 'rank-table' }, [
       el('thead', {}, el('tr', {}, ['#', 'Apodo', 'Héroe', 'Puntaje', 'Fecha'].map(t => el('th', { text: t })))),
@@ -151,7 +162,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     ]);
     const back = el('button', { id: 'btn-rank-back', class: 'big-btn', text: 'Volver' });
     back.addEventListener('click', () => showScreen(backTo));
-    rankEl.append(el('div', { class: 'rank-card' }, [el('h2', { text: '🏆 Ranking de la familia' }), tabs, status, el('div', { class: 'table-wrap' }, table), back]));
+    rankEl.append(el('div', { class: 'rank-card' }, [title, tabs, status, el('div', { class: 'table-wrap' }, table), back]));
     showScreen('screen-ranking');
 
     const load = async (p) => {
@@ -175,6 +186,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
         body.append(tr);
       });
       if (!res.rows.length) body.append(el('tr', {}, el('td', { colspan: '5', class: 'empty', text: 'Todavía no hay puntajes. ¡El primer lugar te espera!' })));
+      title.textContent = tr(res.online ? '🏆 Ranking de la familia' : '🏆 Ranking');
       status.textContent = tr(res.online ? 'Ranking en línea' : OFFLINE_LIST);
       status.classList.toggle('off', !res.online);
     };

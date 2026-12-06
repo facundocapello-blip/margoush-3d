@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { slide, newBoard, makeRng, canMove, maxTile, roundsFor, BLOCK, debtLeft } from '../3d/js/cuadra-caja-logic.js';
 
 test('junta billetes iguales una sola vez por movimiento', () => {
@@ -32,9 +34,27 @@ test('ronda 3 trae un cheque y arranca con dos billetes', () => {
 });
 test('el premio del interludio baja la meta de la primera ronda', () => {
   assert.equal(roundsFor(30)[0].goal, 64); assert.equal(roundsFor(24)[0].goal, 32);
+  assert.equal(roundsFor(28)[0].goal, 64);
+  assert.equal(roundsFor(28)[0].secs - roundsFor(30)[0].secs, 8);
 });
 test('la deuda de Pinky baja de 1 a 0', () => {
   assert.equal(debtLeft(0, 0), 1); assert.equal(debtLeft(2, 1), 0);
+});
+
+test('reintentar Pinky conserva solo los puntos de las rondas que se ganaron', () => {
+  const html = readFileSync(new URL('../3d/cuadra-caja.html', import.meta.url), 'utf8');
+  let restarted, cancelled, retry;
+  const context = {
+    ri: 1, points: 92, pointsAtRoundStart: 64, state: 'anim', move: { t: 27 },
+    clearTimeout: id => { cancelled = id; },
+    showCard(options) { retry = options; },
+    startRound() { restarted = true; }
+  };
+  runInNewContext(html.slice(html.indexOf('function lose('), html.indexOf('function win(')) + "\nlose('time');", context);
+  retry.fn();
+  assert.equal(context.points, 64);
+  assert.equal(cancelled, 27);
+  assert.equal(restarted, true);
 });
 
 import { slideTiles } from '../3d/js/cuadra-caja-logic.js';

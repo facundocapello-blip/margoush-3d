@@ -101,12 +101,14 @@ const hp = Number(params.get('hp')) || 30, seed = Number(params.get('seed')) || 
 const TX = {
   es: { round: (i, n) => 'RONDA ' + i + '/' + n, debt: 'DESAFÍO PINKY', goal: g => '🎯 META $' + g, tip: '👆 Deslizá para juntar billetes iguales',
     kick: i => 'Ronda ' + i, t1: '¡Juntá billetes iguales!', p1: 'Deslizá el dedo: $2 + $2 = $4. Llegá al billete de la meta antes de que se acabe el tiempo.',
+    margotGoal: 'Margot bajó la primera meta de $64 a $32.', margotTime: 'Margot te dio 8 segundos extra.',
     p2: 'Ahora Pinky va a sellar tus billetes. La meta sube.', p3: 'Pinky te mete un cheque rebotado que bloquea una casilla, sella billetes y mete uno de más. ¡Cuadrá igual!',
     go: '¡A contar!', hit: '¡META!', sealWarn: '¡SELLO!', infl: '¡INFLACIÓN!', ok: '¡Cuadrada!', okp: 'Primer desafío superado. Siguiente ronda.', next: 'Seguir', timeUp: '¡Se acabó el tiempo!', stuck: '¡Sin jugadas!', retry: 'Reintentar',
     timeUpP: 'Pinky no te deja pasar. Probá de nuevo.', stuckP: 'No quedan billetes por juntar. Probá de nuevo.',
     win: '¡Ganaste el desafío!', winP: 'Pinky te deja ir. ¡A seguir tras Margot!', end: 'Seguir', pts: p => p + ' pts', combo: 'JUNTÁ', good: ['¡Suma!', '¡Cuadra!', '¡Qué cuenta!', '¡Descuento!'] },
   fr: { round: (i, n) => 'MANCHE ' + i + '/' + n, debt: 'DÉFI PINKY', goal: g => '🎯 OBJECTIF $' + g, tip: '👆 Glisse pour fusionner les billets identiques',
     kick: i => 'Manche ' + i, t1: 'Fusionne les billets identiques !', p1: 'Glisse le doigt : $2 + $2 = $4. Atteins le billet objectif avant la fin du temps.',
+    margotGoal: 'Margot a fait passer le premier objectif de $64 à $32.', margotTime: 'Margot t’a donné 8 secondes de plus.',
     p2: 'Pinky va tamponner tes billets. L’objectif monte.', p3: 'Pinky glisse un chèque en bois qui bloque une case, tamponne des billets et en ajoute un. Équilibre quand même !',
     go: 'On compte !', hit: 'OBJECTIF !', sealWarn: 'TAMPON !', infl: 'INFLATION !', ok: 'Équilibrée !', okp: 'Défi réussi. Manche suivante.', next: 'Continuer', timeUp: 'Temps écoulé !', stuck: 'Plus de coups !', retry: 'Réessayer',
     timeUpP: 'Pinky ne te laisse pas passer. Réessaie.', stuckP: 'Plus de billets à fusionner. Réessaie.',
@@ -115,6 +117,7 @@ const TX = {
 const T = () => TX[lang];
 const rounds = roundsFor(hp), rng = makeRng(seed);
 let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) - 1, board, tiles = [], nextId = 1, tLeft = 0, points = 0, state = 'card', cardAction = null, gained = 0;
+let pointsAtRoundStart = 0;
 const tilesEl = $('tiles');
 for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = c * 25 + '%'; d.style.top = r * 25 + '%'; d.innerHTML = '<i></i>'; $('grid').append(d); }
 let AC; const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
@@ -144,6 +147,7 @@ function renderAll(newOnes = []) {
 function toBoard() { const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(0)); for (const t of tiles) b[t.r][t.c] = t.v; return b; }
 function spawnTile() { const b = toBoard(), s = spawn(b, rng); if (!s) return null; const t = { id: nextId++, r: s.r, c: s.c, v: s.v }; tiles.push(t); return t; }
 function startRound() {
+  pointsAtRoundStart = points;
   const R = rounds[ri]; board = newBoard(R, rng); tiles = [];
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (board[r][c] !== 0) tiles.push({ id: nextId++, r, c, v: board[r][c] });
   tLeft = R.secs; goalHit = false; clock = 0; sealT = R.seal ? R.seal.every : 0; inflT = R.inflate || 0; renderAll(tiles.map(t => t.id)); applyLang(); hud(); state = 'play';
@@ -163,7 +167,17 @@ function showCard({ kick, title, text, btn, fn }) {
   cardAction.render(); $('demo').hidden = !(ri === 0 && arguments[0].btn() === T().go); $('card').classList.remove('hidden'); state = 'card';
 }
 $('c-btn').addEventListener('click', () => { const a = cardAction; $('card').classList.add('hidden'); cardAction = null; a?.fn(); });
-const introCard = () => showCard({ kick: () => T().kick(ri + 1), title: () => ri === 0 ? T().t1 : T().goal(rounds[ri].goal), text: () => [T().p1, T().p2, T().p3][ri], btn: () => T().go, fn: startRound });
+const introCard = () => showCard({
+  kick: () => T().kick(ri + 1),
+  title: () => ri === 0 ? T().t1 : T().goal(rounds[ri].goal),
+  text: () => {
+    if (ri > 0) return [T().p2, T().p3][ri - 1];
+    const advantage = rounds[0].goal === 32 ? T().margotGoal : hp === 28 ? T().margotTime : '';
+    return advantage ? advantage + ' ' + T().p1 : T().p1;
+  },
+  btn: () => T().go,
+  fn: startRound
+});
 
 function move(dir) {
   if (state !== 'play') return;
@@ -197,8 +211,9 @@ function checkEnd() {
   if (!canMove(b)) lose('stuck');
 }
 function lose(why) {
+  clearTimeout(move.t);
   state = 'card';
-  showCard({ kick: () => T().kick(ri + 1), title: () => why === 'time' ? T().timeUp : T().stuck, text: () => why === 'time' ? T().timeUpP : T().stuckP, btn: () => T().retry, fn: () => { points = Math.max(0, points - 0); startRound(); } });
+  showCard({ kick: () => T().kick(ri + 1), title: () => why === 'time' ? T().timeUp : T().stuck, text: () => why === 'time' ? T().timeUpP : T().stuckP, btn: () => T().retry, fn: () => { points = pointsAtRoundStart; startRound(); } });
 }
 function win() {
   state = 'won'; const p = $('pinky'); p.src = 'assets/arena_pinky_ko.webp'; p.classList.add('ko'); $('debt').firstElementChild.style.width = '0%';

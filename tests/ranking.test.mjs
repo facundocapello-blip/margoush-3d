@@ -109,3 +109,48 @@ test('top gives up when the body never arrives', async () => {
   assert.equal(res.online, false);
   assert.ok(Date.now() - t0 < 500);
 });
+
+const localKey = 'margoush3d_scores';
+
+test('local ranking shows one best attempt per nickname within each period', async () => {
+  const storage = memStorage();
+  const ago = days => new Date(Date.now() - days * 864e5).toISOString();
+  storage.setItem(localKey, JSON.stringify([
+    { nickname: 'Faca', hero: 'douge', score: 900, created_at: ago(8) },
+    { nickname: ' faca ', hero: 'marine', score: 620, created_at: ago(2) },
+    { nickname: 'FACA', hero: 'douge', score: 400, created_at: ago(1) },
+    { nickname: 'Marine', hero: 'marine', score: 480, created_at: ago(3) },
+  ]));
+  const ranking = createRanking({ storage });
+  assert.deepEqual((await ranking.top({ period: 'week', limit: 2 })).rows.map(row => row.score), [620, 480]);
+  assert.deepEqual((await ranking.top({ period: 'all', limit: 2 })).rows.map(row => row.score), [900, 480]);
+});
+
+test('the historical local record survives repeated lower scores', async () => {
+  const storage = memStorage();
+  const ranking = createRanking({ storage });
+  await ranking.submit({ nickname: 'Faca', hero: 'marine', score: 900 });
+  for (let i = 0; i < 101; i++) await ranking.submit({ nickname: 'faca', hero: 'douge', score: 500 });
+  const reopened = createRanking({ storage });
+  assert.deepEqual((await reopened.top({ period: 'all' })).rows.map(row => row.score), [900]);
+  assert.deepEqual((await reopened.top({ period: 'week' })).rows.map(row => row.score), [900]);
+});
+
+test('a completed run compares with the previous device record without entering the leaderboard', async () => {
+  const storage = memStorage();
+  storage.setItem(localKey, JSON.stringify([{ nickname: 'Faca', hero: 'marine', score: 900, created_at: new Date().toISOString() }]));
+  const ranking = createRanking({ storage });
+  assert.equal(ranking.bestLocal(), 900);
+  assert.equal(ranking.recordLocalRun(800), 900);
+  assert.equal(ranking.recordLocalRun(1100), 900);
+  assert.equal(ranking.recordLocalRun(1000), 1100);
+  assert.equal(createRanking({ storage }).bestLocal(), 1100);
+  assert.deepEqual((await ranking.top({ period: 'all' })).rows.map(row => row.score), [900]);
+});
+
+test('a manual practice score does not become the campaign record', async () => {
+  const storage = memStorage();
+  const ranking = createRanking({ storage });
+  await ranking.submit({ nickname: 'Faca', hero: 'marine', score: 900 });
+  assert.equal(createRanking({ storage }).bestLocal(), 0);
+});

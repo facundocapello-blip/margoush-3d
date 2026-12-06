@@ -41,9 +41,11 @@ export const ARENA = {
 export const DANCE_LANES = 5; // ↙ ↖ ● ↗ ↘
 export const DANCE_MOVES = ['jump', 'attack', 'dodge'];
 
+const PRACTICE = { lanes: [2, 3], lead: 0.16, travel: 1.6, spacing: 1.15, good: 0.43, result: 0.55 };
+
 const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_attack', 'dance_dodge'];
 
-export function createArenaLogic({ rand = Math.random } = {}) {
+export function createArenaLogic({ rand = Math.random, practice = false } = {}) {
   const A = ARENA, D = A.dice;
   const state = {
     phase: 1,
@@ -96,20 +98,23 @@ export function createArenaLogic({ rand = Math.random } = {}) {
   }
 
   let margotUsed = false, margotPending = false;
-  function startRound(r, lead = 0.25) {
+  function startRound(r, lead = 0.25, practicing = false) {
     const idx = Math.max(0, Math.min(D.rounds.length - 1, r));
     if (idx === 2 && !margotUsed && !state.margotReady) { state.margotReady = true; margotPending = true; }
-    const prev = state.dice;
+    const prev = state.dice?.practice ? null : state.dice;
     state.phase = idx + 1;
     state.mode = 'dice';
     const combo = prev ? prev.combo : 0;
     state.dice = {
-      round: idx,
+      round: practicing ? -1 : idx,
+      practice: practicing,
       total: D.rounds.length,
-      beatDur: roundBeat(idx),
-      travel: roundTravel(idx),
+      beatDur: practicing ? PRACTICE.spacing / 2 : roundBeat(idx),
+      travel: practicing ? PRACTICE.travel : roundTravel(idx),
       lead,
-      notes: makeNotes(D.rounds[idx], idx, lead),
+      notes: practicing ? PRACTICE.lanes.map((lane, i) => ({
+        lane, time: lead + PRACTICE.travel + i * PRACTICE.spacing, judged: null, beatDone: false
+      })) : makeNotes(D.rounds[idx], idx, lead),
       stage: 'play',
       t: 0,
       hits: 0,
@@ -128,7 +133,7 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     };
   }
 
-  startRound(0, D.start);
+  startRound(0, practice ? PRACTICE.lead : D.start, practice);
 
   function triggerKo(evs) {
     if (state.phase === 'ko') return;
@@ -157,6 +162,10 @@ export function createArenaLogic({ rand = Math.random } = {}) {
 
   function judge(d, note, grade, evs) {
     note.judged = grade;
+    if (d.practice) {
+      evs.push({ type: 'danceStep', ok: grade !== 'miss', grade, lane: note.lane, practice: true });
+      return;
+    }
     if (grade === 'miss') {
       d.combo = 0;
       d.fever = false;
@@ -177,6 +186,11 @@ export function createArenaLogic({ rand = Math.random } = {}) {
   function endRound(evs) {
     const d = state.dice;
     if (!d || d.stage === 'result') return;
+    if (d.practice) {
+      d.stage = 'result';
+      d.t = 0;
+      return;
+    }
     const ok = d.hits >= Math.ceil(d.notes.length * D.pass);
     d.stage = 'result';
     d.t = 0;
@@ -206,7 +220,7 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     if (d) {
       d.t += dt;
       if (d.stage === 'play') {
-        if (d.beat < 0 && d.t > 0.05) {
+        if (!d.practice && d.beat < 0 && d.t > 0.05) {
           d.beat = 0;
           evs.push({ type: 'voice', event: 'count' });
         }
@@ -217,15 +231,18 @@ export function createArenaLogic({ rand = Math.random } = {}) {
             d.stepT = d.t;
             evs.push({ type: 'danceBeat', lane: n.lane });
           }
-          if (!n.judged && d.t > n.time + D.good) {
+          if (!n.judged && d.t > n.time + (d.practice ? PRACTICE.good : D.good)) {
             judge(d, n, 'miss', evs);
           }
         }
         if (state.phase !== 'ko' && d.notes.every(n => n.judged && n.beatDone)) {
           endRound(evs);
         }
-      } else if (d.stage === 'result' && d.t >= D.result) {
-        if (state.hp <= 0) {
+      } else if (d.stage === 'result' && d.t >= (d.practice ? PRACTICE.result : D.result)) {
+        if (d.practice) {
+          startRound(0, D.start);
+          evs.push({ type: 'phase', to: state.phase });
+        } else if (state.hp <= 0) {
           triggerKo(evs);
         } else {
           const nextRound = d.round < d.total - 1 ? d.round + 1 : d.round;
@@ -260,13 +277,14 @@ export function createArenaLogic({ rand = Math.random } = {}) {
     if (!d || state.phase === 'ko' || d.stage !== 'play') return evs;
     let best = null;
     for (const n of d.notes) {
-      if (!n.judged && n.lane === lane && Math.abs(n.time - d.t) <= D.good) {
+      if (!n.judged && n.lane === lane && Math.abs(n.time - d.t) <= (d.practice ? PRACTICE.good : D.good)) {
         if (!best || Math.abs(n.time - d.t) < Math.abs(best.time - d.t)) best = n;
       }
     }
     if (!best) {
       d.heroStep = lane;
       d.heroStepT = d.t;
+      if (d.practice) return evs;
       d.combo = 0;
       d.fever = false;
       const win = D.emptyWindow ?? 1.0;
@@ -301,7 +319,7 @@ export function createArenaLogic({ rand = Math.random } = {}) {
 
   function power() {
     const evs = [];
-    if (state.phase === 'ko') return evs;
+    if (state.phase === 'ko' || state.dice?.practice) return evs;
     damage(A.powerDmg, 'power', evs, true);
     if (state.phase !== 'ko') evs.push({ type: 'voice', event: 'hurt' });
     return evs;

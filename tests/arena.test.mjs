@@ -285,3 +285,25 @@ test('Margot: sin ronda 3 no hay chupete; después del KO no hace nada; si lo de
   assert.ok(out.some(e => e.type === 'ko'));
   assert.deepEqual(l.triggerMargot(), []);
 });
+
+
+test('two optional practice notes teach timing without spending lives or damaging Chaky', () => {
+  const l = createArenaLogic({ practice: true, rand: () => 0.5 });
+  const practice = l.state.dice;
+  assert.equal(practice.practice, true);
+  assert.equal(practice.notes.length, 2);
+  const first = practice.notes[0];
+  l.update(first.time - ARENA.dice.good - 0.05);
+  const tapped = l.tap(first.lane);
+  assert.ok(tapped.some(e => e.type === 'danceStep' && e.practice && e.ok), 'accepts an early practice hit');
+  assert.equal(tapped.some(e => e.type === 'bossHit'), false);
+
+  const missed = runUntil(l, safeHero(), () => l.state.dice !== practice, 6);
+  assert.ok(missed.some(e => e.type === 'danceStep' && e.practice && e.grade === 'miss'));
+  assert.equal(missed.some(e => e.type === 'hurt' || e.type === 'bossHit'), false);
+  assert.equal(l.state.hp, ARENA.hp);
+  assert.equal(l.state.lives, ARENA.lives);
+  assert.equal(l.state.dice.round, 0);
+  assert.equal(l.state.dice.notes.length, ARENA.dice.rounds[0]);
+  assert.equal(l.state.dice.combo, 0);
+});

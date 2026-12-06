@@ -35,6 +35,8 @@ try {
     check(fits, 'HUD, personajes de frente y pista con espacio propio en ' + viewport.width + '×' + viewport.height);
   }
 
+  // La ronda competitiva comienza después de las dos notas de práctica.
+  await page.waitForFunction(() => !window.__game.arena.logic.state.dice?.practice, null, { timeout: 25000 });
   // Jugar la ronda tocando cada carril cuando la flecha baja al botón inferior (teclas Z Q S E C)
   const KEYS = ['KeyZ', 'KeyQ', 'KeyS', 'KeyE', 'KeyC'];
   const hp0 = await G(page, () => window.__game.arena.logic.state.hp);

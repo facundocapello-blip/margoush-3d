@@ -1,4 +1,4 @@
-import './cover.js'; // propuestas de portada (?portada=a|b|c): tiene que correr antes de conectar los botones
+import { paintCoverRecord } from './cover.js';
 import { loadAssets } from './assets.js';
 import { buildStreet } from './world.js';
 import { createInput } from './input.js';
@@ -30,7 +30,7 @@ import { tr, fillText, translateDom, setLang, getLang, onLangChange } from './i1
 import { isReducedMotion, setReducedMotion } from './feedback.js';
 import { createMargot } from './margot.js';
 import { SpriteActor } from './sprites.js';
-import { interludeReward, FULL_HP } from './interlude.js';
+import { bossLifeAdvantage, interludeReward, FULL_HP } from './interlude.js';
 
 const freshWaves = () => Object.fromEntries(WAVES.map(w => [w.id, 'idle']));
 
@@ -321,6 +321,7 @@ async function paintPodium() {
   }
   if (seq !== podiumSeq) return;
   const rows = res.rows || [];
+  if (paintCoverRecord(game.ranking, res)) return;
   title.textContent = tr(period === 'week' ? 'Podio de la semana' : 'Los mejores de siempre');
   empty.classList.toggle('hidden', rows.length > 0);
   list.replaceChildren(...rows.map((r, i) => {
@@ -347,7 +348,7 @@ function clearWavesBefore(firstIdx) {
 }
 
 // Arranca una partida directamente en un checkpoint, con vida llena y el puntaje que había ahí
-function resumeAt(cp) {
+function resumeAt(cp, { retry = false } = {}) {
   if (!cp || !CHECKPOINTS[cp.id]) return startRun(game.heroId, false);
   startRun(cp.heroId, false, { keepCheckpoint: true, street: true });
   game.checkpoint = cp;
@@ -359,7 +360,7 @@ function resumeAt(cp) {
     clearWavesBefore(WAVES.findIndex(w => w.level === 2));
     game.hero.actor.position.set(LEVELS[0].maxX - 4, 0, 0);
     updateCamera(0, true);
-    spawnBoss();
+    spawnBoss({ retry });
     return;
   }
   if (id === 'acto2') {
@@ -376,7 +377,7 @@ function resumeAt(cp) {
   }
   if (id === 'cepi') {
     game.chakyDone = true;
-    spawnCepi({ hp: cp.bossHp ?? null });
+    spawnCepi({ hp: cp.bossHp ?? null, retry });
     return;
   }
   world.border?.raise?.();
@@ -419,7 +420,7 @@ function resumeAt(cp) {
   clearWavesBefore(WAVES.length);
   p.set(GALPON_X + 8, 0, 0);
   updateCamera(0, true);
-  spawnPinky();
+  spawnPinky({ hp: cp.bossHp ?? null });
 }
 game.resumeAt = resumeAt;
 
@@ -809,7 +810,7 @@ function healBeforeBoss(instant = false) {
 }
 
 // ---------- Jefes de los 4 Actos (con carga diferida por arena) ----------
-function spawnBoss({ instant = false } = {}) {
+function spawnBoss({ instant = false, retry = false } = {}) {
   input.reset();
   clearBanners();
   game.combo.reset();
@@ -820,12 +821,44 @@ function spawnBoss({ instant = false } = {}) {
   ]);
   game.ctx.audio?.music('disco', { fade: instant ? 0 : 0.3 });
   if (!game.checkpoint || game.checkpoint.id !== 'chaky') saveCheckpoint('chaky');
-  if (instant) { game.state = 'curtain'; continueTransition(wait, () => game.arena.start()); return; }
+  const go = () => game.arena.start({ retry });
+  if (instant || retry) { game.state = 'curtain'; continueTransition(wait, go); return; }
   game.state = 'curtain';
-  curtain(() => game.arena.start(), { label: CHECKPOINTS.chaky.label, wait });
+  curtain(go, { label: CHECKPOINTS.chaky.label, wait });
 }
 
-function spawnCepi({ instant = false, hp = null } = {}) {
+function showMargotAdvantage(hp) {
+  const bar = $('#boss-bar');
+  const cut = bossLifeAdvantage(hp);
+  if (!cut) return;
+  bar.querySelector('.margot-advantage')?.remove();
+  const cue = document.createElement('span');
+  cue.className = 'margot-advantage';
+  cue.setAttribute('role', 'status');
+  cue.textContent = tr('Ventaja de Margot') + ' · −' + cut + ' % ' + tr('de vida');
+  bar.append(cue);
+  const reveal = () => {
+    if (!cue.isConnected) return;
+    cue.hidden = false;
+    const life = $('#boss-fill');
+    const drain = life.animate([{ width: '100%' }, { width: life.style.width }], {
+      duration: isReducedMotion() ? 0 : 550,
+      easing: 'ease-out'
+    });
+    setTimeout(() => { drain.cancel(); cue.remove(); }, 4200);
+  };
+  const intro = $('#arena-ui .boss-intro');
+  if (!intro) { reveal(); return; }
+  cue.hidden = true;
+  const observer = new MutationObserver(() => {
+    if (intro.isConnected) return;
+    observer.disconnect();
+    reveal();
+  });
+  observer.observe(intro.parentElement, { childList: true });
+}
+
+function spawnCepi({ instant = false, hp = null, retry = false } = {}) {
   input.reset();
   healBeforeBoss(instant);
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
@@ -833,11 +866,12 @@ function spawnCepi({ instant = false, hp = null } = {}) {
   game.ctx.audio?.music('bossCepi', { fade: instant ? 0 : 0.4 });
   const go = () => {
     assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_']);
-    game.arenaCepi.start();
+    game.arenaCepi.start({ retry });
     if (hp != null) { game.arenaCepi.logic._setHp(hp); game.arenaCepi.syncBar?.(); }
+    showMargotAdvantage(hp);
   };
-  if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
   if (game.checkpoint?.id !== 'cepi') saveCheckpoint('cepi', hp);
+  if (instant || retry) { game.state = 'curtain'; continueTransition(wait, go); return; }
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.cepi.label, wait });
 }
@@ -851,6 +885,7 @@ function spawnLale({ instant = false, hp = null } = {}) {
   const go = () => {
     game.arenaLale.start();
     if (hp != null) { game.arenaLale.logic._setHp(hp); game.arenaLale.syncBar?.(); }
+    showMargotAdvantage(hp);
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
   if (game.checkpoint?.id !== 'lale') saveCheckpoint('lale', hp);
@@ -868,7 +903,7 @@ function spawnPinky({ instant = false, hp = null } = {}) {
   // Pinky es contador: su pelea es «Cuadrá la caja» (tablero de billetes, en un iframe). El premio del interludio baja la meta.
   const go = () => openCuadraCaja(hp ?? FULL_HP);
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'pinky') saveCheckpoint('pinky');
+  if (game.checkpoint?.id !== 'pinky') saveCheckpoint('pinky', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.pinky.label, wait });
 }
@@ -1042,7 +1077,9 @@ function finish(won) {
   if (!(won && audio.current === 'rescate')) audio.music(null);
   if (won) { audio.sfx('fanfare'); clearCheckpoint(); setTimeout(() => { if (game.state === 'result') audio.music('rescate', { fade: 0 }); }, 2200); }
   const cp = !won && game.checkpoint;
-  ui.showResult(game.lastResult, game.heroId, cp ? { label: CHECKPOINTS[cp.id].short, onRetry: () => resumeAt(cp) } : null);
+  ui.showResult(game.lastResult, game.heroId,
+    cp ? { label: CHECKPOINTS[cp.id].short, onRetry: () => resumeAt(cp, { retry: true }) } : null,
+    { trackRecord: !PROBAR });
 }
 game.finish = finish;
 
@@ -1458,7 +1495,7 @@ async function boot() {
   $('#btn-restart').addEventListener('click', () => {
     const cp = game.checkpoint;
     pauseConfirm(cp ? `¿Volver a arrancar desde ${CHECKPOINTS[cp.id].short}?` : '¿Empezar todo de nuevo? Perdés lo que llevás.',
-      () => { showScreen(null); if (cp) resumeAt(cp); else startRun(game.heroId, false); });
+      () => { showScreen(null); if (cp) resumeAt(cp, { retry: true }); else startRun(game.heroId, false); });
   });
   $('#btn-home').addEventListener('click', () => {
     const cp = game.checkpoint;

@@ -17,6 +17,10 @@ export function interludeReward(grade, skipped = false) {
 // Porcentaje de vida que se le saca al jefe (para el cartel).
 export const lifeCut = hp => Math.round((1 - hp / FULL_HP) * 100);
 
+export function bossLifeAdvantage(hp) {
+  return hp < FULL_HP && Object.values(INTERLUDE_HP).includes(hp) ? lifeCut(hp) : 0;
+}
+
 // Poses del jefe (assets/arena_<jefe>_<pose>.webp): reposo, golpeado (fiebre) y la del final según el premio.
 export const BOSS_LINES = {
   cepi: {
@@ -63,9 +67,9 @@ export const BOSS_LINES = {
       skip: { es: 'Saltar', fr: 'Passer' },
     },
     results: {
-      ko: { es: '¡Pinky quedó KO de la ternura! −20 % de vida', fr: 'Pinky est K.O. de tendresse ! −20 % de vie' },
-      mareado: { es: '¡Lo dejó mareado de tanto crayón! −13 % de vida', fr: 'Il a la tête qui tourne à force de crayons ! −13 % de vie' },
-      aturdido: { es: 'Pinky quedó medio aturdido. −7 % de vida', fr: 'Pinky est un peu sonné. −7 % de vie' },
+      ko: { es: '¡Pinky quedó KO de la ternura! La primera meta baja a $32.', fr: 'Pinky est K.O. de tendresse ! Le premier objectif passe à $32.' },
+      mareado: { es: '¡Lo dejó mareado de tanto crayón! La primera meta baja a $32.', fr: 'Il a la tête qui tourne à force de crayons ! Le premier objectif passe à $32.' },
+      aturdido: { es: '¡Pinky quedó medio aturdido! Tenés 8 segundos extra en la primera ronda.', fr: 'Pinky est un peu sonné ! Tu as 8 secondes de plus dans la première manche.' },
       intento: { es: 'Margot lo intentó… Pinky sigue cobrando como si nada', fr: 'Margot a essayé… Pinky continue à encaisser comme si de rien n’était' },
     },
     back: { es: 'Volver al rescate', fr: 'Retour au sauvetage' },

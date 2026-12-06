@@ -4,6 +4,14 @@ import fs from 'node:fs';
 import { buildTrack, CHASE, OBST } from '../3d/js/chase.js';
 import { WAVES } from '../3d/js/level.js';
 
+test('el BYD abre con un desvío y deja pista libre para ensayar una devolución', () => {
+  const { obstacles, ramps } = buildTrack();
+  assert.deepEqual(obstacles[0], { kind: 'table', x: 0, s: 42 });
+  assert.ok(obstacles[1].s >= 132);
+  assert.ok(ramps.every(r => r.s > 132));
+  assert.equal(buildTrack(7, 'caminito').obstacles[0].s, 48);
+});
+
 test('the chase track always leaves a free lane, allows jumping tables, and includes turbo ramps', () => {
   const { obstacles, pickups, ramps } = buildTrack();
   assert.equal(OBST.table.low, true, 'las mesas deben poderse saltar');

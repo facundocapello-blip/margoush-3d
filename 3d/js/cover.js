@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Propuestas de portada (para elegir): ?portada=a | b | c en la dirección.
 //  a) Póster de película: la familia adelante, la sombra de BIG CHAKY atrás, atardecer porteño.
 //  b) Postal Buenos Aires → París: las dos ciudades del juego; el idioma son los sellos de cada ciudad.
@@ -77,7 +79,7 @@ const TEMPLATES = {
       <div class="ph-dock">
         ${CONTINUE}
         <button id="btn-play" class="pg-play">¡JUGAR!</button>
-        ${PODIUM('pa-record pg-record ph-record')}
+        ${PODIUM('pa-record pg-record ph-record hidden')}
         <div class="ph-tabs" role="group" aria-label="Más">
           <button type="button" class="ph-tab" data-sheet="mini"><i aria-hidden="true">🎮</i><b>Minijuegos</b></button>
           <button type="button" class="ph-tab" data-sheet="boss"><i aria-hidden="true">👊</i><b>Jefes</b></button>
@@ -268,6 +270,24 @@ export const COVER_VARIANT = (() => {
   v = (v || 'h').toLowerCase(); // la G (póster ilustrado, 28/11) es la portada elegida; ?portada=a|b|c|d|e|f las anteriores, ?portada=vieja la original
   return TEMPLATES[v] ? v : null;
 })();
+
+// La portada H muestra el podio solo cuando hay una tabla en línea.
+export function paintCoverRecord(ranking, standings) {
+  const panel = document.querySelector('#cover-podium.ph-record');
+  if (!panel) return false;
+  if (standings.online && standings.rows?.length) {
+    panel.classList.remove('hidden');
+    return false;
+  }
+  const score = ranking.bestLocal();
+  panel.classList.toggle('hidden', score <= 0);
+  panel.querySelector('#podium-title').textContent = tr('Récord en este dispositivo');
+  panel.querySelector('#podium-list').replaceChildren();
+  const record = panel.querySelector('#podium-empty');
+  record.classList.remove('hidden');
+  record.textContent = tr(score.toLocaleString('es-AR') + ' puntos');
+  return true;
+}
 
 // Reemplaza el contenido de la portada antes de que main.js conecte los botones
 if (COVER_VARIANT) {

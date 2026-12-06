@@ -6,9 +6,13 @@ export const ROUNDS = [
   { goal: 128, secs: 110, blocked: 0, seal: { every: 11, count: 2, secs: 5 } },               // Pinky sella (tapa) billetes un rato
   { goal: 256, secs: 150, blocked: 1, seal: { every: 9, count: 3, secs: 5 }, inflate: 14 },  // + inflación: mete un billete de más
 ];
-// El premio del interludio (vida de Pinky 30→24…) baja la meta de la primera ronda.
+// El premio de Margot baja la primera meta o agrega tiempo a esa ronda.
 export function roundsFor(hp = 30) {
-  return ROUNDS.map((r, i) => (i === 0 && hp <= 26 ? { ...r, goal: 32 } : { ...r }));
+  return ROUNDS.map((r, i) => {
+    if (i !== 0) return { ...r };
+    if (hp <= 26) return { ...r, goal: 32 };
+    return { ...r, secs: r.secs + (hp === 28 ? 8 : 0) };
+  });
 }
 export const BLOCK = -1;
 

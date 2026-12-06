@@ -21,6 +21,7 @@ export const CEPI_ARENA = {
   ballHitR: 0.72,
   returnR: 1.35,   // hay que alinearse con la pelota (no devuelve desde media cancha al azar)
   returnZMin: -1.6,
+  openingReturnZMin: -3.6,
   returnZMax: 1.1,
   returnWhiffCd: 0.35, // golpear al aire bloquea brevemente la devolución para desalentar machacar 👊
   meleeZ: -6.3,    // cerca de la red para pegarle de frente o voltear cartones
@@ -31,7 +32,7 @@ export const CEPI_ARENA = {
   points: { returned: 300, normalReturn: 120, melee: 180, duel: 250, cardboard: 100, dodge: 100 }
 };
 
-export function createCepiArenaLogic({ rand = Math.random } = {}) {
+export function createCepiArenaLogic({ rand = Math.random, guidedServe = false } = {}) {
   const A = CEPI_ARENA;
   const state = {
     hp: A.hpMax,
@@ -54,6 +55,7 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
   let nextId = 1;
   let timer = 0.85;
   let seriesLeft = 3;
+  let openingPending = guidedServe;
   let poseName = 'idle', poseT = 0;
   let afterPhase = null;
   let hitLock = 0;
@@ -126,9 +128,10 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     }
   }
 
-  function shootBall(hero, gold, glass, evs) {
+  function shootBall(hero, gold, glass, evs, opening = false) {
     const fromX = state.bossX;
     let vx;
+    const speed = A.ballSpeed * (opening ? 0.62 : (gold ? 0.88 : 1));
     if (glass) {
       // Rebota en una pared lateral antes de cruzar al héroe
       const wall = fromX >= 0 ? -A.xMax : A.xMax;
@@ -137,7 +140,7 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
       vx = ((wall - fromX) + (wall - hero.x)) / tFlight;
     } else {
       const distZ = Math.max(4, hero.z - A.bossZ);
-      vx = (hero.x - fromX) / (distZ / A.ballSpeed);
+      vx = (hero.x - fromX) / (distZ / (opening ? speed : A.ballSpeed));
     }
     const maxVx = glass ? 7.5 : 5.0;
     vx = Math.max(-maxVx, Math.min(maxVx, vx));
@@ -146,7 +149,8 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
       x: fromX,
       z: A.bossZ + 1.2,
       vx,
-      vz: A.ballSpeed * (gold ? 0.88 : 1.0),
+      vz: speed,
+      opening,
       gold,
       glass,
       bounced: false,
@@ -262,12 +266,18 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
       }
     } else if (state.mode === 'attack') {
       // En fase 1 Cepi se mueve suave de lado a lado; en fase 3 se queda en su carril con los cartones
-      if (state.phase === 1 && timer > A.windup) {
+      const opening = openingPending && state.phase === 1;
+      const windup = opening ? 0.8 : A.windup;
+      if (state.phase === 1 && !opening && timer > windup) {
         state.bossX = Math.sin(state.t * 1.15) * 2.6;
       }
-      timer -= dt;
-      state.windup = timer > 0 && timer < A.windup ? 1 - timer / A.windup : 0; // levanta la paleta antes del saque
-      if (timer <= 0) {
+      if (!state.shots.some(s => s.opening)) timer -= dt;
+      state.windup = timer > 0 && timer < windup ? 1 - timer / windup : 0;
+      if (opening && timer <= 0) {
+        openingPending = false;
+        shootBall(hero, true, false, evs, true);
+        timer = 0.8;
+      } else if (timer <= 0) {
         const isLast = seriesLeft <= 1;
         const gold = isLast;
         const glass = !gold && state.phase === 1 && seriesLeft === 2;
@@ -348,25 +358,29 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     }
   }
 
+  function returnableShotAt({ x, z }) {
+    if (returnCd > 0 || state.phase === 'ko' || state.mode === 'duel' || state.mode === 'transition') return null;
+    return state.shots.find(s => {
+      const dz = s.z - z;
+      const minZ = s.opening ? A.openingReturnZMin : A.returnZMin;
+      return !s.returning && Math.abs(s.x - x) < A.returnR && dz >= minZ && dz <= A.returnZMax;
+    }) ?? null;
+  }
+
   function punch(area) {
     const evs = [];
     if (state.phase === 'ko' || state.mode === 'duel' || state.mode === 'transition') return evs;
 
     // 1. Devolver una pelota en la ventana (solo si está cerca y no venía machacando al aire)
-    if (returnCd <= 0) {
-      for (const s of state.shots) {
-        if (s.returning) continue;
-        const dz = s.z - area.z;
-        if (Math.abs(s.x - area.x) < A.returnR && dz >= A.returnZMin && dz <= A.returnZMax) {
-          s.returning = true;
-          const distZ = Math.max(2, s.z - A.bossZ);
-          const speed = 26;
-          s.vz = -speed;
-          s.vx = (state.bossX - s.x) / (distZ / speed);
-          evs.push({ type: 'returned', gold: s.gold, x: s.x, z: s.z });
-          return evs;
-        }
-      }
+    const s = returnableShotAt(area);
+    if (s) {
+      s.returning = true;
+      const distZ = Math.max(2, s.z - A.bossZ);
+      const speed = 26;
+      s.vz = -speed;
+      s.vx = (state.bossX - s.x) / (distZ / speed);
+      evs.push({ type: 'returned', gold: s.gold, x: s.x, z: s.z });
+      return evs;
     }
 
     // 2. Golpe cerca de la red (fase 3: voltear cartones o pegarle al real; fase 1: pegar si está cansado/aturdido, sino bloquea)
@@ -466,5 +480,5 @@ export function createCepiArenaLogic({ rand = Math.random } = {}) {
     }
   }
 
-  return { state, update, punch, power, pickSide, _setHp, triggerMargot };
+  return { state, update, punch, power, pickSide, _setHp, triggerMargot, returnableShotAt };
 }

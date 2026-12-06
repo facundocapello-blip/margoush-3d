@@ -158,6 +158,23 @@ test('entrar a Big Chaky desde la calle limpia carteles y combo pendientes', () 
   assert.equal(arenaStarted, 1);
 });
 
+test('Pinky guarda la ventaja del interludio en el checkpoint que abre el tablero', () => {
+  const source = main.slice(main.indexOf('function spawnPinky('), main.indexOf('function spawnFacu('));
+  const observed = [];
+  const game = { heroId: 'marine', checkpoint: { id: 'acto4' }, ctx: {} };
+  runInNewContext(source + '\nspawnPinky({ hp: 28 });', {
+    game,
+    input: { reset() {} },
+    healBeforeBoss() {},
+    assets: { ensure: () => Promise.resolve() },
+    saveCheckpoint(id, hp) { observed.push([id, hp]); },
+    openCuadraCaja(hp) { observed.push(hp); },
+    CHECKPOINTS: { pinky: { label: 'Galpón' } },
+    curtain(go) { go(); }
+  });
+  assert.deepEqual(observed, [['pinky', 28], 28]);
+});
+
 test('señales de Margot en fuga/Pinky y claridad de objetivo en ¡Rompé el BYD! con traducción FR', () => {
   const chase = readFileSync(new URL('../3d/js/chase.js', import.meta.url), 'utf8');
   const bonus = readFileSync(new URL('../3d/js/bonus.js', import.meta.url), 'utf8');

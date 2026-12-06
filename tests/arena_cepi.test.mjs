@@ -294,3 +294,36 @@ test('cepi arena: en el duelo, elegir lado resuelve sin esperar todo el aviso', 
   for (; t < 3 && l.state.duel.stage === 'tell'; t += 0.05) l.update(0.05, hero);
   assert.ok(t <= 0.5, `resolvió en ${t.toFixed(2)} s`);
 });
+
+
+test('guided first serve is a slow isolated gold ball and uses the real return window', () => {
+  const l = createCepiArenaLogic({ guidedServe: true });
+  const hero = { x: 0, z: -1, y: 0, dodging: false, inv: true };
+  let stop = 0;
+  while (!l.state.shots.length && stop++ < 100) l.update(0.025, hero);
+  const opening = l.state.shots[0];
+  assert.ok(opening?.gold);
+  assert.ok(opening.vz < CEPI_ARENA.ballSpeed * 0.88);
+  assert.equal(opening.glass, false);
+  assert.equal(l.returnableShotAt(hero), null, 'far away is too early');
+
+  const outgoing = [];
+  while (!l.returnableShotAt(hero) && stop++ < 300) outgoing.push(...l.update(0.025, hero));
+  assert.equal(l.returnableShotAt(hero), opening);
+  assert.ok(opening.z - hero.z < -3.3, 'el aviso de práctica aparece con más anticipación que el normal');
+  assert.equal(l.returnableShotAt({ ...hero, x: 4 }), null, 'alignment matters');
+  assert.equal(outgoing.filter(e => e.type === 'serve').length, 0);
+  assert.ok(!step(l, 0.34, hero).some(e => e.type === 'heroHit'), 'hay tiempo para reaccionar y arrancar el golpe');
+  assert.ok(l.punch({ ...hero, dmg: 1 }).some(e => e.type === 'returned' && e.gold));
+  assert.ok(step(l, 1, hero).some(e => e.type === 'bossHit' && e.dmg === 4));
+  assert.equal(l.state.hp, CEPI_ARENA.hpMax - 4);
+});
+
+test('missing the isolated first serve leads into the normal first series', () => {
+  const l = createCepiArenaLogic({ guidedServe: true });
+  const hero = { x: 0, z: -1, y: 0, dodging: false, inv: false };
+  const serves = step(l, 8, hero).filter(e => e.type === 'serve');
+  assert.deepEqual(serves.slice(0, 4).map(e => [e.gold, e.glass]), [
+    [true, false], [false, false], [false, true], [true, false]
+  ]);
+});
