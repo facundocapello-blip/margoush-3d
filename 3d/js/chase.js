@@ -24,7 +24,7 @@ export const OBST = {
   butter: { tex: 'chase_ob_butter', h: 0.55, w: 1.3, low: true, jumpH: 0.4, smash: 0, slip: true },
   pigeons: { tex: 'chase_ob_pigeons', h: 1.1, w: 1.25, low: true, jumpH: 0.6, smash: 100, birds: true },
   // Tramos nuevos (Caminito, París, campo): los dibujos 'cust_*' se arman en código a partir del arte que ya existe
-  bombo: { tex: 'cust_bombo', h: 1.9, w: 1.0, low: true, jumpH: 0.7, smash: 120, arc: true },
+  bombo: { tex: 'cust_bombo0', h: 1.9, w: 1.0, low: true, jumpH: 0.7, smash: 120, arc: true },
   cajones: { tex: 'prop_cajones', h: 2.2, w: 2.4, low: false, smash: 0, wide: true },
   maceta: { tex: 'prop_maceta', h: 1.5, w: 1.0, low: true, jumpH: 0.7, smash: 100, arc: true },
   cono: { tex: 'cust_cono', h: 1.3, w: 0.9, low: true, jumpH: 0.65, smash: 100, arc: true }
@@ -54,6 +54,14 @@ export const THEMES = {
     kinds: [['cono', 0.34], ['cajones', 0.22], ['maceta', 0.22], ['pigeons', 0.12], ['butter', 0.10]]
   }
 };
+
+// El primer percusionista aparece a los 48 m. Las indicaciones comparten un solo lugar.
+export function caminitoGuideAt(distance) {
+  if (distance < 18) return 'goal';
+  if (distance < 34) return 'steer';
+  if (distance < 60) return 'jump';
+  return null;
+}
 
 // Pista fija (misma para todos): siempre queda un carril libre, acción desde los 48 m y rampas ⚡ Turbo
 export function buildTrack(seed = 7, themeId = 'byd') {
@@ -256,7 +264,9 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         setRoad((g, w, h) => stones(g, w, h, '#5b5552', 20, 6, 30, 11, 16, 26), 2, 40);
         // Chaky corriendo con el cochecito: cuadros de la tira que ya existe
         for (let f = 0; f < 12; f++) reg('cust_chaser' + f, imgOf('chase_chaky_run' + f)); // 12 cuadros reales de espaldas (video → cuadros)
-        reg('cust_bombo', crop('bombo_sheet', 0, 0, 224, 384));
+        for (let frame = 0; frame < 4; frame++) {
+          reg('cust_bombo' + frame, crop('bombo_sheet', frame * 224, 0, 224, 384));
+        }
       } else if (themeId === 'paris') {
         scene.fog.color = L('#d9c4e6');
         setBackdrop('le_ble', 90, ['#3b3f8f', '#8a6fc4', '#e7a4c4', '#ffd2a8']);
@@ -355,6 +365,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
 
     // Carteles propios: batería del BYD, aviso de Margot antes del saque, destello rojo y textos que flotan
     const ui = document.createElement('div'); ui.id = 'chase-ui';
+    ui.dataset.theme = themeId;
     ui.innerHTML = '<div class="chase-flash"></div><div id="chase-bat" aria-label="Distancia al cargador"><b><i></i><s>' + (TH.icon || '🚗') + '</s></b><em>' + (TH.goal || '🔌') + '</em></div><div id="chase-hint" class="hidden"><i class="margot-ico" aria-hidden="true"></i><span>¡CUIDADO! ¡CAMBIÁ DE CARRIL!</span></div><button id="chase-ret" type="button" class="hidden"><i class="ring"></i><b aria-hidden="true">' + (TH.proj === 'cone' ? '🔶' : TH.proj === 'butter' ? '🧈' : '⚾') + '</b><em>DEVOLVER</em></button><button id="chase-help" type="button" aria-label="Margot ayuda"><i class="face"></i><em>MARGOT</em></button><div id="chase-margot" class="hidden"><i></i><b>¡CHUPETAZO!</b></div>';
     // Controles de la persecución (como los juegos de autos/carreras del celu): deslizar ← → cambia de carril
     // y tocar (o deslizar ↑) salta. En compu: flechas ← → y Espacio. Sin joystick ni botones.
@@ -364,8 +375,31 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     hint.innerHTML = tactile
       ? '<span><b>👈 👉</b>Deslizá para cambiar de carril</span><span><b>👆</b>Tocá para saltar mesas y cosas</span>'
       : '<span><b>← →</b>Cambiá de carril</span><span><b>Espacio</b>Saltá mesas y cosas</span>';
-    if (TH.tip !== false) ui.append(hint);
-    translateDom(ui);
+    const guide = document.createElement('p');
+    guide.id = 'caminito-guide';
+    guide.setAttribute('role', 'status');
+    const guideText = {
+      goal: 'Seguí a Chaky hasta el Hangar VIP',
+      steer: tactile ? 'Deslizá para cambiar de carril' : '← → para cambiar de carril',
+      jump: tactile ? 'Tocá para saltar el obstáculo' : 'Espacio para saltar el obstáculo'
+    };
+    let guideStep;
+    function paintGuide(distance) {
+      const step = caminitoGuideAt(distance);
+      if (step === guideStep) return;
+      guideStep = step;
+      guide.hidden = !step;
+      if (step) fillText(guide, guideText[step]);
+    }
+    if (foot) {
+      ui.querySelector('#chase-bat').setAttribute('aria-label', 'Camino al Hangar VIP');
+      ui.append(guide);
+      translateDom(ui);
+      paintGuide(0);
+    } else {
+      if (TH.tip !== false) ui.append(hint);
+      translateDom(ui);
+    }
     document.body.append(pad, ui); document.body.classList.add('chasing'); // el panel de gestos va debajo del HUD (pausa y música siguen andando)
     let help = 0, wantHelp = false, helpOn = false, lane = 0, swipe = null, tapJump = false, lastMx = 0, wantReturn = false, ret = null, retOn = false;
     const laneStep = (d) => { const nl = Math.max(-1, Math.min(1, lane + d)); if (nl !== lane) { lane = nl; sfx('whoosh'); } };
@@ -420,7 +454,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       setTex(C, pose === 'drive' ? CEPI_DRIVE : pose === 'windup' ? 'chase_cepi_windup' : pose === 'throw' ? 'chase_cepi_throw' : 'chase_cepi_dead');
     };
     game.state = 'chase';
-    banner(TH.start || '¡SEGUÍ AL BYD!', TH.startSub || 'Se está quedando sin batería: no lo pierdas hasta el cargador 🔌', 2.4);
+    if (!foot) banner(TH.start || '¡SEGUÍ AL BYD!', TH.startSub || 'Se está quedando sin batería: no lo pierdas hasta el cargador 🔌', 2.4);
 
     function hurt(txt) {
       if (inv > 0 || dashT > 0 || powT > 0) return;
@@ -501,6 +535,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       sq += (0 - sq) * Math.min(1, dt * 11); swingT = Math.max(0, swingT - dt); cJolt = Math.max(0, cJolt - dt);
       vy -= CHASE.gravity * dt; y = Math.max(0, y + vy * dt); if (y <= 0) vy = Math.max(0, vy);
       dist = Math.min(LEN + 6, dist + v * dt);
+      if (foot) paintGuide(dist);
       if (hurtT > 0) { hurtT -= dt; if (hurtT <= 0 && phase !== 'down') setTex(P, hk('drive', dist)); }
       if (powT > 0) { powT -= dt; if (powT <= 0) setTex(P, hk('drive', dist)); }
       if (hurtT <= 0 && powT <= 0 && phase !== 'down') { const k = swingT > 0 ? hk('power') : y > 0.15 ? hk('jump') : hk('drive', dist); if (P.userData.key !== k) setTex(P, k); }
@@ -701,7 +736,10 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       carTilt += (Math.max(-0.12, Math.min(0.12, -lat * 0.05)) - carTilt) * Math.min(1, dt * 6);
       const parked = cepiPose === 'dead', k = turnT / 0.2;
       const bob = parked ? 0 : Math.abs(Math.sin(t * 9)) * 0.07 + Math.sin(t * 23) * 0.015 + (ramT > 0 ? Math.abs(Math.sin(t * 36)) * 0.22 : 0);
-      if (TH.chaserFrames && !parked) { const f = Math.floor(t * 12) % TH.chaserFrames; if (f !== chF) { chF = f; setTex(C, 'cust_chaser' + f); } }
+      if (TH.chaserFrames && !parked) {
+        const frame = Math.floor(foot ? dist * 0.58 : t * 12) % TH.chaserFrames;
+        if (frame !== chF) { chF = frame; setTex(C, 'cust_chaser' + frame); }
+      }
       place(C, cx, bob + Math.sin(Math.PI * k) * 0.25 + Math.sin(Math.PI * Math.min(1, cJolt / 0.38)) * 0.55, carZ);
       const meta = metaOf(C.userData.key), w0 = C.userData.h * meta.w / meta.h;
       C.scale.set(w0 * (1 - 0.22 * Math.sin(Math.PI * k)), C.userData.h * (1 + 0.06 * Math.sin(Math.PI * k)), 1);
@@ -740,7 +778,17 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         d.v.y -= 9 * dt; d.sp.position.addScaledVector(d.v, dt);
         const sc = 0.55 * (1 - k * 0.7); d.sp.scale.set(sc, sc, 1); d.sp.material.opacity = 1 - k;
       }
-      for (const o of obs) if (o.m.visible) { place(o.m, o.x, o.y, -o.s); if (o.dead && o.m.userData.sh) o.m.userData.sh.visible = false; }
+      for (const o of obs) if (o.m.visible) {
+        if (o.kind === 'bombo' && o.s - dist < 70) {
+          // Espera, levanta el mazo, golpea. El cuarto dibujo es el impacto recibido.
+          const beat = Math.floor((t + o.s * 0.013) * 6) % 8;
+          const frame = o.dead ? 3 : beat < 3 ? 0 : beat < 6 ? 1 : 2;
+          const key = 'cust_bombo' + frame;
+          if (o.m.userData.key !== key) setTex(o.m, key);
+        }
+        place(o.m, o.x, o.y, -o.s);
+        if (o.dead && o.m.userData.sh) o.m.userData.sh.visible = false;
+      }
       for (const r of ramps) if (!r.used) { r.m.position.set(r.x, 0.06, -r.s); r.m.material.opacity = 0.72 + Math.sin(t * 10 + r.s) * 0.22; }
       for (const p of picks) if (!p.got) { place(p.m, p.x, p.y + Math.sin(t * 4 + p.s) * 0.15, -p.s); p.m.rotation.y = Math.sin(t * 3 + p.s) * 0.6; }
       for (let i = pops.length - 1; i >= 0; i--) {

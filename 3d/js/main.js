@@ -491,7 +491,7 @@ function startChaseRun(theme = 'byd') {
   audio.music('chase', { fade: 0.3 });
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
   // Cada tramo carga solo el arte que usa (Safari del iPhone tiene poca memoria de GPU)
-  const extra = { byd: [], caminito: [heroBack, 'arena_aeropuerto_fondo'], paris: ['arena_lale_skate'], campo: ['arena_pinky_car', 'arena_pinky_wave', 'arena_margot_scared'] }[theme] || [];
+  const extra = { byd: [], caminito: [heroBack, 'arena_aeropuerto_fondo', 'bombo_sheet'], paris: ['arena_lale_skate'], campo: ['arena_pinky_car', 'arena_pinky_wave', 'arena_margot_scared'] }[theme] || [];
   const toUnload = { byd: ['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet'], caminito: [], paris: ['arena_cepi_'], campo: ['arena_lale_'] }[theme] || [];
   curtain(() => {
     if (toUnload.length) assets.unload?.(toUnload);

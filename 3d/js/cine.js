@@ -236,10 +236,10 @@ export function createCine(ctx) {
       c: { p: [X + 0.4, 2.9, 9.4], l: [X + 1.2, 1.7, 0] }
     };
     const ev = [
-      { at: 0, run: () => { ui.show(); ui.caption('HANGAR VIP · EZEIZA', '¡Alcanzaste a BIG CHAKY antes del despegue!'); ctx.audio?.sfx('bell'); } },
+      { at: 0, run: () => { ui.show(); ui.caption('Hangar VIP · Ezeiza'); ctx.audio?.sfx('bell'); } },
       { at: 1.4, run: () => { ui.caption(''); margotGag(stroller, chaky, heroId); say(cepi, '🚗 ¡Chaky, el BYD ya está listo!', '#9fe4ff', 17, 3.0); ctx.audio?.sfx('pickup'); } },
       { at: 2.6, run: () => { chaky.setPose('arms'); ui.sub('BIG CHAKY', '¡Es mi fiesta de despegue, en mi jet! ¡Ganame en mi pista disco!'); fx.shake?.(0.22, 0.25); ctx.audio?.sfx('laugh'); } },
-      { at: 4.8, run: () => { ui.sub(''); ui.caption('¡DUELO DE BAILE DISCO!', '¡Seguí las flechas al ritmo!'); ctx.audio?.sfx('roar'); } }
+      { at: 4.8, run: () => { ui.sub(''); ctx.audio?.sfx('roar'); } }
     ];
     const frame = (t, dt) => {
       if (t < 2.2) cam(S.a, S.b, t / 2.2);

@@ -70,7 +70,7 @@ const STAR_FRONT = `<svg class="pa-star-front" viewBox="0 0 240 240" aria-hidden
 </svg>`;
 
 const TEMPLATES = {
-  // H · Portada simple (6/12): póster + ¡JUGAR! + 3 accesos (Minijuegos, Jefes, Ranking); las listas abren una hoja grande
+  // H · La campaña arriba, las partidas cortas en un solo menú.
   h: `
     <div class="ph-bg" aria-hidden="true"></div>
     <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
@@ -79,35 +79,33 @@ const TEMPLATES = {
       <div class="ph-dock">
         ${CONTINUE}
         <button id="btn-play" class="pg-play">¡JUGAR!</button>
-        ${PODIUM('pa-record pg-record ph-record hidden')}
-        <div class="ph-tabs" role="group" aria-label="Más">
-          <button type="button" class="ph-tab" data-sheet="mini"><i aria-hidden="true">🎮</i><b>Minijuegos</b></button>
-          <button type="button" class="ph-tab" data-sheet="boss"><i aria-hidden="true">👊</i><b>Jefes</b></button>
-          <button id="btn-ranking" type="button" class="ph-tab"><i aria-hidden="true">🏆</i><b>Ranking</b></button>
+        <div class="ph-tabs">
+          <button type="button" class="ph-tab" data-sheet="challenges"><b>Desafíos</b></button>
+          <button id="btn-ranking" type="button" class="ph-tab"><b>Ranking</b></button>
         </div>
+        ${PODIUM('pa-record pg-record ph-record hidden')}
       </div>
     </div>
-    <div id="ph-sheet" class="ph-sheet" hidden>
-      <div class="ph-sheet-box" role="dialog" aria-modal="true" aria-labelledby="ph-sheet-t">
-        <button type="button" class="ph-x" aria-label="Cerrar">✕</button>
-        <section data-pane="mini" hidden>
-          <h2 id="ph-sheet-t">Minijuegos</h2>
-          <a class="ph-item" href="otra-margot.html"><i aria-hidden="true">🎵</i><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
-          <a class="ph-item" href="torre-medialunas.html"><i aria-hidden="true">🥐</i><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
-          <a class="ph-item" href="cuadra-caja.html"><i aria-hidden="true">💵</i><span><b>Cuadrá la caja</b><small>Números · Pinky</small></span></a>
-        </section>
-        <section data-pane="boss" hidden>
-          <h2>Jefes</h2>
-          <div id="boss-jump" class="ph-bosslist" role="group" aria-label="Ir directo al jefe">
-            <button class="ph-item" data-probar="chaky"><i aria-hidden="true">🕺</i><span><b>Chaky</b><small>Baile</small></span></button>
-            <button class="ph-item" data-probar="cepi"><i aria-hidden="true">🎾</i><span><b>Cepi</b><small>Pádel</small></span></button>
-            <button class="ph-item" data-probar="lale"><i aria-hidden="true">🧈</i><span><b>Lale</b><small>Manteca</small></span></button>
-            <button class="ph-item" data-probar="pinky"><i aria-hidden="true">🅿️</i><span><b>Pinky</b><small>Cuentas</small></span></button>
-            <button class="ph-item" data-probar="facu"><i aria-hidden="true">🎨</i><span><b>Facu</b><small>Jefe final</small></span></button>
-          </div>
-        </section>
+    <dialog id="ph-sheet" class="ph-sheet" aria-labelledby="ph-sheet-t">
+      <div class="ph-sheet-box">
+        <header class="ph-sheet-head">
+          <h2 id="ph-sheet-t">Desafíos</h2>
+          <button type="button" class="ph-x" aria-label="Cerrar" autofocus>✕</button>
+        </header>
+        <div id="boss-jump" class="ph-bosslist">
+          <button class="ph-item" data-probar="chaky"><img src="assets/arena_chaky_dance_idle.webp" alt=""><span><b>Chaky</b><small>Duelo de baile</small></span></button>
+          <button class="ph-item" data-probar="cepi"><img src="assets/arena_cepi_idle.webp" alt=""><span><b>Cepi</b><small>Pádel</small></span></button>
+          <button class="ph-item" data-probar="lale"><img src="assets/arena_lale_idle.webp" alt=""><span><b>Lale</b><small>Manteca</small></span></button>
+          <button class="ph-item" data-probar="pinky"><img src="assets/arena_pinky_idle.webp" alt=""><span><b>Pinky</b><small>Cuadrá la caja</small></span></button>
+          <button class="ph-item" data-probar="facu"><img src="assets/arena_facu_idle.webp" alt=""><span><b>Facu</b><small>Jefe final</small></span></button>
+        </div>
+        <h3>Mientras tanto, Margot…</h3>
+        <div class="ph-bosslist">
+          <a class="ph-item" href="otra-margot.html"><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
+          <a class="ph-item" href="torre-medialunas.html"><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
+        </div>
       </div>
-    </div>`,
+    </dialog>`,
   // G · Póster ilustrado (Facu, 28/11): la imagen manda; el ¡JUGAR! y el ES|FR dibujados tienen botones reales encima.
   g: `
     <div class="pg-blur" aria-hidden="true"></div>
@@ -296,9 +294,10 @@ if (COVER_VARIANT) {
     menu.dataset.v = COVER_VARIANT; menu.innerHTML = TEMPLATES[COVER_VARIANT];
     const sheet = menu.querySelector('#ph-sheet');
     if (sheet) {
-      const show = (name) => { sheet.hidden = !name; sheet.querySelectorAll('[data-pane]').forEach((el) => { el.hidden = el.dataset.pane !== name; }); };
-      menu.querySelectorAll('[data-sheet]').forEach((b) => b.addEventListener('click', () => show(b.dataset.sheet)));
-      sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.ph-x') || e.target.closest('[data-probar]')) show(null); });
+      menu.querySelector('[data-sheet="challenges"]').addEventListener('click', () => sheet.showModal());
+      sheet.addEventListener('click', (e) => {
+        if (e.target === sheet || e.target.closest('.ph-x, [data-probar]')) sheet.close();
+      }, true);
     }
   }
 }

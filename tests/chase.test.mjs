@@ -41,3 +41,12 @@ test('mozo projectiles do not use undefined global origin and arenas use valid s
     assert.equal(src.includes("sfx('honk')"), false, `${file} no debe llamar a sfx('honk') inexistente`);
   }
 });
+
+test('Caminito muestra una indicación a la vez y la retira después del primer obstáculo', async () => {
+  const { caminitoGuideAt } = await import('../3d/js/chase.js');
+  assert.equal(caminitoGuideAt(0), 'goal');
+  assert.equal(caminitoGuideAt(18), 'steer');
+  assert.equal(caminitoGuideAt(34), 'jump');
+  assert.equal(caminitoGuideAt(48), 'jump');
+  assert.equal(caminitoGuideAt(61), null);
+});
