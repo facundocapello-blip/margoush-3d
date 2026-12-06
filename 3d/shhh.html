@@ -38,8 +38,10 @@
 </head>
 <body>
 <div id="top">
-  <a id="btn-back" class="pill" href="./index.html" aria-label="Volver">‹ Volver</a>
+  <a id="btn-back" class="pill mg-back" href="./index.html" aria-label="Volver">‹ Volver</a>
+  <button id="btn-menu" class="pill mg-back" type="button" hidden aria-label="Menú">‹ Menú</button>
   <span class="sp"></span>
+  <button id="btn-mute" class="iconbtn" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button>
   <select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
 </div>
 <canvas id="c"></canvas>
@@ -56,6 +58,15 @@
   <p class="sub" id="r-score"></p>
   <div class="row"><button class="primary" id="r-rescue" type="button"></button></div>
 </section>
+
+<div id="pause-sheet" class="mg-pause-sheet" role="dialog" aria-modal="true">
+  <div class="mg-pause-box">
+    <h2 id="ps-title">Pausa</h2>
+    <button id="ps-resume" class="primary" type="button">Seguir jugando</button>
+    <button id="ps-skip" class="ghost" type="button">Saltar interludio</button>
+    <button id="ps-exit" class="ghost" type="button">Salir al menú</button>
+  </div>
+</div>
 
 <script type="module">
 import { BOSS_LINES, interludeReward } from './js/interlude.js';
@@ -82,28 +93,34 @@ let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === '
 
 const TX = {
   es: {
-    back: '‹ Volver', titleTop: 'Shhh…', titleSub: 'Margot duerme', tap: 'TOCÁ PARA JUGAR',
+    back: '‹ Volver', menu: '‹ Menú', titleTop: 'Shhh…', titleSub: 'Margot duerme', tap: 'TOCÁ PARA JUGAR',
+    how: 'Arrastrá el dedo izquierda y derecha para mantenerla dormida',
     best: b => 'Tu mejor: ' + b, drag: 'Arrastrá el dedo para compensar',
     sleep: '😴 Sueño', paci: '🍼 Chupete', pts: p => 'PUNTOS ' + p, left: s => '⏱ ' + s + 's',
     woke: '¡SE DESPERTÓ!', dropped: '¡SE CAYÓ EL CHUPETE!', asleep: '¡SIGUE DORMIDA!',
     rank: '🏆 RANKING', empty: 'Todavía no hay puntajes', place: (r, rec) => 'Puesto #' + r + (rec ? ' 👑 ¡NUEVO RÉCORD!' : ''),
     save: 'Tocá para guardar tu nombre', askName: 'Tu nombre para el ranking:', anon: 'Anónimo',
-    survived: (s, p) => s + 's dormida · ' + p + ' pts'
+    survived: (s, p) => s + 's dormida · ' + p + ' pts',
+    pauseTitle: 'Pausa', pauseResume: 'Seguir jugando', pauseSkip: 'Saltar interludio', pauseExit: 'Salir al menú'
   },
   fr: {
-    back: '‹ Retour', titleTop: 'Chut…', titleSub: 'Margot dort', tap: 'TOUCHE POUR JOUER',
+    back: '‹ Retour', menu: '‹ Menu', titleTop: 'Chut…', titleSub: 'Margot dort', tap: 'TOUCHE POUR JOUER',
+    how: 'Glisse le doigt gauche/droite pour qu’elle reste endormie',
     best: b => 'Ton record : ' + b, drag: 'Glisse le doigt pour compenser',
     sleep: '😴 Sommeil', paci: '🍼 Tétine', pts: p => 'POINTS ' + p, left: s => '⏱ ' + s + 's',
     woke: 'ELLE S’EST RÉVEILLÉE !', dropped: 'LA TÉTINE EST TOMBÉE !', asleep: 'TOUJOURS ENDORMIE !',
     rank: '🏆 CLASSEMENT', empty: 'Aucun score pour l’instant', place: (r, rec) => 'Rang #' + r + (rec ? ' 👑 NOUVEAU RECORD !' : ''),
     save: 'Touche pour enregistrer ton nom', askName: 'Ton nom pour le classement :', anon: 'Anonyme',
-    survived: (s, p) => s + 's endormie · ' + p + ' pts'
+    survived: (s, p) => s + 's endormie · ' + p + ' pts',
+    pauseTitle: 'Pause', pauseResume: 'Continuer', pauseSkip: 'Passer l’interlude', pauseExit: 'Quitter au menu'
   }
 };
 const T = () => TX[lang];
 
 const $ = id => document.getElementById(id);
-if (interlude || window.parent !== window) $('btn-back').hidden = true;
+const inFrame = interlude || window.parent !== window;
+if (inFrame) { $('btn-back').hidden = true; $('btn-menu').hidden = false; }
+let muted = false, paused = false;
 
 const KEY = 'shhh_scores';
 const cv = $('c'), g = cv.getContext('2d');
@@ -125,6 +142,7 @@ const ready = Promise.all([
 
 let ac;
 function beep(f, d, type = 'sine', v = 0.12, f2) {
+  if (muted) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.value = f;
@@ -153,6 +171,11 @@ function applyLang() {
   document.documentElement.lang = lang;
   $('lang').value = lang;
   $('btn-back').textContent = T().back;
+  $('btn-menu').textContent = T().menu;
+  $('ps-title').textContent = T().pauseTitle;
+  $('ps-resume').textContent = T().pauseResume;
+  $('ps-skip').textContent = T().pauseSkip;
+  $('ps-exit').textContent = T().pauseExit;
   const B = BOSS_LINES.facu;
   $('cd-kicker').textContent = B.card.kicker[lang];
   $('cd-line').textContent = B.card.line[lang];
@@ -316,10 +339,11 @@ function frame() {
     text(T().titleSub, W / 2, H * 0.19 + Math.min(W * 0.11, 56), Math.min(W * 0.1, 48), '#fff');
     drawMargot(1, W / 2, H * 0.62, Math.min(H * 0.3, W * 0.7), Math.sin(performance.now() / 900) * 0.08);
     if (mode === 'menu') {
+      text(T().how, W / 2, H * 0.30 + Math.min(W * 0.08, 40), Math.min(W * 0.042, 18), '#ffe08a');
       drawBoard(W / 2, H * 0.68);
       const pulse = 1 + Math.sin(performance.now() / 300) * 0.04;
       g.save(); g.translate(W / 2, H * 0.92); g.scale(pulse, pulse); text(T().tap, 0, 0, Math.min(W * 0.075, 34), '#7dffb0'); g.restore();
-      if (best) text(T().best(best), W / 2, H * 0.33 + Math.min(W * 0.11, 56), Math.min(W * 0.05, 22), '#ffd23f');
+      if (best) text(T().best(best), W / 2, H * 0.36 + Math.min(W * 0.11, 56), Math.min(W * 0.048, 21), '#ffd23f');
     }
   }
 }
@@ -335,6 +359,11 @@ function send(skipped) {
 $('cd-go').addEventListener('click', newGame);
 $('cd-skip').addEventListener('click', () => send(true));
 $('r-rescue').addEventListener('click', () => send(false));
+$('btn-mute').addEventListener('click', () => { muted = !muted; $('btn-mute').setAttribute('aria-pressed', String(muted)); $('btn-mute').textContent = muted ? '🔇' : '🔊'; });
+$('btn-menu').addEventListener('click', () => { paused = true; $('pause-sheet').classList.add('on'); });
+$('ps-resume').addEventListener('click', () => { paused = false; last = performance.now(); $('pause-sheet').classList.remove('on'); });
+$('ps-skip').addEventListener('click', () => { paused = false; $('pause-sheet').classList.remove('on'); send(true); });
+$('ps-exit').addEventListener('click', () => { paused = false; try { window.parent.postMessage({ type: 'mg:exit' }, '*'); } catch (_) {} });
 $('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
 
 function setInput(px) { input = Math.max(-1, Math.min(1, (px - W / 2) / (W * 0.4))); }
@@ -356,7 +385,7 @@ applyLang();
 if (interlude) showInterludeCard();
 
 let last = performance.now();
-ready.then(() => { (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; update(dt); frame(); requestAnimationFrame(loop); })(last); });
+ready.then(() => { (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!paused) update(dt); frame(); requestAnimationFrame(loop); })(last); });
 window.__shhh = { get s() { return S; }, get mode() { return mode; }, setInput: v => { input = v; }, start: newGame, finish: (won = true) => completeInterlude(won) };
 </script>
 </body>

@@ -667,20 +667,34 @@ function install() {
     }
     if (flash > 0) { ctx.fillStyle = 'rgba(255,245,170,' + (flash * 1.4) + ')'; ctx.fillRect(0, 0, W, H); }
   }
+  let paused = false;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-    update(dt); render();
+    if (!paused) update(dt);
+    render();
   }
 
   // --------------------------------------------------------- entrada
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button,select,a,label,.sheet')) return;
+    if (paused || e.target.closest('button,select,a,label,.sheet,.mg-pause-sheet')) return;
     e.preventDefault(); release();
   });
   addEventListener('keydown', e => {
-    if (e.code === 'Space' && mode === 'play') { e.preventDefault(); if (!e.repeat) { audio.unlock(); release(); } }
+    if (e.code === 'Space' && mode === 'play' && !paused) { e.preventDefault(); if (!e.repeat) { audio.unlock(); release(); } }
+    if (e.code === 'Escape' && interlude && mode === 'play') {
+      paused = !paused;
+      $('pause-sheet')?.classList.toggle('on', paused);
+      if (paused) audio.stopMusic(); else audio.startMusic();
+    }
   });
+  const btnMenu = $('btn-menu'), psSheet = $('pause-sheet');
+  if (btnMenu && psSheet) {
+    btnMenu.addEventListener('click', () => { paused = true; audio.stopMusic(); psSheet.classList.add('on'); });
+    $('ps-resume')?.addEventListener('click', () => { paused = false; psSheet.classList.remove('on'); if (mode === 'play') audio.startMusic(); });
+    $('ps-skip')?.addEventListener('click', () => { paused = false; psSheet.classList.remove('on'); sendResult(true); setMode('sent'); });
+    $('ps-exit')?.addEventListener('click', () => { paused = false; audio.stopMusic(); try { window.parent.postMessage({ type: 'mg:exit' }, '*'); } catch (_) {} });
+  }
   for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault());
   addEventListener('resize', resize);
   document.querySelectorAll('select.lang-sel').forEach(s => s.addEventListener('change', () => { lang = s.value === 'fr' ? 'fr' : 'es'; store(langKey, lang); applyLang(); }));

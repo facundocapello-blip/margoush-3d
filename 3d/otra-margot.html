@@ -18,12 +18,13 @@
     <div class="disco" aria-hidden="true"></div>
 
     <header class="bar">
-      <a class="brand" href="./" aria-label="MARGOUSH 3D"><span aria-hidden="true">‹</span> LE CONCEPT</a>
+      <a class="brand mg-back" id="brand-back" href="./index.html" aria-label="Volver"><span aria-hidden="true">‹</span> <span data-es="Volver" data-fr="Retour">Volver</span></a>
       <div class="hud" aria-live="off">
         <div><span data-es="Puntos" data-fr="Score">Puntos</span><b id="score">0</b></div>
         <div><span data-es="Tiempo" data-fr="Temps">Tiempo</span><b id="time">0s</b></div>
       </div>
       <div class="settings">
+        <button data-pause type="button" aria-label="Pausa" hidden>Ⅱ</button>
         <button data-mute type="button" aria-label="Silenciar" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="silent" d="m16 9 5 6m0-6-5 6"/></svg>
         </button>
@@ -87,13 +88,19 @@
       </dl>
       <p class="meta"><span data-es="Récord en este equipo" data-fr="Record sur cet appareil">Récord en este equipo</span> <b id="best">0</b></p>
       <button id="back" class="primary back" type="button" hidden></button>
-      <div class="actions"><button class="primary" data-again type="button" data-es="¡Otra!" data-fr="Encore !">¡Otra!</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button></div>
+      <div class="actions"><button class="primary" data-again type="button" data-es="¡Otra!" data-fr="Encore !">¡Otra!</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button><a class="ghost" data-standalone-exit href="./index.html" data-es="Volver al menú" data-fr="Retour au menu">Volver al menú</a></div>
     </section>
 
     <section class="sheet" data-screen="interrupted">
       <h2 data-es="Partida en pausa" data-fr="Partie en pause">Partida en pausa</h2>
-      <p class="how" data-es="Se cortó la música. Volvé a empezar la canción." data-fr="La musique s’est arrêtée. Recommence la chanson.">Se cortó la música. Volvé a empezar la canción.</p>
-      <div class="actions"><button class="primary" data-again type="button" data-es="Volver a empezar" data-fr="Recommencer">Volver a empezar</button><button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button></div>
+      <p class="how" data-es="La canción quedó pausada. Elegí cómo seguir." data-fr="La chanson est en pause. Choisis comment continuer.">La canción quedó pausada. Elegí cómo seguir.</p>
+      <div class="actions">
+        <button class="primary" data-again type="button" data-es="Volver a empezar" data-fr="Recommencer">Volver a empezar</button>
+        <button class="ghost" data-menu type="button" data-es="Cambiar tema" data-fr="Changer de chanson">Cambiar tema</button>
+        <button class="ghost" data-inter-skip type="button" hidden data-es="Saltar interludio" data-fr="Passer l’interlude">Saltar interludio</button>
+        <button class="ghost" data-exit-campaign type="button" hidden data-es="Salir al menú" data-fr="Quitter au menu">Salir al menú</button>
+        <a class="ghost" data-standalone-exit href="./index.html" data-es="Volver al menú" data-fr="Retour au menu">Volver al menú</a>
+      </div>
     </section>
 
     <div id="fx" class="fx" aria-hidden="true"></div>

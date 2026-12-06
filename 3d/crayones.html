@@ -75,7 +75,7 @@
 <body>
 <main id="stage" data-mode="cover">
   <div id="bg"></div>
-  <div id="top"><a class="pill" id="btn-back" href="./index.html" aria-label="Volver">‹</a><div class="pill" id="hud-round"></div><span class="sp"></span><div class="pill" id="hud-pts">0</div><button class="iconbtn" id="btn-mute" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button><select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select></div>
+  <div id="top"><a class="pill mg-back" id="btn-back" href="./index.html" aria-label="Volver">‹ Volver</a><button class="pill mg-back" id="btn-menu" type="button" hidden aria-label="Menú">‹ Menú</button><div class="pill" id="hud-round"></div><span class="sp"></span><div class="pill" id="hud-pts">0</div><button class="iconbtn" id="btn-mute" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button><select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select></div>
   <div id="title"><b id="ttl"></b></div>
   <div id="row2"><div id="timer"><i id="tm"></i></div><div id="meter"><div class="big" id="pc">0%</div><div id="stars"></div><div class="lab" id="pc-lab"></div></div></div>
   <div id="paperwrap">
@@ -100,8 +100,16 @@
   <section class="sheet" data-s="result">
     <div class="grade" id="grade" data-g="S">S</div>
     <p class="big2" id="r-line"></p><div id="rounds"></div><p class="sub" id="r-score"></p>
-    <div class="row"><button class="primary" id="r-rescue" type="button"></button><button class="primary" id="r-again" type="button"></button></div>
+    <div class="row"><button class="primary" id="r-rescue" type="button"></button><button class="primary" id="r-again" type="button"></button><a class="ghost" id="r-back" href="./index.html">Volver al menú</a></div>
   </section>
+  <div id="pause-sheet" class="mg-pause-sheet" role="dialog" aria-modal="true">
+    <div class="mg-pause-box">
+      <h2 id="ps-title">Pausa</h2>
+      <button id="ps-resume" class="primary" type="button">Seguir jugando</button>
+      <button id="ps-skip" class="ghost" type="button">Saltar interludio</button>
+      <button id="ps-exit" class="ghost" type="button">Salir al menú</button>
+    </div>
+  </div>
 </main>
 <script type="module">
 import { SHAPES, ORDER, ROUND_SECONDS, scoreDrawing, gradeFor, average } from './js/crayones.js';
@@ -111,10 +119,12 @@ const $ = id => document.getElementById(id), stage = $('stage'), cv = $('cv'), c
 const params = new URLSearchParams(location.search), interlude = params.get('interludio') === 'pinky';
 let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
 const TX = {
-  es: { round: 'Dibujo', draw: n => '¡DIBUJALE ' + n.toUpperCase() + '!', same: 'QUE SE PAREZCA', done: '¡LISTO!', pts: 'PTS', how: 'Margot te pide un dibujo. Seguí la línea punteada con el dedo, sin salirte. ¡Cuanto más se parezca, más puntos!', kicker: 'Margot con crayones', go: 'Jugar', back: 'Volver', again: 'Otra vez', rescue: 'Volver al rescate',
+  es: { round: 'Dibujo', draw: n => '¡DIBUJALE ' + n.toUpperCase() + '!', same: 'QUE SE PAREZCA', done: '¡LISTO!', pts: 'PTS', how: 'Seguí la línea punteada con el dedo sin salirte.', kicker: 'Margot con crayones', go: 'Jugar', back: '‹ Volver', menu: '‹ Menú', backMenu: 'Volver al menú', again: 'Otra vez', rescue: 'Volver al rescate',
+    pauseTitle: 'Pausa', pauseResume: 'Seguir jugando', pauseSkip: 'Saltar interludio', pauseExit: 'Salir al menú',
     cheer: ['¡Más, papá!', '¡Qué lindo!', '¡Otro, otro!'], start: n => '¡Dibujame ' + n + '!', oops: ['¡Uy, se salió!', '¡Más despacito!'], perfect: '¡PERFECTO!', good: '¡BIEN!', meh: 'MMM…', miss: 'UY…',
     total: p => p + ' puntos', grades: { S: '¡Una artista!', A: '¡Qué buenos dibujos!', B: 'Bastante bien…', C: 'Garabatos con onda', D: 'Más bien un garabato' }, lang: 'Idioma' },
-  fr: { round: 'Dessin', draw: n => 'DESSINE ' + n.toUpperCase() + ' !', same: 'RESSEMBLANCE', done: 'FINI !', pts: 'PTS', how: 'Margot te demande un dessin. Suis la ligne pointillée avec le doigt, sans dépasser. Plus c’est ressemblant, plus tu gagnes de points !', kicker: 'Margot et ses crayons', go: 'Jouer', back: 'Retour', again: 'Encore', rescue: 'Retour au sauvetage',
+  fr: { round: 'Dessin', draw: n => 'DESSINE ' + n.toUpperCase() + ' !', same: 'RESSEMBLANCE', done: 'FINI !', pts: 'PTS', how: 'Suis la ligne pointillée avec le doigt sans dépasser.', kicker: 'Margot et ses crayons', go: 'Jouer', back: '‹ Retour', menu: '‹ Menu', backMenu: 'Retour au menu', again: 'Encore', rescue: 'Retour au sauvetage',
+    pauseTitle: 'Pause', pauseResume: 'Continuer', pauseSkip: 'Passer l’interlude', pauseExit: 'Quitter au menu',
     cheer: ['Encore, papa !', 'Que c’est beau !', 'Un autre, un autre !'], start: n => 'Dessine-moi ' + n + ' !', oops: ['Oups, ça dépasse !', 'Plus doucement !'], perfect: 'PARFAIT !', good: 'BIEN !', meh: 'MOUAIS…', miss: 'OUPS…',
     total: p => p + ' points', grades: { S: 'Une vraie artiste !', A: 'Quels beaux dessins !', B: 'Plutôt bien…', C: 'Des gribouillis stylés', D: 'Plutôt un gribouillis' }, lang: 'Langue' }
 };
@@ -128,10 +138,12 @@ const ac = (() => { let c; return { beep(f, d = 0.12, v = 0.05) { if (muted) ret
 function setMode(m) { mode = m; stage.dataset.mode = m; }
 function applyLang() {
   document.documentElement.lang = lang; $('lang').value = lang; const t = T(), B = BOSS_LINES.pinky;
-  $('cv-kicker').textContent = t.kicker; $('cv-h1').textContent = t.kicker; $('cv-how').textContent = t.how; $('cv-go').textContent = t.go; $('cv-back').textContent = t.back;
+  $('cv-kicker').textContent = t.kicker; $('cv-h1').textContent = t.kicker; $('cv-how').textContent = t.how; $('cv-go').textContent = t.go; $('cv-back').textContent = t.backMenu;
+  $('btn-back').textContent = t.back; $('btn-menu').textContent = t.menu; $('r-back').textContent = t.backMenu;
+  $('ps-title').textContent = t.pauseTitle; $('ps-resume').textContent = t.pauseResume; $('ps-skip').textContent = t.pauseSkip; $('ps-exit').textContent = t.pauseExit;
   $('cd-kicker').textContent = B.card.kicker[lang]; $('cd-line').textContent = B.card.line[lang]; $('cd-go').textContent = B.card.go[lang]; $('cd-skip').textContent = B.card.skip[lang];
   $('pc-lab').textContent = t.same; $('done').textContent = t.done; $('r-again').textContent = t.again; $('r-rescue').textContent = B.back[lang];
-  $('r-again').style.display = interlude ? 'none' : ''; $('r-rescue').style.display = interlude ? '' : 'none';
+  $('r-again').style.display = interlude ? 'none' : ''; $('r-back').style.display = interlude ? 'none' : ''; $('r-rescue').style.display = interlude ? '' : 'none';
   if (mode === 'play') hud(); if (mode === 'result') fillResult(); redraw();
 }
 function setMargot(pose) {
@@ -206,17 +218,22 @@ function loop(t) {
     const f = CHEER_FRAMES[Math.floor(margotAnimT * 12) % CHEER_FRAMES.length];
     if (!$('margot').src.endsWith(f)) $('margot').src = f;
   }
-  if (mode === 'play' && !lock) { tLeft -= dt; $('tm').style.width = Math.max(0, tLeft / ROUND_SECONDS * 100) + '%'; if (tLeft <= 0) endRound(); }
+  if (mode === 'play' && !lock && !paused) { tLeft -= dt; $('tm').style.width = Math.max(0, tLeft / ROUND_SECONDS * 100) + '%'; if (tLeft <= 0) endRound(); }
   raf = requestAnimationFrame(loop);
 }
-function play() { round = 0; total = 0; results = []; setMode('play'); resize(); startRound(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); ac.beep(660, 0.1); }
+let paused = false;
+function play() { paused = false; $('pause-sheet').classList.remove('on'); round = 0; total = 0; results = []; setMode('play'); resize(); startRound(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); ac.beep(660, 0.1); }
 function send(skipped) { const m = skipped ? { type: 'om:result', grade: 'C', score: 0, skipped: true } : { type: 'om:result', grade: gradeFor(average(results)), score: total, skipped: false }; window.__crayonesMsg = m; try { window.parent.postMessage(m, '*'); } catch (_) {} }
 document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', play));
 document.querySelector('[data-skip]').addEventListener('click', () => send(true));
-$('r-rescue').addEventListener('click', () => send(false)); $('r-again').addEventListener('click', play); $('done').addEventListener('click', () => { if (mode === 'play') endRound(); });
+$('r-rescue').addEventListener('click', () => send(false)); $('r-again').addEventListener('click', play); $('done').addEventListener('click', () => { if (mode === 'play' && !paused) endRound(); });
 $('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
 $('btn-mute').addEventListener('click', () => { muted = !muted; $('btn-mute').setAttribute('aria-pressed', String(muted)); $('btn-mute').textContent = muted ? '🔇' : '🔊'; });
-if (interlude) $('btn-back').style.display = 'none';
+if (interlude) { $('btn-back').style.display = 'none'; $('btn-menu').hidden = false; }
+$('btn-menu').addEventListener('click', () => { paused = true; $('pause-sheet').classList.add('on'); });
+$('ps-resume').addEventListener('click', () => { paused = false; last = performance.now(); $('pause-sheet').classList.remove('on'); });
+$('ps-skip').addEventListener('click', () => { paused = false; $('pause-sheet').classList.remove('on'); send(true); });
+$('ps-exit').addEventListener('click', () => { paused = false; try { window.parent.postMessage({ type: 'mg:exit' }, '*'); } catch (_) {} });
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 setMode(interlude ? 'card' : 'cover'); colourBox(); applyLang(); resize(); stars(0);
