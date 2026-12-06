@@ -1444,11 +1444,38 @@ async function boot() {
   // En click (no en pointerdown): así el mismo toque no cae sobre ¡JUGAR! cuando aparece
   $('#screen-menu').addEventListener('click', startCover);
   addEventListener('keydown', (e) => { if (game.state === 'menu' && !game.coverStarted && !e.repeat) startCover(); });
+  let selectedHero = (() => { try { return localStorage.getItem('margoush3d_hero') === 'marine' ? 'marine' : 'douge'; } catch (_) { return 'douge'; } })();
+  const syncHeroPick = (hero) => {
+    selectedHero = hero === 'marine' ? 'marine' : 'douge';
+    try { localStorage.setItem('margoush3d_hero', selectedHero); } catch (_) {}
+    document.querySelectorAll('.ph-hero').forEach((b) => {
+      const on = b.dataset.hero === selectedHero;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    audio.setHero?.(selectedHero);
+  };
+  syncHeroPick(selectedHero);
+  for (const hb of document.querySelectorAll('.ph-hero')) hb.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!game.coverStarted) startCover();
+    syncHeroPick(hb.dataset.hero);
+    audio.sfx('coin');
+  });
+  const launchWithHero = (hero, probarId = null) => {
+    syncHeroPick(hero);
+    if (hero === 'marine') audio.messiGoku();
+    else audio.sfx('diushbag');
+    audio.sfx('coin');
+    if (probarId && isFacuTest(probarId) && !facuUnlocked) passGate(() => quickTest(hero, probarId));
+    else if (probarId) quickTest(hero, probarId);
+    else startRun(hero, true);
+  };
   $('#btn-play').addEventListener('click', (e) => {
     e.stopPropagation();
     startCover();
     PROBAR = game.probar = URL_PROBAR;
-    showScreen('screen-select');
+    launchWithHero(selectedHero, PROBAR);
   });
   // Atajos de la portada: ir directo a cada jefe (mismo camino que ?probar=<jefe>, sin recargar)
   // Contraseña para la pelea con Facu (solo la tiene Facu). Es un candado de juego, no seguridad real:
@@ -1488,7 +1515,11 @@ async function boot() {
   for (const b of document.querySelectorAll('#boss-jump [data-probar]')) b.addEventListener('click', (e) => {
     e.stopPropagation();
     if (!game.coverStarted) startCover();
-    const go = () => { PROBAR = game.probar = b.dataset.probar; audio.sfx('coin'); showScreen('screen-select'); };
+    const go = () => {
+      document.getElementById('ph-sheet')?.close?.();
+      PROBAR = game.probar = b.dataset.probar;
+      launchWithHero(selectedHero, PROBAR);
+    };
     if (isFacuTest(b.dataset.probar)) passGate(go); else go();
   });
   // Elegir héroe: el personaje salta y gira, grita (Douge «¡Diuuushbag!», Marine «¡Messi Goku!») y arranca

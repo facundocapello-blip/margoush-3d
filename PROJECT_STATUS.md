@@ -2,6 +2,13 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-06 · Hoja más baja en Crayones, elección de héroe en portada y círculos centrados en Desafíos
+- **Crayones (`3d/crayones.html`):** bajados `#title`, `#row2` y `#paperwrap` (`top: 174px` + `.tape` más fina) para separar la hoja de la barra superior y del medidor en vertical y horizontal.
+- **Elección de héroe en portada (`3d/js/cover.js`, `3d/css/game.css`, `3d/js/main.js`):** selector táctil Douge / Marine integrado en `.ph-dock` sobre `¡JUGAR!` (guardado en `localStorage`); tanto `¡JUGAR!` como los atajos de jefes en Desafíos arrancan directo con el héroe elegido sin pasar por `#screen-select`.
+- **Retratos circulares en Desafíos (`3d/js/cover.js`, `3d/css/game.css`):** avatares `.ph-ava` circulares (`52×52px` en Desafíos, `40×40px` en portada) con encuadre calibrado por personaje (Chaky, Cepi, Lale, Pinky, Facu, Douge, Marine).
+- QA: `node tools/stamp_versions.mjs`, `npm test` **208/208** (0 fallos), y capturas verificadas en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) con 0 errores de consola y 0 desborde. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `3cefd5c`).
+
 ## 2026-12-06 · Cierre P1 + P2 de re-auditoría `impeccable` (0 quality warnings en los 5 HTML, score 34/36)
 - **Minijuegos y accesibilidad (P1):** `3d/crayones.html` anima a Margot con los 12 cuadros `arena_margot_cheer_a0..11` sin cochecito (reemplaza `scared`), agranda los 6 crayones a `44×78px`, corrige contraste de nota `S`, oculta globos vacíos en portada y suma botones `‹ Volver` y mute; `3d/otra-margot.html` elimina 2 `broken-image` con placeholder 1×1; `3d/css/minigames.css` y `3d/css/otra-margot.css` llevan `button.primary` y `.kicker`/`.pick` a alto contraste (`>8.5:1` y `>5.8:1`); `3d/torre-medialunas.html` amplía padding de `.stats`.
 - **Bonus BYD y foto familiar (P1):** `3d/js/bonus.js` reemplaza celdas estáticas de `margot_sheet` por la tira animada de 12 cuadros `arena_margot_cheer_a0..11` sin cochecito; `3d/js/ui.js` convierte la foto familiar WebP a JPEG real vía `<canvas>` antes de compartir o descargar.

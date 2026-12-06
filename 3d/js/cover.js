@@ -78,6 +78,10 @@ const TEMPLATES = {
       <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261129b" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
       <div class="ph-dock">
         ${CONTINUE}
+        <div class="ph-heroes" role="group" aria-label="Elegí tu héroe">
+          <button type="button" class="ph-hero on" data-hero="douge" aria-pressed="true"><span class="ph-ava" data-who="douge"><img src="assets/douge_idle.webp" alt=""></span><b>Douge</b></button>
+          <button type="button" class="ph-hero" data-hero="marine" aria-pressed="false"><span class="ph-ava" data-who="marine"><img src="assets/marine_idle.webp" alt=""></span><b>Marine</b></button>
+        </div>
         <button id="btn-play" class="pg-play">¡JUGAR!</button>
         <div class="ph-tabs">
           <button type="button" class="ph-tab" data-sheet="challenges"><b>Desafíos</b></button>
@@ -93,11 +97,11 @@ const TEMPLATES = {
           <button type="button" class="ph-x" aria-label="Cerrar" autofocus>✕</button>
         </header>
         <div id="boss-jump" class="ph-bosslist">
-          <button class="ph-item" data-probar="chaky"><img src="assets/arena_chaky_dance_idle.webp" alt=""><span><b>Chaky</b><small>Duelo de baile</small></span></button>
-          <button class="ph-item" data-probar="cepi"><img src="assets/arena_cepi_idle.webp" alt=""><span><b>Cepi</b><small>Pádel</small></span></button>
-          <button class="ph-item" data-probar="lale"><img src="assets/arena_lale_idle.webp" alt=""><span><b>Lale</b><small>Manteca</small></span></button>
-          <button class="ph-item" data-probar="pinky"><img src="assets/arena_pinky_idle.webp" alt=""><span><b>Pinky</b><small>Cuadrá la caja</small></span></button>
-          <button class="ph-item" data-probar="facu"><img src="assets/arena_facu_idle.webp" alt=""><span><b>Facu</b><small>Jefe final</small></span></button>
+          <button class="ph-item" data-probar="chaky"><span class="ph-ava" data-who="chaky"><img src="assets/arena_chaky_dance_idle.webp" alt=""></span><span><b>Chaky</b><small>Duelo de baile</small></span></button>
+          <button class="ph-item" data-probar="cepi"><span class="ph-ava" data-who="cepi"><img src="assets/arena_cepi_idle.webp" alt=""></span><span><b>Cepi</b><small>Pádel</small></span></button>
+          <button class="ph-item" data-probar="lale"><span class="ph-ava" data-who="lale"><img src="assets/arena_lale_idle.webp" alt=""></span><span><b>Lale</b><small>Manteca</small></span></button>
+          <button class="ph-item" data-probar="pinky"><span class="ph-ava" data-who="pinky"><img src="assets/arena_pinky_idle.webp" alt=""></span><span><b>Pinky</b><small>Cuadrá la caja</small></span></button>
+          <button class="ph-item" data-probar="facu"><span class="ph-ava" data-who="facu"><img src="assets/arena_facu_idle.webp" alt=""></span><span><b>Facu</b><small>Jefe final</small></span></button>
         </div>
         <h3>Mientras tanto, Margot…</h3>
         <div class="ph-bosslist">
