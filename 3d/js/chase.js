@@ -16,6 +16,11 @@ export const CHASE = {
   pickup: 50, catchBonus: 500, turboBonus: 200
 };
 
+export const CAMINITO = {
+  length: 102, speed: 8.5, jump: 12.2, retry: 48,
+  pit: { from: 54, to: 57.2 }
+};
+
 // Obstáculos: low = se salta (jumpH = altura mínima de salto para pasar limpio); smash = puntos
 export const OBST = {
   table: { tex: 'chase_ob_table', h: 1.9, w: 1.25, low: true, jumpH: 0.8, smash: 150 },
@@ -38,8 +43,7 @@ export const THEMES = {
   caminito: {
     id: 'caminito', foot: true, tip: true, noThrow: true, chaserH: 4.2, chaserFrames: 12, icon: '👶', goal: '🕺', pick: 'coin',
     start: '¡CORRÉ DETRÁS DE CHAKY!', startSub: 'Se lleva a Margot en el cochecito: ¡no lo pierdas hasta el Hangar VIP!',
-    endBanner: '¡CHAKY SE METE AL HANGAR!', endSub: 'Se quedó sin aire en la puerta…', caughtTxt: '¡ALCANZASTE A CHAKY! +', wonLabel: '¡LLEGASTE AL HANGAR VIP!',
-    kinds: [['bombo', 0.30], ['table', 0.26], ['cajones', 0.18], ['pigeons', 0.14], ['scooter', 0.12]]
+    wonLabel: '¡LLEGASTE AL HANGAR VIP!'
   },
   paris: {
     id: 'paris', tip: false, chaserH: 4.6, chaserFrames: 12, icon: '🧈', goal: '🥖', pick: 'cro', proj: 'butter', hitTxt: '¡MANTECAZO!',
@@ -65,6 +69,19 @@ export function caminitoGuideAt(distance) {
 
 // Pista fija (misma para todos): siempre queda un carril libre, acción desde los 48 m y rampas ⚡ Turbo
 export function buildTrack(seed = 7, themeId = 'byd') {
+  if (themeId === 'caminito') {
+    return {
+      obstacles: [{ kind: 'bombo', x: -4.1, s: 36 }],
+      pickups: [
+        { x: 0, y: 1.1, s: 10 }, { x: 0, y: 1.1, s: 16 },
+        { x: 2.7, y: 1.1, s: 29 }, { x: 3.1, y: 1.1, s: 32 },
+        { x: 3.1, y: 1.1, s: 35 }, { x: 2.7, y: 1.1, s: 38 },
+        { x: 0, y: 1.1, s: 51 }, { x: 0, y: 2.6, s: 55.5 },
+        { x: 0, y: 1.1, s: 61 }, { x: 0, y: 1.1, s: 76 }
+      ],
+      ramps: []
+    };
+  }
   const kinds = THEMES[themeId]?.kinds || null;
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
@@ -104,7 +121,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     const byd = themeId === 'byd';
     const T = THREE, hero = game.hero, isM = game.heroId === 'marine', pre = foot ? 'arena_' + (isM ? 'marine' : 'douge') + '_back' : 'chase_' + (isM ? 'marine' : 'douge');
     // Pose del héroe: en vehículo (Hongo/Maceta móvil) o a pie, de espaldas, corriendo
-    const hk = (n, d = 0) => foot ? ({ drive: pre + '_run' + (Math.floor(d * 0.75) % 4), hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n] : pre + '_' + (n === 'hit' ? 'hit' : n);
+    const hk = (n, d = 0) => foot ? ({ drive: pre + '_run' + (Math.floor(d * 0.75) % 4), idle: pre + '_idle', hit: pre + '_hurt', jump: pre + '_jump', power: pre + '_power' })[n] : pre + '_' + (n === 'hit' ? 'hit' : n);
     const L = (h) => new T.Color(h).convertSRGBToLinear();
     const own = [], keep = (o) => (own.push(o), o);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 400);
@@ -113,7 +130,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     scene.fog = new T.Fog(L('#c9d8ea'), 55, 172);
     scene.add(new T.HemisphereLight(0xf4f6ff, 0x4a4f5c, 1.05));
     const sun = new T.DirectionalLight(0xffd2a0, 0.9); sun.position.set(-4, 10, -6); scene.add(sun);
-    const ROAD = 5.2, WALK = 4.4, FX = ROAD + WALK + 0.3, LEN = CHASE.length;
+    const ROAD = 5.2, WALK = 4.4, FX = ROAD + WALK + 0.3, LEN = foot ? CAMINITO.length : CHASE.length;
     const mk = (geo, mat) => { const m = new T.Mesh(keep(geo), keep(mat)); scene.add(m); return m; };
     const canvasTex = (w, h, draw, rx, ry) => {
       const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -259,7 +276,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       };
       if (themeId === 'caminito') {
         scene.fog.color = L('#f3c9a0');
-        setBackdrop('arena_aeropuerto_fondo', 120, ['#2a2f7a', '#6a4fa8', '#f08a6a', '#ffc58a']);
+        setBackdrop('arena_aeropuerto_fondo', 23, ['#2a2f7a', '#6a4fa8', '#f08a6a', '#ffc58a']);
         setFacades(['calle_buenos_aires'], '#e8c13a');
         setRoad((g, w, h) => stones(g, w, h, '#5b5552', 20, 6, 30, 11, 16, 26), 2, 40);
         // Chaky corriendo con el cochecito: cuadros de la tira que ya existe
@@ -301,7 +318,29 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       }
       if (TH.pick) PK = 'cust_' + TH.pick;
     }
-    const P = sprite(hk('drive'), 2.6);
+    if (foot) {
+      road.visible = false;
+      const { from, to } = CAMINITO.pit;
+      const slabs = [[-12, from], [to, LEN + 13]];
+      for (const [start, end] of slabs) {
+        const material = road.material.clone();
+        const map = keep(cobble.clone());
+        map.repeat.y = (end - start) / 7;
+        material.map = map;
+        const slab = mk(new T.PlaneGeometry(ROAD * 2, end - start), material);
+        slab.rotation.x = -Math.PI / 2;
+        slab.position.z = -(start + end) / 2;
+      }
+      const recess = mk(new T.BoxGeometry(ROAD * 2, 0.2, to - from), new T.MeshBasicMaterial({ color: 0x221825 }));
+      recess.position.set(0, -3, -(from + to) / 2);
+      for (const edge of [from, to]) {
+        const wall = mk(new T.BoxGeometry(ROAD * 2, 3, 0.24), new T.MeshLambertMaterial({ color: L('#462d2a') }));
+        wall.position.set(0, -1.52, -edge);
+        const lip = mk(new T.BoxGeometry(ROAD * 2, 0.06, 0.22), new T.MeshLambertMaterial({ color: L('#efb861') }));
+        lip.position.set(0, 0.03, -edge);
+      }
+    }
+    const P = sprite(hk(foot ? 'idle' : 'drive'), 2.6);
     const chaserKey = TH.chaserFrames ? 'cust_chaser0' : 'cust_chaser';
     const C = themeId === 'byd' ? sprite(assets.has('chase_cepi_drive') ? 'chase_cepi_drive' : 'chase_cepi_windup', 4.1, 1.1) : sprite(chaserKey, TH.chaserH, 1.1);
     const CEPI_DRIVE = C.userData.key;
@@ -380,8 +419,8 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     guide.setAttribute('role', 'status');
     const guideText = {
       goal: 'Seguí a Chaky hasta el Hangar VIP',
-      steer: tactile ? 'Deslizá para cambiar de carril' : '← → para cambiar de carril',
-      jump: tactile ? 'Tocá para saltar el obstáculo' : 'Espacio para saltar el obstáculo'
+      steer: tactile ? 'Movete con el joystick' : 'Movete con las flechas',
+      jump: tactile ? 'Tocá SALTO en el borde' : 'Presioná Espacio en el borde'
     };
     let guideStep;
     function paintGuide(distance) {
@@ -393,6 +432,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     }
     if (foot) {
       ui.querySelector('#chase-bat').setAttribute('aria-label', 'Camino al Hangar VIP');
+      ui.querySelector('#chase-help').hidden = true;
       ui.append(guide);
       translateDom(ui);
       paintGuide(0);
@@ -400,7 +440,10 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (TH.tip !== false) ui.append(hint);
       translateDom(ui);
     }
-    document.body.append(pad, ui); document.body.classList.add('chasing'); // el panel de gestos va debajo del HUD (pausa y música siguen andando)
+    if (!foot) document.body.append(pad);
+    document.body.append(ui);
+    document.body.classList.add('chasing');
+    if (foot) document.body.classList.add('caminito-platform');
     let help = 0, wantHelp = false, helpOn = false, lane = 0, swipe = null, tapJump = false, lastMx = 0, wantReturn = false, ret = null, retOn = false;
     const laneStep = (d) => { const nl = Math.max(-1, Math.min(1, lane + d)); if (nl !== lane) { lane = nl; sfx('whoosh'); } };
     pad.addEventListener('pointerdown', (e) => { swipe = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false, id: e.pointerId }; try { pad.setPointerCapture(e.pointerId); } catch (_) {} });
@@ -435,7 +478,9 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     const sfx = (n) => { try { audio.sfx(n); } catch (_) {} };
 
     // Estado
-    let dist = 0, x = 0, y = 0, vy = 0, v = 0, t = 0, phase = 'intro', phaseT = 0, gap = 14, cx = 0;
+    let dist = 0, x = 0, y = 0, vy = 0, v = 0, t = 0, phase = foot ? 'run' : 'intro', phaseT = 0, gap = 14, cx = 0;
+    let stride = 0, grounded = true, edgeGrace = 0;
+    const inPit = () => dist > CAMINITO.pit.from && dist < CAMINITO.pit.to;
     let dashT = 0, dashCd = 0, dashDir = 1, slipT = 0, slipDir = 1, hurtT = 0, inv = 0, holdT = 0, powT = 0, stunT = 0, turboT = 0, ramT = 0;
     let throwT = 3.2, windT = 0, shot = null, lastPick = 0, chain = 0;
     let firstThrow = byd;
@@ -506,6 +551,42 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
 
     const proj = new T.Vector3();
 
+    function moveCaminito(dt) {
+      const mx = input.moveX, forward = -input.moveZ;
+      const norm = Math.max(1, Math.hypot(mx, forward));
+      const oldX = x, oldDist = dist;
+      v = 0;
+      if (phase === 'run' && (grounded || y > 0 || edgeGrace > 0)) {
+        const speed = CAMINITO.speed / norm;
+        x = T.MathUtils.clamp(x + speed * mx * dt, -3.85, 3.85);
+        dist = T.MathUtils.clamp(dist + speed * forward * dt, 0, LEN - 6);
+        const moved = Math.hypot(x - oldX, dist - oldDist);
+        stride += moved;
+        v = dt > 0 ? moved / dt : 0;
+        laneTilt = -mx * 0.08;
+      }
+      if (grounded && inPit()) {
+        grounded = false;
+        edgeGrace = 0.13;
+      }
+      if (input.consume('jump') && phase === 'run' && (grounded || edgeGrace > 0)) {
+        vy = CAMINITO.jump; y = Math.max(0, y); grounded = false; edgeGrace = 0;
+        sfx('jump'); sq = 0.2;
+      }
+      edgeGrace = Math.max(0, edgeGrace - dt);
+      if (!grounded) {
+        const aboveSurface = y >= 0;
+        vy -= CHASE.gravity * dt;
+        y += vy * dt;
+        if (y <= 0 && !inPit() && (aboveSurface || edgeGrace > 0)) {
+          y = 0; vy = 0; grounded = true; sq = -0.2;
+        } else if (y < -2.6) {
+          dist = CAMINITO.retry; x = 0; y = 0; vy = 0; v = 0; grounded = true;
+          sfx('fall');
+        }
+      }
+    }
+
     function update(dt) {
       if (input.consume('pause')) { pause(); return; }
       if (freezeT > 0) { freezeT -= dt; draw(0, phase === 'battery' || phase === 'end' ? -LEN : -(dist + gap)); return; }
@@ -515,11 +596,12 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       slipT = Math.max(0, slipT - dt); turboT = Math.max(0, turboT - dt); ramT = Math.max(0, ramT - dt);
       const mx = input.moveX, prog = dist / LEN, playing = phase === 'run' || phase === 'intro';
       if ((byd ? dist > 46 : t > 4.5) && !hint.classList.contains('out')) hint.classList.add('out');
-      if (phase === 'intro') { v = Math.min(v + dt * 13, 9); if (phaseT > 1.0) phase = 'run'; }
+      if (foot) moveCaminito(dt);
+      else if (phase === 'intro') { v = Math.min(v + dt * 13, 9); if (phaseT > 1.0) phase = 'run'; }
       else if (phase === 'run') { const top = CHASE.speed + prog * CHASE.speedGain + (turboT > 0 ? 14 : 0); v += (top - v) * Math.min(1, dt * (hurtT > 0 ? 0.8 : turboT > 0 ? 4.5 : 2.2)); }
       else if (phase === 'battery') v = Math.max(2.5, Math.min(v, (LEN - 6 - dist) * 1.7));
       else if (phase === 'down') v = Math.max(0, v - dt * 20);
-      if (playing) {
+      if (playing && !foot) {
         if ((input.consume('jump') || tapJump) && y <= 0) { vy = CHASE.jump; sfx('jump'); sq = 0.2; }
         tapJump = false;
         // En la persecución solo se cambia de carril y se salta (sin piña, esquive ni poder)
@@ -530,15 +612,24 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         laneTilt = (tx - x) * -0.06; // se inclina al cambiar de carril
       }
       hero.holdT = holdT;
-      if (wasAir && y <= 0 && vy <= 0) sq = -0.2;
+      if (!foot && wasAir && y <= 0 && vy <= 0) sq = -0.2;
       wasAir = y > 0.05;
       sq += (0 - sq) * Math.min(1, dt * 11); swingT = Math.max(0, swingT - dt); cJolt = Math.max(0, cJolt - dt);
-      vy -= CHASE.gravity * dt; y = Math.max(0, y + vy * dt); if (y <= 0) vy = Math.max(0, vy);
-      dist = Math.min(LEN + 6, dist + v * dt);
+      if (!foot) {
+        vy -= CHASE.gravity * dt; y = Math.max(0, y + vy * dt); if (y <= 0) vy = Math.max(0, vy);
+        dist = Math.min(LEN + 6, dist + v * dt);
+      }
       if (foot) paintGuide(dist);
       if (hurtT > 0) { hurtT -= dt; if (hurtT <= 0 && phase !== 'down') setTex(P, hk('drive', dist)); }
       if (powT > 0) { powT -= dt; if (powT <= 0) setTex(P, hk('drive', dist)); }
-      if (hurtT <= 0 && powT <= 0 && phase !== 'down') { const k = swingT > 0 ? hk('power') : y > 0.15 ? hk('jump') : hk('drive', dist); if (P.userData.key !== k) setTex(P, k); }
+      if (hurtT <= 0 && powT <= 0 && phase !== 'down') {
+        let pose = 'drive';
+        if (swingT > 0) pose = 'power';
+        else if (!grounded || y > 0.15) pose = 'jump';
+        else if (foot && (!playing || v < 0.01)) pose = 'idle';
+        const key = hk(pose, foot ? stride : dist);
+        if (P.userData.key !== key) setTex(P, key);
+      }
 
       // Obstáculos
       for (const o of obs) {
@@ -590,7 +681,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (phase === 'run') {
         const want = ramT > 0 ? 5.2 : stunT > 0 ? 8.5 : 11.5 + Math.sin(t * 0.75) * 1.4; // el BYD va adelante sin tapar lo que viene
         gap += (want - gap) * dt * (ramT > 0 ? 5 : 1.1);
-        cx += (Math.sin(t * 0.65) * 2.4 - cx) * dt * 1.3;
+        cx += ((foot ? 1.75 : Math.sin(t * 0.65) * 2.4) - cx) * dt * 1.3;
         if (!shot && stunT <= 0 && windT <= 0 && !TH.noThrow) {
           throwT -= dt;
           if (firstThrow ? dist >= 54 : throwT <= 0) {
@@ -610,7 +701,10 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
             const [a, b] = CHASE.throwEvery; throwT = a + Math.random() * (b - a) - prog * 0.6 + (prog < 0.25 ? 0.9 : 0); sfx('crate');
           }
         }
-        if (dist >= LEN - 34) {
+        if (foot && dist >= LEN - 6) {
+          phase = 'end'; phaseT = 0; v = 0;
+          game.score.addBonus(CHASE.catchBonus); sfx('clear');
+        } else if (!foot && dist >= LEN - 34) {
           phase = 'battery'; phaseT = 0; shot = null; ball.visible = false; mark.visible = false; windT = 0; hintE.classList.add('hidden');
           banner(TH.endBanner || '¡SIN BATERÍA!', TH.endSub || 'El BYD de Cepi se apaga en el cargador…', 2.4);
         }
@@ -690,7 +784,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       poseT += dt;
       if (cepiPose === 'throw' && poseT > 0.55) cepiTo('drive');
       if (cepiPose === 'windup' && windT <= 0 && !shot) cepiTo('drive');
-      let carZ = -(dist + gap);
+      let carZ = -Math.min(foot ? LEN : Infinity, dist + gap);
       if (phase === 'battery' || phase === 'end') {
         carZ = -LEN; cx += (0 - cx) * dt * 2;
         cepiTo('dead');
@@ -718,17 +812,22 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       shakeT = Math.max(0, shakeT - dt); if (shakeT <= 0) shakeA = 0;
       const sa = shakeA * Math.min(1, shakeT / 0.25), sx = (Math.random() - 0.5) * sa, sy = (Math.random() - 0.5) * sa;
       cam.position.set(x * 0.45 + sx, 5.0 + y * 0.25 + ie * 5 + sy, pz + 8.2 + ie * 7); cam.lookAt(x * 0.3, 1.5 - ie * 0.8, pz - 20); // alta y lejos: se ve por encima del BYD lo que viene
+      if (foot) {
+        cam.position.set(x * 0.55, 4.8 + Math.max(0, y) * 0.18, pz + 6.8);
+        cam.lookAt(x * 0.4, 1.15, pz - 8.5);
+      }
       cam.aspect = innerWidth / innerHeight; cam.fov = (cam.aspect < 0.9 ? 74 : 58) + (turboT > 0 ? 8 : 0) + Math.min(1, v / 25) * 2.5; cam.updateProjectionMatrix();
       road.position.set(0, 0, pz - 100); cobble.offset.y = dist / (260 / RY);
       for (const w of walks) w.position.z = pz - 100; walkTex.offset.y = dist / (260 / WY);
       for (const c of curbs) c.position.z = pz - 100;
-      back.position.set(0, backY, pz - 176);
+      back.position.set(0, foot ? backY + 1.2 : backY, foot ? -LEN - 12 : pz - 176);
       for (const f of facs) if (f.position.z > pz + 10) f.position.z -= 14 * facW;
       for (const g of deco) if (g.position.z > pz + 10) g.position.z -= 16 * 9;
       const vk = Math.min(1, v / 20), driveBob = y <= 0.01 && v > 1 ? (foot ? Math.abs(Math.sin(dist * 1.15)) * 0.17 : Math.abs(Math.sin(dist * 1.4)) * 0.075 + Math.sin(dist * 3.1) * 0.012) * vk : 0;
       place(P, x, y + driveBob, pz);
       P.rotation.z = laneTilt + (y <= 0.01 ? Math.sin(dist * (foot ? 1.15 : 0.7)) * (foot ? 0.05 : 0.035) * vk : 0);
       { const mP = metaOf(P.userData.key); P.scale.set(P.userData.h * mP.w / mP.h * (1 - sq * 0.6), P.userData.h * (1 + sq), 1); }
+      if (foot && inPit()) P.userData.sh.visible = false;
       P.userData.sh.scale.set(2 * (1 - Math.min(0.5, y * 0.15)), 1, 1.1);
       // El BYD: rebota con el empedrado, se inclina al doblar y «gira» (se aplasta un toque) cuando Cepi cambia de pose
       turnT = Math.max(0, turnT - dt);
@@ -740,13 +839,18 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         const frame = Math.floor(foot ? dist * 0.58 : t * 12) % TH.chaserFrames;
         if (frame !== chF) { chF = frame; setTex(C, 'cust_chaser' + frame); }
       }
-      place(C, cx, bob + Math.sin(Math.PI * k) * 0.25 + Math.sin(Math.PI * Math.min(1, cJolt / 0.38)) * 0.55, carZ);
+      const pitStart = CAMINITO.pit.from - 1;
+      const pitEnd = CAMINITO.pit.to + 1;
+      const overPit = foot && -carZ > pitStart && -carZ < pitEnd;
+      const chaserJump = overPit ? 1.65 * Math.sin(Math.PI * (-carZ - pitStart) / (pitEnd - pitStart)) : 0;
+      place(C, cx, chaserJump + bob + Math.sin(Math.PI * k) * 0.25 + Math.sin(Math.PI * Math.min(1, cJolt / 0.38)) * 0.55, carZ);
+      if (overPit) C.userData.sh.visible = false;
       const meta = metaOf(C.userData.key), w0 = C.userData.h * meta.w / meta.h;
       C.scale.set(w0 * (1 - 0.22 * Math.sin(Math.PI * k)), C.userData.h * (1 + 0.06 * Math.sin(Math.PI * k)), 1);
       C.rotation.z = parked ? 0 : carTilt + Math.sin(t * 8) * 0.03 + (cJolt > 0 ? Math.sin(t * 55) * 0.16 * (cJolt / 0.38) : 0);
       // polvo de las ruedas (más con más velocidad; nada estacionado)
       dustAt -= dt;
-      if (!parked && dt > 0 && dustAt <= 0) {
+      if (!foot && !parked && dt > 0 && dustAt <= 0) {
         dustAt = 0.06;
         const wHalf = C.userData.h * metaOf(C.userData.key).w / metaOf(C.userData.key).h * 0.36;
         for (const sd of [-1, 1]) {
@@ -802,7 +906,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     }
 
     function dispose() {
-      ui.remove(); pad.remove(); document.body.classList.remove('chasing');
+      ui.remove(); pad.remove(); document.body.classList.remove('chasing', 'caminito-platform');
       for (const o of own) o.dispose?.();
       cur = null;
     }

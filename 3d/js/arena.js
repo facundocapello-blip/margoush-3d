@@ -24,7 +24,7 @@ const STAGE_Z = ARENA.bossZ;
 const DANCE_Z = STAGE_Z + 0.65;
 const TARIMA_H = 0.6, TARIMA_FRONT = STAGE_Z + 2.5, TARIMA_BACK = STAGE_Z - 3.5;
 const HERO_H = 4.6, BOSS_H = 5.4;
-const STAGE_CAM = { y: 4.2, z: 7.4, zPortrait: 11.4, lookY: 3.15, fov: 54, fovPortrait: 58 };
+const STAGE_CAM = { y: 4.2, z: 5.5, zPortrait: 9.5, lookY: 3.45, fov: 54, fovPortrait: 58 };
 
 // 5 carriles estilo arcade / Pump It Up (Z Q S E C o flechas en teclado)
 const PIU_LANES = ['↙', '↖', '●', '↗', '↘'];
@@ -759,13 +759,14 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       const isPortrait = innerWidth / innerHeight < 0.9;
       const focusX = (isPortrait ? 0.4 : S.bossX - 0.85) * e;
       const baseZ = isPortrait ? STAGE_CAM.zPortrait : STAGE_CAM.z;
+      const introZ = isPortrait ? 11 : 3.4;
       const extraZ = innerHeight < 420 ? 0.8 : 0;
 
       // Cámara frontal enfocando a los dos bailarines y a Margot en el centro sin recortes
       cam.position.set(
         focusX + sh.x * shakeX,
         STAGE_CAM.y - e * 0.45 + sh.y,
-        baseZ + extraZ - e * (isPortrait ? 0.4 : 4.0)
+        baseZ + extraZ + e * (introZ - baseZ)
       );
       cam.lookAt(focusX, STAGE_CAM.lookY + e * 0.35, STAGE_Z);
       cam.aspect = innerWidth / innerHeight;

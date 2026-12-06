@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrack, CHASE, OBST } from '../3d/js/chase.js';
+import { buildTrack, CAMINITO, CHASE, OBST } from '../3d/js/chase.js';
 import { WAVES } from '../3d/js/level.js';
 
 test('el BYD abre con un desvío y deja pista libre para ensayar una devolución', () => {
@@ -9,7 +9,6 @@ test('el BYD abre con un desvío y deja pista libre para ensayar una devolución
   assert.deepEqual(obstacles[0], { kind: 'table', x: 0, s: 42 });
   assert.ok(obstacles[1].s >= 132);
   assert.ok(ramps.every(r => r.s > 132));
-  assert.equal(buildTrack(7, 'caminito').obstacles[0].s, 48);
 });
 
 test('the chase track always leaves a free lane, allows jumping tables, and includes turbo ramps', () => {
@@ -49,4 +48,14 @@ test('Caminito muestra una indicación a la vez y la retira después del primer 
   assert.equal(caminitoGuideAt(34), 'jump');
   assert.equal(caminitoGuideAt(48), 'jump');
   assert.equal(caminitoGuideAt(61), null);
+});
+
+test('Caminito has a handcrafted route with room to jump and retry', () => {
+  const track = buildTrack(7, 'caminito');
+  assert.deepEqual(track, buildTrack(49, 'caminito'));
+  assert.deepEqual(track.obstacles.map(({ kind }) => kind), ['bombo']);
+  assert.equal(track.ramps.length, 0);
+  assert.ok(CAMINITO.retry < CAMINITO.pit.from && CAMINITO.pit.to < CAMINITO.length);
+  assert.ok(track.pickups.some(({ x }) => Math.abs(x) > 2), 'premio del desvío');
+  assert.ok(track.pickups.some(({ s, y }) => s > CAMINITO.pit.from && s < CAMINITO.pit.to && y > 2), 'premio por saltar');
 });
