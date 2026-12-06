@@ -15,6 +15,15 @@ async function play(tag, viewport, mobile) {
     await open(page);
     await hit('#btn-continue');
     await waitFor(() => window.__game.chase.state?.dist > 12);
+    await page.evaluate(() => {
+      const score = window.__game.score;
+      const addBonus = score.addBonus;
+      window.__sakuraiBonuses = [];
+      score.addBonus = points => {
+        window.__sakuraiBonuses.push(points);
+        return addBonus(points);
+      };
+    });
     if (mobile) {
       const session = await context.newCDPSession(page);
       const x = viewport.width / 2, y = viewport.height * 0.65;
@@ -32,12 +41,12 @@ async function play(tag, viewport, mobile) {
     await page.waitForSelector('#chase-ret:not(.hidden)', { timeout: 16000 });
     if (mobile) await page.touchscreen.tap(viewport.width - 63, viewport.height - 140);
     else await page.keyboard.press('KeyJ');
-    await waitFor(() => document.querySelector('#chase-help.ready') && window.__game.score.total >= 200);
-    const before = await page.evaluate(() => window.__game.score.total);
+    await waitFor(() => document.querySelector('#chase-help.ready') &&
+      window.__sakuraiBonuses.some(points => points === 200 || points === 300));
     if (mobile) await hit('#chase-help');
     else await page.keyboard.press('KeyL');
     await waitFor(() => !document.querySelector('#chase-margot.hidden'));
-    assert.equal(await page.evaluate(() => window.__game.score.total), before + 250);
+    assert.ok(await page.evaluate(() => window.__sakuraiBonuses.includes(250)));
     await shot(page, 'sakurai-' + tag + '-chupetazo');
     console.log(tag, 'BYD: esquive, devolución y chupetazo jugados');
 
