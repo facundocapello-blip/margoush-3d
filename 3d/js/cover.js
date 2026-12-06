@@ -132,7 +132,9 @@ const TEMPLATES = {
           <div class="pg-tiles">
             <a class="pg-tile" href="otra-margot.html"><i aria-hidden="true">🎵</i><b>¡Otra, Margot!</b></a>
             <a class="pg-tile" href="torre-medialunas.html"><i aria-hidden="true">🥐</i><b>Torre de medialunas</b></a>
+            <a class="pg-tile" href="crayones.html"><i aria-hidden="true">🖍️</i><b>Crayones en París</b></a>
             <a class="pg-tile" href="cuadra-caja.html"><i aria-hidden="true">💵</i><b>Cuadrá la caja</b></a>
+            <a class="pg-tile" href="shhh.html"><i aria-hidden="true">😴</i><b>Shhh… Margot duerme</b></a>
           </div>
         </div>
         <div class="pg-block">

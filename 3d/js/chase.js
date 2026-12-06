@@ -46,13 +46,13 @@ export const THEMES = {
     wonLabel: '¡LLEGASTE AL HANGAR VIP!'
   },
   paris: {
-    id: 'paris', tip: false, chaserH: 4.6, chaserFrames: 12, icon: '🧈', goal: '🥖', pick: 'cro', proj: 'butter', hitTxt: '¡MANTECAZO!',
+    id: 'paris', tip: true, chaserH: 4.6, chaserFrames: 12, icon: '🧈', goal: '🥖', pick: 'cro', proj: 'butter', hitTxt: '¡MANTECAZO!',
     start: '¡SEGUÍ A LALE!', startSub: 'Patina para atrás con Margot y te tira manteca: ¡no lo pierdas hasta Le Blé!',
     endBanner: '¡LALE FRENA EN LE BLÉ!', endSub: 'Se resbaló con su propia manteca…', caughtTxt: '¡ALCANZASTE A LALE! +', wonLabel: '¡LLEGASTE A LA CASA CENTRAL DE LE BLÉ!',
     kinds: [['butter', 0.30], ['table', 0.22], ['scooter', 0.20], ['maceta', 0.16], ['pigeons', 0.12]]
   },
   campo: {
-    id: 'campo', tip: false, chaserH: 4.3, chaserFrames: 12, icon: '🅿️', goal: '🏚️', pick: 'coin', proj: 'cone', hitTxt: '¡CONAZO!', wideTxt: '¡CERRADO!',
+    id: 'campo', tip: true, chaserH: 4.3, chaserFrames: 12, icon: '🅿️', goal: '🏚️', pick: 'coin', proj: 'cone', hitTxt: '¡CONAZO!', wideTxt: '¡CERRADO!',
     start: '¡SEGUÍ A PINKY!', startSub: 'Se la lleva en su auto hacia el Galpón: esquivá lo que te tira.',
     endBanner: '¡PINKY SE QUEDÓ SIN NAFTA!', endSub: 'Cobrándose el estacionamiento…', caughtTxt: '¡ALCANZASTE A PINKY! +', wonLabel: 'ÚLTIMA PARADA · EL GALPÓN',
     kinds: [['cono', 0.34], ['cajones', 0.22], ['maceta', 0.22], ['pigeons', 0.12], ['butter', 0.10]]

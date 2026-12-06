@@ -258,5 +258,14 @@ test('openInterlude y openCuadraCaja manejan mg:exit para volver al menú sin ro
   assert.match(mgCss, /\.mg-pause-sheet/);
 });
 
+test('cover.js mantiene portada h por defecto y lista los 5 minijuegos en portada g', () => {
+  const cover = readFileSync(new URL('../3d/js/cover.js', import.meta.url), 'utf8');
+  assert.match(cover, /\(v \|\| ['"]h['"]\)/);
+  const gBlock = cover.slice(cover.indexOf('g: `'), cover.indexOf('a: `'));
+  for (const href of ['otra-margot.html', 'torre-medialunas.html', 'crayones.html', 'cuadra-caja.html', 'shhh.html']) {
+    assert.match(gBlock, new RegExp(href.replace('.', '\\.')), `portada g debe listar ${href}`);
+  }
+});
+
 
 

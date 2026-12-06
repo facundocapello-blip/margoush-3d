@@ -298,7 +298,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       3: ['FASE 3 · 🔥', '¡SUBÍ EL HORNO!', '¡Manteca, patín y harina a toda máquina!']
     };
     let cardTimer = 0;
-    function phaseCard(p, ms = 2.0) {
+    function phaseCard(p, ms = 2.5) {
       const c = CARDS[p]; if (!c) return;
       fillText(cardE.querySelector('small'), c[0]);
       fillText(cardE.querySelector('b'), c[1]);

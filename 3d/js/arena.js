@@ -308,7 +308,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       3: ['RONDA 3', '¡FINAL A TODO DISCO!', '¡Última ronda para ganarle el duelo!', 'Tocá cada juguete cuando llegue al aro']
     };
     let cardLeft = 0;
-    function phaseCard(n, secs = 1.35) {
+    function phaseCard(n, secs = 2.2) {
       const info = PHASE_CARDS[n] || PHASE_CARDS[1];
       const [a, b, c, d2] = info;
       fillText(cardE.querySelector('small'), a);
