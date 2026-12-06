@@ -119,19 +119,19 @@ def model():
         bone("shoe." + side, (.17 * sign, 0, .125), "knee." + side)
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    face = material("Rostro", "ffffff", .68, image=face_map())
-    skin = material("Piel", "d79a72", .65)
-    ear = material("Orejas", "ad6659", .7)
-    purple = material("Lentejuelas", "ffffff", .43, .15, sequins())
-    plum = material("Forro violeta", "412151", .6)
-    silk = material("Camisa negra", "211a24", .46)
-    gold = material("Solapas doradas", "e4b354", .33, .45)
-    ivory = material("Pantalón marfil", "c9bfc1", .76)
-    sole = material("Suela", "50414f", .68)
-    pearl = material("Zapatos perlados", "e9e1dc", .48)
-    hair = material("Canas", "77706b", .76)
-    dark_hair = material("Sombra del pelo", "4d423c", .72)
-    hair_light = material("Mechones", "968d84", .72)
+    face = material("Rostro", "ffffff", .62, image=face_map())
+    skin = material("Piel", "d79a72", .62)
+    ear = material("Orejas", "ad6659", .68)
+    purple = material("Lentejuelas", "ffffff", .32, .28, sequins())
+    plum = material("Forro violeta", "4a2360", .52)
+    silk = material("Camisa negra", "1d1622", .38, .08)
+    gold = material("Solapas doradas", "f0be59", .26, .58)
+    ivory = material("Pantalón marfil", "d6cdd0", .68)
+    sole = material("Suela", "4a3b49", .65)
+    pearl = material("Zapatos perlados", "f2ebe6", .38, .12)
+    hair = material("Canas", "7e7670", .72)
+    dark_hair = material("Sombra del pelo", "4c413b", .68)
+    hair_light = material("Mechones", "a39a90", .68)
 
     def mesh(name, vertices, faces, mat, assignment, uv=None, smooth=True):
         geo = bpy.data.meshes.new(name)
@@ -168,7 +168,7 @@ def model():
                  for j in range(rows) for i in range(cols)]
         return mesh(name, vertices, faces, mat, assignment, uv)
 
-    def ellipsoid(name, center, size, mat, part, cols=16, rows=10):
+    def ellipsoid(name, center, size, mat, part, cols=12, rows=8):
         def point(u, v):
             lon, lat = (u - .5) * 2 * pi, (v - .5) * (pi - .001)
             return (center[0] + size[0] * sin(lon) * cos(lat),
@@ -176,7 +176,7 @@ def model():
                     center[2] + size[2] * sin(lat))
         grid(name, cols, rows, point, mat, part)
 
-    def loft(name, levels, mat, assignment, cols=16, front_hem=0):
+    def loft(name, levels, mat, assignment, cols=14, front_hem=0):
         # Each cross-section gives z, center x/y and the elliptical radii.
         def point(u, v):
             z, x, y, rx, ry = levels[round(v * (len(levels) - 1))]
@@ -194,33 +194,33 @@ def model():
     def head_point(u, v):
         lon, lat = (u - .5) * 2 * pi, (v - .5) * (pi - .001)
         sx, sy = sin(lon) * cos(lat), cos(lon) * cos(lat)
-        z = 1.835 + .27 * sin(lat)
-        jaw = 1 - .21 * max(0, -sin(lat))
-        nose = .041 * max(0, 1 - 8 * abs(sx)) * max(0, 1 - 6 * abs(z - 1.82)) * max(0, sy)
-        return .211 * sx * jaw, -.015 - .174 * sy - nose, z
+        z = 1.855 + .286 * sin(lat)
+        jaw = 1 - .20 * max(0, -sin(lat))
+        nose = .044 * max(0, 1 - 8 * abs(sx)) * max(0, 1 - 6 * abs(z - 1.84)) * max(0, sy)
+        return .224 * sx * jaw, -.016 - .184 * sy - nose, z
 
-    grid("Cabeza", 52, 32, head_point, face, "head")
-    ellipsoid("Cuello", (0, .014, 1.603), (.096, .095, .133), skin, "torso")
+    grid("Cabeza", 36, 24, head_point, face, "head")
+    ellipsoid("Cuello", (0, .014, 1.608), (.096, .095, .133), skin, "torso")
     for sign in (-1, 1):
-        ellipsoid("Oreja", (.199 * sign, -.011, 1.82), (.044, .034, .066), skin, "head")
-        ellipsoid("Interior oreja", (.221 * sign, -.036, 1.822), (.016, .006, .037), ear, "head", 10, 7)
+        ellipsoid("Oreja", (.211 * sign, -.011, 1.84), (.046, .035, .068), skin, "head", 10, 7)
+        ellipsoid("Interior oreja", (.234 * sign, -.037, 1.842), (.016, .006, .037), ear, "head", 8, 6)
 
     def scalp(u, v):
         lon = (u - .5) * 2 * pi
         front = max(0, cos(lon))
         line = -.02 + .76 * front + .07 * sin(3 * lon) * front
         lat = line + v * (1.57 - line)
-        ridge = .0035 * sin(lon * 25 + lat * 9)
-        return ((.217 + ridge) * sin(lon) * cos(lat),
-                -.009 - (.178 + ridge) * cos(lon) * cos(lat),
-                1.853 + (.274 + ridge) * sin(lat))
+        ridge = .0038 * sin(lon * 24 + lat * 9)
+        return ((.230 + ridge) * sin(lon) * cos(lat),
+                -.010 - (.189 + ridge) * cos(lon) * cos(lat),
+                1.874 + (.290 + ridge) * sin(lat))
 
-    grid("Corte de pelo", 48, 14, scalp, dark_hair, "head")
+    grid("Corte de pelo", 32, 12, scalp, dark_hair, "head")
     for i in range(8):
         lift = sin(i / 7 * pi)
-        ellipsoid("Mechón", (-.14 + i * .033, -.057 + .009 * i, 2.058 + lift * .054),
-                  (.048, .114 - abs(i - 4) * .004, .031 + lift * .017),
-                  hair_light if i in (2, 3, 6) else hair, "head", 12, 8)
+        ellipsoid("Mechón", (-.148 + i * .035, -.060 + .009 * i, 2.09 + lift * .058),
+                  (.050, .120 - abs(i - 4) * .004, .033 + lift * .018),
+                  hair_light if i in (2, 3, 6) else hair, "head", 10, 7)
 
     torso = [
         (.94, 0, 0, .225, .115), (1.012, 0, 0, .264, .14),
@@ -228,7 +228,7 @@ def model():
         (1.466, 0, .008, .303, .151), (1.54, 0, .007, .282, .116),
         (1.6, 0, .004, .111, .091), (1.61, 0, .004, .085, .075)
     ]
-    loft("Saco violeta", torso, purple, "torso", 24, front_hem=.16)
+    loft("Saco violeta", torso, purple, "torso", 20, front_hem=.16)
     ellipsoid("Cadera", (0, .012, .995), (.232, .138, .156), ivory, "root")
     mesh("Camisa", [(-.153,-.13,1.545), (-.076,-.154,1.29), (-.056,-.151,1.06),
                     (.068,-.155,1.06), (.108,-.154,1.3), (.165,-.127,1.548),
@@ -305,33 +305,49 @@ def animate(rig):
             pose(frame, rotations, root)
         rig.animation_data.action = None
 
-    rest = {"arm.L": (-.12, 0, -.14), "arm.R": (-.18, 0, .16),
-            "elbow.L": (-.64, .07, -.2), "elbow.R": (-.85, -.14, .23),
+    rest = {"arm.L": (-.14, 0, -.18), "arm.R": (-.20, 0, .20),
+            "elbow.L": (-.68, .08, -.22), "elbow.R": (-.88, -.14, .24),
             "hand.L": (-.1, .10, .06), "hand.R": (-.16, -.09, -.09)}
+    idle_groove = {
+        **rest,
+        "torso": (.045, .04, -.045), "head": (-.04, .11, .045),
+        "arm.L": (-.24, 0, -.30), "arm.R": (-.12, 0, .28),
+        "elbow.L": (-.82, .10, -.26), "elbow.R": (-.74, -.12, .28),
+        "thigh.L": (-.14, 0, -.05), "knee.L": (.26, 0, 0),
+        "thigh.R": (-.14, 0, .05), "knee.R": (.26, 0, 0),
+    }
     def beat(sign):
         return {
-            "torso": (.06, -.13*sign, .085*sign), "head": (-.055, .10*sign, -.055*sign),
-            "arm.L": (-.38, 0, -1.20) if sign > 0 else (-.23, 0, -.22),
-            "arm.R": (-.38, 0, 1.20) if sign < 0 else (-.23, 0, .22),
-            "elbow.L": (-.41,.08,-.68) if sign > 0 else (-1.16,.20,.22),
-            "elbow.R": (-.41,-.08,.68) if sign < 0 else (-1.16,-.20,-.22),
-            "hand.L": (.05, .14, -.20), "hand.R": (.05, -.14, .20),
-            "thigh.L": (-.46 if sign > 0 else -.045, 0, -.12),
-            "knee.L": (.65 if sign > 0 else .12, 0, 0),
-            "thigh.R": (-.46 if sign < 0 else -.045, 0, .12),
-            "knee.R": (.65 if sign < 0 else .12, 0, 0),
-            "shoe.L": (-.20 if sign > 0 else -.08, 0, 0),
-            "shoe.R": (-.20 if sign < 0 else -.08, 0, 0)
+            "torso": (.08, -.16*sign, .12*sign), "head": (-.07, .14*sign, -.09*sign),
+            "arm.L": (-.52, 0, -1.55) if sign > 0 else (-.26, 0, -.28),
+            "arm.R": (-.52, 0, 1.55) if sign < 0 else (-.26, 0, .28),
+            "elbow.L": (-.32,.10,-.58) if sign > 0 else (-1.24,.22,.28),
+            "elbow.R": (-.32,-.10,.58) if sign < 0 else (-1.24,-.22,-.28),
+            "hand.L": (.08, .18, -.26), "hand.R": (.08, -.18, .26),
+            "thigh.L": (-.58 if sign > 0 else -.06, 0, -.14),
+            "knee.L": (.82 if sign > 0 else .14, 0, 0),
+            "thigh.R": (-.58 if sign < 0 else -.06, 0, .14),
+            "knee.R": (.82 if sign < 0 else .14, 0, 0),
+            "shoe.L": (-.26 if sign > 0 else -.08, 0, 0),
+            "shoe.R": (-.26 if sign < 0 else -.08, 0, 0)
         }
-    action("Idle", [(1,rest,(0,0,0)), (15,{**rest,"torso": (.015,0,-.024), "head": (.025,.1,.028)},(0,.008,0)),
-                    (29,rest,(0,0,0))])
-    action("Dance", [(1,rest,(0,0,0)), (7,beat(1),(.063,.061,0)), (13,rest,(0,0,0)),
-                     (19,beat(-1),(-.063,.061,0)), (25,rest,(0,0,0))])
-    hit = {**rest, "torso":(-.23,0,-.16), "head":(.19,.24,.07),
-           "arm.L":(-.32,0,-.83),"arm.R":(-.36,0,.95),
-           "elbow.L":(-.64,0,-.55),"elbow.R":(-.71,0,.57)}
-    action("Hit", [(1,rest,(0,0,0)),(5,hit,(-.054,.034,-.032)),
-                   (10,{**rest,"torso":(.12,0,.06)},(.041,0,0)),(17,rest,(0,0,0))])
+    dip = {
+        **rest,
+        "torso": (.06, 0, 0), "head": (-.05, 0, 0),
+        "thigh.L": (-.20, 0, -.06), "knee.L": (.36, 0, 0),
+        "thigh.R": (-.20, 0, .06), "knee.R": (.36, 0, 0),
+    }
+    action("Idle", [(1,rest,(0,0,0)), (13,idle_groove,(0,.012,-.035)),
+                    (25,rest,(0,0,0))])
+    action("Dance", [(1,dip,(0,0,-.045)), (7,beat(1),(.085,.075,.02)), (13,dip,(0,0,-.045)),
+                     (19,beat(-1),(-.085,.075,.02)), (25,dip,(0,0,-.045))])
+    hit = {**rest, "torso":(-.28,0,-.22), "head":(.22,.28,.10),
+           "arm.L":(-.42,0,-1.18),"arm.R":(-.46,0,1.25),
+           "elbow.L":(-.54,0,-.58),"elbow.R":(-.58,0,.60),
+           "thigh.L":(-.18,0,-.10),"knee.L":(.34,0,0),
+           "thigh.R":(-.18,0,.10),"knee.R":(.34,0,0)}
+    action("Hit", [(1,rest,(0,0,0)),(5,hit,(-.068,.045,-.055)),
+                   (11,{**rest,"torso":(.14,0,.09),"head":(-.08,-.10,0)},(.050,.01,0)),(17,rest,(0,0,0))])
 
 
 def main():
@@ -346,8 +362,8 @@ def main():
     if args.source_blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(args.source_blend.resolve()))
     bpy.ops.export_scene.gltf(filepath=str(ASSETS / "chaky-model.glb"), export_format="GLB",
-                             export_animation_mode="ACTIONS", export_image_format="AUTO",
-                             export_leaf_bone=False)
+                             export_animation_mode="ACTIONS", export_image_format="JPEG",
+                             export_image_quality=86, export_leaf_bone=False)
 
 
 if __name__ == "__main__":

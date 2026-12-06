@@ -13,6 +13,15 @@ import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha } from './feedback.js';
 import { createMargotFinish } from './margot_finish.js';
 import { createChakyPreview } from './chaky_model.js';
+import { LANES as MARGOT_LANES } from './otra-margot.js';
+
+const STAR_ART = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+  '<polygon points="50,8 62,36 93,38 69,58 77,89 50,72 23,89 31,58 7,38 38,36" fill="#ffd23f" stroke="#b98700" stroke-width="4" stroke-linejoin="round"/>' +
+  '<circle cx="43" cy="40" r="7" fill="#fff7cc" opacity=".8"/></svg>'
+);
+const MARGOT_LANE_ART = [MARGOT_LANES[0].art, MARGOT_LANES[1].art, STAR_ART, MARGOT_LANES[2].art, MARGOT_LANES[3].art];
+const MARGOT_FREQS = [392.0, 440.0, 523.25, 587.33, 659.25];
 
 const HURT_POSE = 0.45;
 const INV = 0.8;
@@ -25,7 +34,7 @@ const STAGE_Z = ARENA.bossZ;
 const DANCE_Z = STAGE_Z + 0.65;
 const TARIMA_H = 0.6, TARIMA_FRONT = STAGE_Z + 2.5, TARIMA_BACK = STAGE_Z - 3.5;
 const HERO_H = 4.6, BOSS_H = 5.4;
-const STAGE_CAM = { y: 4.2, z: 5.5, zPortrait: 9.5, lookY: 3.45, fov: 54, fovPortrait: 58 };
+const STAGE_CAM = { y: 4.05, z: 4.85, zPortrait: 8.4, lookY: 3.35, fov: 52, fovPortrait: 56 };
 
 // 5 carriles estilo arcade / Pump It Up (Z Q S E C o flechas en teclado)
 const PIU_LANES = ['↙', '↖', '●', '↗', '↘'];
@@ -225,7 +234,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     };
     const initialHeroKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle');
     const B = sprite(initialBossKey, BOSS_H, 0.95);
-    const preview = new URLSearchParams(location.search).get('modelo') === '3d'
+    const preview = new URLSearchParams(location.search).get('modelo') !== 'sprite'
       ? createChakyPreview(scene, BOSS_H) : null;
     const P = sprite(initialHeroKey, HERO_H, 0.85);
 
@@ -263,14 +272,14 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     ui.id = 'arena-ui';
     ui.className = 'dice-mode';
     ui.innerHTML =
-      '<div class="piu">' +
+      '<div class="piu has-toy">' +
         '<div class="rhythm-status">' +
           '<div class="dice-dots"></div>' +
           '<div class="dance-caption"></div>' +
           '<div class="piu-judge"></div>' +
         '</div>' +
         '<div class="lanes">' +
-          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><b class="rec">' + l + '</b></div>').join('') +
+          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""></b></div>').join('') +
         '</div>' +
       '</div>' +
       '<div class="fever-pill hidden"></div>' +
@@ -373,7 +382,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
 
     let judgeLeft = 0, captionLeft = 0, piuRound = null;
     let laneHeight = 0, viewportHeight = 0, viewportWidth = 0;
-    let heroStepLane = -1, heroStepTimer = 0;
+    let heroStepLane = -1, heroStepTimer = 0, margotCheerT = 0;
 
     // Intro: primera frase, «¡La prueba de Baile!» y luego se revela el escenario completo
     let introStep = 0;
@@ -499,7 +508,11 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const feedback = e.ok ? tr('¡BIEN!') : (french ? 'Essaie au passage de la note' : 'Probá al llegar la nota');
         piuText(feedback, e.ok ? 'good' : 'bad');
         recBurst(e.lane, e.ok ? 'hit-good' : 'hit-bad');
-        if (e.ok) { sfx('pickup'); preview?.react(); }
+        if (e.ok) {
+          audio.melodyNote?.(MARGOT_FREQS[e.lane % MARGOT_FREQS.length], true);
+          margotCheerT = 0.55;
+          preview?.react(TILE_COLORS[e.lane % TILE_COLORS.length]);
+        }
         return;
       }
       if (e.grade === 'empty') return;
@@ -508,12 +521,16 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         recBurst(e.lane, 'hit-bad');
         return;
       }
-      preview?.react();
+      const laneHex = TILE_COLORS[e.lane % TILE_COLORS.length];
+      preview?.react(laneHex);
       const isPerf = e.grade === 'perfect';
+      margotCheerT = isPerf ? 0.72 : 0.48;
       piuText(tr(isPerf ? '¡PERFECTO!' : '¡BIEN!') + (e.combo > 1 ? ' ×' + e.combo : ''), e.grade);
       recBurst(e.lane, isPerf ? 'hit-perfect' : 'hit-good');
+      audio.melodyNote?.(MARGOT_FREQS[e.lane % MARGOT_FREQS.length], isPerf);
       sfx(isPerf ? 'perfect' : 'pickup');
       addPts(isPerf ? ARENA.points.stepPerfect : ARENA.points.stepGood, x, TARIMA_H + HERO_H * 0.72, z);
+      pop(mX, TARIMA_H + MARGOT_H + 0.45, mZ, isPerf ? '🎶' : '🎵', laneHex, isPerf ? 28 : 22, 0.6);
       pop(logic.state.bossX, TARIMA_H + BOSS_H * 0.65, STAGE_Z + 0.2, isPerf ? '✨' : '💥', '#ffd36e', isPerf ? 30 : 24, 0.55);
       charge(POWER.hit);
       game.combo?.add?.(1);
@@ -572,7 +589,11 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         if (!el) {
           el = document.createElement('b');
           el.className = 'note l' + n.lane;
-          el.textContent = PIU_LANES[n.lane];
+          const img = document.createElement('img');
+          img.className = 'toy-ico';
+          img.src = MARGOT_LANE_ART[n.lane];
+          img.alt = '';
+          el.append(img);
           laneEls[n.lane].append(el);
           noteEls.set(i, el);
         }
@@ -712,6 +733,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       if (captionLeft > 0 && (captionLeft -= dt) <= 0) captionE.textContent = '';
       if (hurtT > 0) hurtT -= dt;
       if (heroStepTimer > 0) heroStepTimer -= dt;
+      if (margotCheerT > 0) margotCheerT = Math.max(0, margotCheerT - dt);
       inv = Math.max(0, inv - dt);
 
       for (const action of ['jump', 'attack', 'dodge', 'power']) input.consume(action);
@@ -866,7 +888,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       B.material.color.setRGB(1, bossFlash > 0 ? 0.6 : 1, bossFlash > 0 ? 0.6 : 1);
       B.visible = !preview?.draw(dt, {
         x: bx, y: TARIMA_H, z: DANCE_Z, angle: B.rotation.y,
-        dancing: phase === 'fight' && S.phase !== 'ko', beat: beatDur
+        dancing: phase === 'fight' && S.phase !== 'ko', beat: beatDur,
+        ko: S.phase === 'ko'
       });
       if (B.userData.sh) B.userData.sh.visible = true;
 
@@ -919,20 +942,20 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       if (M) {
         const inIntroShot = phase === 'intro' && phaseT < INTRO.reveal;
         const tx = inIntroShot ? S.bossX - 1.55 : 0;
-        const tz = inIntroShot ? DANCE_Z + 0.1 : STAGE_Z - 0.95;
-        const th = inIntroShot ? MARGOT_H : MARGOT_H * 0.92;
+        const tz = inIntroShot ? DANCE_Z + 0.1 : STAGE_Z - 0.35;
+        const th = inIntroShot ? MARGOT_H : MARGOT_H * 0.98;
         const kk = Math.min(1, dt * 5);
         if (dt === 0 || phase === 'intro' && phaseT < 0.05) { mX = tx; mZ = tz; mH = th; }
         else { mX += (tx - mX) * kk; mZ += (tz - mZ) * kk; mH += (th - mH) * kk; }
-        if (S.phase === 'ko' || feverOn) setMargot(3);
+        if (S.phase === 'ko' || feverOn || margotCheerT > 0) setMargot(3);
         else setMargot(1);
-        const mb = margotCell === 3 ? Math.abs(Math.sin(t * 7)) * 0.22 : 0;
-        const msy = 1 + (margotCell === 3 ? 0 : Math.sin(beatPhase * 2) * 0.025);
+        const mb = margotCell === 3 ? Math.abs(Math.sin(t * (margotCheerT > 0 ? 11 : 7))) * 0.24 : 0;
+        const msy = 1 + (margotCell === 3 ? 0.03 : Math.sin(beatPhase * 2) * 0.025);
         M.scale.set(mH, mH * msy, 1);
         place(M, mX, TARIMA_H + mb, mZ);
         M.visible = S.margotT <= 0; // durante el remate la dibuja margotFx (pose del chupete)
         if (M.userData.sh) M.userData.sh.visible = M.visible;
-        M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : 0;
+        M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : (margotCheerT > 0 ? Math.sin(t * 14) * 0.06 : 0);
       }
 
       margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));

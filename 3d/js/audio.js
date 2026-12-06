@@ -288,6 +288,35 @@ export function createAudio(assets) {
       if (muted || !ensure()) return;
       try { SFX[name]?.(); } catch (_) {}
     },
+    melodyNote(freq = 523.25, bright = false) {
+      if (muted || !ensure()) return;
+      try {
+        const t = ac.currentTime;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(bright ? 0.24 : 0.17, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (bright ? 0.34 : 0.24));
+        g.connect(master);
+        const o1 = ac.createOscillator();
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, t);
+        o1.connect(g);
+        o1.start(t);
+        o1.stop(t + 0.36);
+        if (bright) {
+          const g2 = ac.createGain();
+          g2.gain.setValueAtTime(0.08, t);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+          g2.connect(master);
+          const o2 = ac.createOscillator();
+          o2.type = 'sine';
+          o2.frequency.setValueAtTime(freq * 2, t);
+          o2.connect(g2);
+          o2.start(t);
+          o2.stop(t + 0.22);
+        }
+      } catch (_) {}
+    },
     // Cambia de tema con un fundido corto (fade = segundos de salida). Si ya suena ese tema, sigue sin cortarse.
     music(name, { fade = 0.45 } = {}) {
       if (name === current && !paused && !fadeTimer) return;
