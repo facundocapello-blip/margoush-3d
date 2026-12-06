@@ -1310,3 +1310,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Verificación unitaria del commit `f64adb0` con 202 pruebas aprobadas, 1 omitida y 0 fallos. Sintaxis JS y sello de versiones comprobados.
 - QA de juego en Chrome 1280×720 y Chromium táctil emulando iPhone 15 Pro Max 430×932. Desde la portada se probó el movimiento en ambas direcciones, la recolección, la caída con reintento, el salto sobre el pozo, la llegada al Hangar y una nota acertada en Chaky. Capturas revisadas y consola sin errores registrados. Pendiente Safari físico.
 - Rollback a partir de `b43b209`, etiquetado como `estable-20261206-pre-plataformas`. En main, revertir `f64adb0` y volver a verificar GitHub Pages.
+
+## 2026-12-06 · Modelo articulado de Chaky
+
+- Prueba jugable en `?probar=chaky&modelo=3d`. El rostro usa como textura el arte existente y el cuerpo, el pelo, el vestuario y el esqueleto se generan en Blender por línea de comandos desde `tools/model_chaky.py`. El GLB contiene 15 huesos, 13 mallas y tres animaciones.
+- El archivo pesa 607.652 bytes. La carpeta de arte pasa de 9.999.253 a 10.606.905 bytes en total. El modelo se carga al entrar al duelo en modo de prueba. Si falla la carga, se ve el sprite. El ritmo y las reglas de la arena se conservan.
+- Sintaxis, sello de versiones y `npm test` comprobados con 203 aprobadas, 1 omitida y 0 fallos.
+- QA en Chrome 1280×720 y Chromium táctil emulando iPhone 15 Pro Max 430×932. Se entró por el enlace, se vio bailar a Chaky y se acertó una nota para activar su reacción usando teclado o toque. Capturas revisadas y consola sin errores. También se bloqueó el GLB a propósito y se verificó el regreso al sprite. Safari físico pendiente.
+- Base del rollback `b59d404`, con etiqueta `estable-20261206-pre-chaky3d`. En main, revertir `f5a61a8` y verificar Pages.
