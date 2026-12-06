@@ -28,4 +28,4 @@ Regla: ningún personaje como imagen estática. Revisado con `3d/assets/manifest
 3. Ciclo de baile de Chaky.
 4. Vehículos de los héroes en persecución.
 
-Peso: los assets están en ~9,99 MB de 10 MB (`tests/assets.test.mjs`). Hay que bajar peso o subir el tope antes de sumar cuadros.
+Peso: tope subido a 12 MB (`tests/assets.test.mjs`); assets en ~10 MB.

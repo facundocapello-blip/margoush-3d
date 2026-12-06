@@ -28,8 +28,8 @@ test('manifest lists every asset and each file exists', () => {
   }
 });
 
-test('assets weigh less than 10.0 MB in total', () => {
-  // 10,0 MB con monumentos a Maradona y Zidane + Roland Garros + villanos Pixar (con carga diferida por acto/arena)
+test('assets weigh less than 12.0 MB in total', () => {
+  // 12,0 MB (subido el 2026-12-06 por los cuadros de animación; antes 10,0 MB) con monumentos a Maradona y Zidane + Roland Garros + villanos Pixar (con carga diferida por acto/arena)
   function bytesIn(folder) {
     return fs.readdirSync(folder, { withFileTypes: true }).reduce((sum, entry) => {
       const file = path.join(folder, entry.name);
@@ -37,7 +37,7 @@ test('assets weigh less than 10.0 MB in total', () => {
     }, 0);
   }
   const total = bytesIn(dir);
-  assert.ok(total < 10_000_000, `total ${total}`);
+  assert.ok(total < 12_000_000, `total ${total}`);
 });
 
 test('sheet metadata and max texture width <= 2048 px', () => {
