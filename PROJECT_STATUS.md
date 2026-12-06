@@ -1294,3 +1294,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - El premio del interludio se ve al arrancar Cepi y Lale. Contra Pinky, Margot baja la primera meta a $32 con A/S o suma 8 s con B. El checkpoint conserva ese premio.
 - QA: 200 pruebas unitarias aprobadas y 1 omitida. Chrome de escritorio 1280×720 y Chromium 430×932 táctil jugaron BYD (desvío, devolución, chupetazo), entrada y reintento de Cepi con ventaja, y fusiones contra Pinky. Se verificaron las dos notas de Chaky y la devolución dorada de Cepi con teclado y toque, y la portada H en 932×430 ES/FR. Sin excepciones JavaScript en los recorridos dirigidos. Pendiente Safari físico.
 - Rollback: base publicada anterior a5d9fa0. Para deshacer la tanda, git revert 9dc7c37 en main y volver a verificar GitHub Pages. El commit local de Antigravity a0f983b corresponde a otra tanda y quedó preservado.
+
+## 2026-12-06 · Piloto visual de portada, Caminito y Chaky
+
+- Portada H. Reúne jefes e interludios bajo «Desafíos». Una ficha lleva al tablero de Pinky y los dos juegos de Margot tienen acceso desde el mismo menú. Los retratos usan arte del juego.
+- Caminito. El destino, el cambio de carril y el salto ocupan un aviso por vez. La barra de avance tiene su propia posición. El percusionista usa sus poses de espera, preparación, golpe y aturdimiento. La zancada de Chaky usa los cuadros existentes y acompaña la distancia recorrida.
+- Hangar. La escena conserva el cartel de ubicación y la invitación de Chaky al baile. La pista enseña el ritmo en la práctica existente.
+- QA del commit 1b4f2e6. Sintaxis y sello de versiones verificados. `npm test` con 201 aprobadas, 1 omitida y 0 fallos. Chrome 1280×720 y Chromium táctil 430×932 verificaron Desafíos en FR, la selección de Pinky, cambio de carril, salto, llegada al Hangar y una nota acertada en Chaky con controles reales. Capturas revisadas, sin errores JS registrados durante la pasada. Pendiente Safari físico.
+- Rollback. Base publicada anterior `c7de9b8`. Revertir `1b4f2e6` desde main para deshacer el piloto.
