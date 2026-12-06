@@ -526,6 +526,21 @@ function startBydLevel() {
   continueTransition(wait, () => game.bonus.start());
 }
 game.startBydLevel = startBydLevel;
+// Monta el iframe del minijuego sobre una cortina oscura y lo muestra recién cuando cargó (evita ver la calle/héroe un instante)
+function mountMinigameFrame(frame) {
+  const cover = document.createElement('div');
+  cover.id = 'interlude-cover';
+  cover.style.cssText = 'position:fixed;inset:0;z-index:89;background:#100a1e';
+  frame.style.opacity = '0';
+  frame.style.transition = 'opacity .18s ease-out';
+  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => { frame.style.opacity = '1'; }));
+  frame.addEventListener('load', reveal, { once: true });
+  setTimeout(reveal, 2500); // por si el 'load' tarda
+  const origRemove = frame.remove.bind(frame);
+  frame.remove = () => { cover.remove(); origRemove(); };
+  document.body.appendChild(cover);
+  document.body.appendChild(frame);
+}
 // Interludio «Mientras tanto…»: ¡Otra, Margot! en un iframe a pantalla completa; la campaña queda congelada debajo.
 // Al terminar (om:result) se quita el iframe y done(hp) arranca al jefe con la vida que ganó Margot.
 function openInterlude(boss, done) {
@@ -548,7 +563,7 @@ function openInterlude(boss, done) {
     done(hp);
   };
   addEventListener('message', onMsg);
-  document.body.appendChild(frame);
+  mountMinigameFrame(frame);
 }
 game.openInterlude = openInterlude;
 // Pelea final de Pinky: «Cuadrá la caja» a pantalla completa. Al ganar (cc:result) sigue la historia como la vieja arena.
@@ -568,7 +583,7 @@ function openCuadraCaja(hp) {
     playMiniScene('post_pinky', () => spawnFacu());
   };
   addEventListener('message', onMsg);
-  document.body.appendChild(frame);
+  mountMinigameFrame(frame);
 }
 game.openCuadraCaja = openCuadraCaja;
 // Mini-escena cinematográfica entre nivel y jefe o pase de posta (salteable con 1 toque; en ?probar= entra directo)

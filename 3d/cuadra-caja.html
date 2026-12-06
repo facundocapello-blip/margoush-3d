@@ -46,7 +46,7 @@
     @keyframes appear { from { transform:scale(.3); opacity:0; } } @keyframes merge { 0% { transform:scale(1); } 45% { transform:scale(1.22); filter:brightness(1.25); } 100% { transform:scale(1); } }
     .cheque .bill { background:#fff; color:#c1121f; border-color:#c1121f; flex-direction:column; gap:2px; font-size:calc(var(--bs) * .042); transform:rotate(-4deg); }
     .cheque .bill::after { display:none; } .cheque .bill::before { border-color:rgba(193,18,31,.35); } .cheque .bill b { font-size:calc(var(--bs) * .047); letter-spacing:0; } .cheque .bill em { font-style:normal; position:relative; z-index:2; color:#555; font-size:calc(var(--bs) * .036); }
-    #margot { position:absolute; left:4px; top:calc(env(safe-area-inset-top) + 90px); height:min(13vh,120px); pointer-events:none; transform-origin:50% 100%; z-index:2; }
+    #margot { position:absolute; left:4px; top:calc(env(safe-area-inset-top) + 90px); height:min(16vh,150px); pointer-events:none; filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); transform-origin:50% 100%; z-index:2; }
     #margot.hop { animation:hop .5s ease-out; } @keyframes hop { 0% { transform:none; } 30% { transform:scale(1.08,.92); } 60% { transform:translateY(-16px) scale(.96,1.06); } 100% { transform:none; } }
     #pop { position:absolute; left:0; right:0; top:44%; text-align:center; font-size:clamp(24px,8vw,36px); color:#ffe27a; text-shadow:0 3px 0 #6a3b00, 0 0 12px #000; opacity:0; pointer-events:none; z-index:6; }
     #pop.on { animation:pop 1s ease-out; } @keyframes pop { 0% { opacity:0; transform:scale(.6); } 20% { opacity:1; transform:scale(1.15); } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-24px); } }
@@ -118,6 +118,14 @@ let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) 
 const tilesEl = $('tiles');
 for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = c * 25 + '%'; d.style.top = r * 25 + '%'; d.innerHTML = '<i></i>'; $('grid').append(d); }
 let AC; const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
+// Margot festeja con animación real (12 cuadros de video, 12 fps); si no cargan, queda la imagen fija
+(() => {
+  const m = $('margot'), N = 12, fr = [];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < N; i++) { const im = new Image(); im.src = 'assets/arena_margot_cheer_a' + i + '.webp'; fr.push(im); }
+  let k = 0;
+  setInterval(() => { if (document.hidden || !fr[0].complete || !fr[0].naturalWidth) return; k = (k + 1) % N; m.src = fr[k].src; }, 1000 / 12);
+})();
 const hop = () => { const m = $('margot'); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); };
 const popTxt = (t) => { const p = $('pop'); p.textContent = t; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); };
 function hitBoss() { const p = $('pinky'); p.src = 'assets/arena_pinky_hurt.webp'; p.classList.remove('hit'); void p.offsetWidth; p.classList.add('hit'); clearTimeout(hitBoss.t); hitBoss.t = setTimeout(() => { if (state !== 'won') p.src = 'assets/arena_pinky_idle.webp'; p.classList.remove('hit'); }, 450); }
