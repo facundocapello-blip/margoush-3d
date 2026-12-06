@@ -20,9 +20,10 @@ h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b
   border: 3px solid var(--mg-brown); border-radius: 16px; box-shadow: 0 5px 0 var(--mg-brown);
   font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 19px; min-height: 52px; padding: 10px 26px; }
 .primary:active, #cardbox button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mg-brown); }
-.ghost {
+.ghost, a.ghost, button.ghost {
   background: #fff; color: var(--mg-ink); border: 3px solid var(--mg-ink); border-radius: 16px; box-shadow: 0 5px 0 var(--mg-ink);
-  font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 17px; min-height: 52px; }
+  font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 17px; min-height: 52px; padding: 10px 20px;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* Barra superior: píldoras oscuras con borde dorado y botones de 44 px */
 .pill, .hud, .who, #lang, select.lang-sel, .iconbtn, .settings button, .settings select, .lang select {
@@ -30,5 +31,5 @@ h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b
 .pill { padding: 6px 14px; font-size: 15px; }
 .hud b { color: var(--mg-gold); }
 #lang, select.lang-sel, .iconbtn, .settings button, .settings select, .lang select { min-height: 44px; min-width: 44px; font-size: 14px; font-weight: 700; }
-.brand { color: #fff; }
+.brand { color: #fff; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; }
 .settings { gap: 8px; }

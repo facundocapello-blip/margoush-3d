@@ -36,7 +36,8 @@ export function createStory(ctx) {
   cage.add(base, bars);
   cage.position.set(cageX, 0, -1.6);
   scene.add(cage);
-  const margot = new SpriteActor(scene, assets, { poses: { awake: { tex: 'margot_sheet', cell: 1 }, happy: { tex: 'margot_sheet', cell: 3 } }, heightM: 1.7, shadow: 0.5 });
+  // En la jaula Margot está sentada sin cochecito (sin cambios bruscos de cochecito al subir los barrotes)
+  const margot = new SpriteActor(scene, assets, { poses: { awake: { tex: 'margot_sheet', cell: 3 }, happy: { tex: 'margot_sheet', cell: 3 } }, heightM: 1.7, shadow: 0.5 });
   margot.position.set(cageX, 0.25, -1.6);
   margot.setFacing(-1);
   margot.update(0, 0);

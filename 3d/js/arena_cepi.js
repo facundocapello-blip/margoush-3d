@@ -191,10 +191,11 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       M.scale.set(MARGOT_H, MARGOT_H, 1); scene.add(M);
     }
     const setMargot = (cell) => {
-      if (!M || (margotCell === cell && cell !== 3)) return;
+      if (!M) return;
       margotCell = cell;
-      // imagen propia: asustada (2) o festejando (3); si no está cargada, usa el cuadro de la hoja
-      const own = cell === 3 ? (cheerKey(assets, performance.now() / 1000) || 'arena_margot_cheer') : 'arena_margot_scared';
+      // En arenas Margot siempre está sin cochecito, animada con sus 12 cuadros (más viva al festejar)
+      const tSec = performance.now() / 1000;
+      const own = cheerKey(assets, cell === 3 ? tSec : tSec * 0.45) || (assets.has('arena_margot_cheer') ? 'arena_margot_cheer' : 'arena_margot_papilla');
       if (assets.has(own)) {
         const om = assets.meta(own);
         M.material.map = assets.texture(own); M.material.needsUpdate = true;
@@ -203,7 +204,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       }
       if (M.userData.own) { M.material.map = M.userData.sheet; M.material.needsUpdate = true; M.scale.set(MARGOT_H, MARGOT_H, 1); M.userData.own = false; }
       const c = M.userData.cols, r = M.userData.rows;
-      M.material.map.offset.set((cell % c) / c, (r - 1 - Math.floor(cell / c)) / r);
+      M.material.map.offset.set((3 % c) / c, (r - 1 - Math.floor(3 / c)) / r);
     };
     setMargot(2);
     // Lale mirando el partido desde las gradas (rincón derecho, atrás): después se lleva a Margot en el jet de Chaky.
@@ -597,7 +598,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 0.9 ? CAM.fovPortrait : CAM.fov; cam.updateProjectionMatrix();
       if (M) {
         setMargot(S.phase === 'ko' || S.mode === 'stun' ? 3 : 2);
-        place(M, CEPI_ARENA.xMax - 0.55, Math.abs(Math.sin(t * 6)) * 0.1, CEPI_ARENA.bossZ + 0.8);
+        place(M, CEPI_ARENA.xMax - 0.55, 0.55 + Math.abs(Math.sin(t * 6)) * 0.1, CEPI_ARENA.bossZ + 0.5);
         M.visible = S.margotT <= 0;
       }
       margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));

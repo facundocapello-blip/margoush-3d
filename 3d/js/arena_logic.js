@@ -38,12 +38,12 @@ export const ARENA = {
   points: { stepPerfect: 120, stepGood: 70, dice: 250, returned: 300, returnedWhite: 120, hand: 50, dodge: 100 }
 };
 
-export const DANCE_LANES = 5; // ↙ ↖ ● ↗ ↘
+export const DANCE_LANES = 4; // Sonajero, Chupete, Mamadera, Pato (como ¡Otra, Margot!)
 export const DANCE_MOVES = ['jump', 'attack', 'dodge'];
 
-const PRACTICE = { lanes: [2, 3], lead: 0.16, travel: 1.6, spacing: 1.15, good: 0.43, result: 0.55 };
+const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 1.6, spacing: 1.15, good: 0.43, result: 0.55 };
 
-const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_attack', 'dance_dodge'];
+const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_dodge'];
 
 export function createArenaLogic({ rand = Math.random, practice = false } = {}) {
   const A = ARENA, D = A.dice;
@@ -87,7 +87,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
         if (lane === prev) lane = (lane + 1 + i) % DANCE_LANES;
         // En rondas 2 y 3, genera escaleras rítmicas de 2-3 carriles vecinos
         if (r >= 1 && (i === 2 || (r === 2 && i === 6))) {
-          stairDir = lane <= 2 ? 1 : -1;
+          stairDir = lane <= 1 ? 1 : -1;
           stairLeft = r === 2 ? 2 : 1;
         }
       }

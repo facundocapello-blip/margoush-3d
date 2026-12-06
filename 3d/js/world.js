@@ -654,6 +654,9 @@ export function buildStreet(scene, assets) {
     const sp = new THREE.Sprite(vipBulb); sp.scale.set(0.65, 0.65, 1); sp.position.set(bx, by, 0.32);
     leConcept.add(sp);
   }
+  // La fachada pintada de Le Concept ya trae su cartel ilustrado: ocultamos el letrero 3D para evitar texto doble
+  lcSign.visible = false;
+  lcHalo.visible = false;
   leConcept.add(front, lcSign, lcHalo);
   leConcept.position.set(LE_CONCEPT_X, -lcH * 0.165 * 0, BACK_Z + 0.55);
   leConcept.visible = false; // en el juego (Acto 1) acá aparece el acceso a Ezeiza; en la intro se muestra Le Concept

@@ -444,6 +444,7 @@ function install() {
     $('back').dataset.es = boss.back.es; $('back').dataset.fr = boss.back.fr;
     $('intro-boss').src = bossArt('idle');
     $('intro-boss').alt = boss.name;
+    $('intro-boss').hidden = false;
     for (const p of new Set(Object.values(boss.poses))) new Image().src = bossArt(p);
   }
   function sendResult(grade, score, skipped) {

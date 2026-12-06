@@ -100,12 +100,19 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       aiKeyForm
     ]);
 
+    const showGeminiSetup = new URLSearchParams(location.search).get('gemini') === '1';
     const syncAiControls = () => {
       const configured = hasGeminiAccess({ proxyUrl: geminiProxy });
       aiRefresh.classList.toggle('hidden', !configured);
+      aiKeyBtn.classList.toggle('hidden', !showGeminiSetup && !configured);
       aiKeyBtn.classList.toggle('on', configured);
       aiKeyClear.classList.toggle('hidden', !getStoredApiKey());
-      if (!configured) aiHint.textContent = tr('Tocá 🔑 para activar crónicas en vivo con Gemini.');
+      if (!configured) {
+        aiHint.textContent = showGeminiSetup ? tr('Tocá 🔑 para activar crónicas en vivo con Gemini.') : '';
+        aiHint.classList.toggle('hidden', !showGeminiSetup);
+      } else {
+        aiHint.classList.remove('hidden');
+      }
     };
 
     const runCommentary = async () => {

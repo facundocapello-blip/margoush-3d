@@ -1444,8 +1444,12 @@ async function boot() {
   // En click (no en pointerdown): así el mismo toque no cae sobre ¡JUGAR! cuando aparece
   $('#screen-menu').addEventListener('click', startCover);
   addEventListener('keydown', (e) => { if (game.state === 'menu' && !game.coverStarted && !e.repeat) startCover(); });
-  const justStarted = () => performance.now() - (game.coverStartedAt || 0) < 450;
-  $('#btn-play').addEventListener('click', () => { if (justStarted()) return; PROBAR = game.probar = URL_PROBAR; showScreen('screen-select'); });
+  $('#btn-play').addEventListener('click', (e) => {
+    e.stopPropagation();
+    startCover();
+    PROBAR = game.probar = URL_PROBAR;
+    showScreen('screen-select');
+  });
   // Atajos de la portada: ir directo a cada jefe (mismo camino que ?probar=<jefe>, sin recargar)
   // Contraseña para la pelea con Facu (solo la tiene Facu). Es un candado de juego, no seguridad real:
   // se guarda solo el hash. Vale para el botón 🎨 FACU y para los links ?probar=facu*.

@@ -3,7 +3,7 @@
 // Chromium emulado en ambos perfiles: no reemplaza la prueba en Safari físico.
 import { launch, check, shot } from './harness.mjs';
 
-const LANE_KEYS = ['ArrowLeft', 'ArrowUp', 'Space', 'ArrowRight', 'ArrowDown'];
+const LANE_KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
 const PROFILES = [
   { name: 'desktop', opts: { viewport: { width: 1280, height: 720 } }, touch: false, hero: 'douge' },
   { name: 'mobile', opts: { viewport: { width: 430, height: 932 }, mobile: true }, touch: true, hero: 'marine' }
@@ -45,7 +45,7 @@ for (const P of PROFILES) {
     check(walksLoaded, 'tiras de caminata de Cepi, Lale, Pinky y Chaky precargadas en ' + P.name);
 
     const recIcons = await page.locator('#arena-ui .rec .toy-ico').count();
-    check(recIcons === 5, '5 iconos de Margot en receptores (' + recIcons + ') en ' + P.name);
+    check(recIcons === 4, '4 iconos de Margot en receptores (' + recIcons + ') en ' + P.name);
 
     if (P.touch) await page.touchscreen.tap(215, 420);
     else await page.keyboard.press('Space');

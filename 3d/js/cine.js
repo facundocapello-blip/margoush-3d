@@ -55,8 +55,8 @@ export function createCine(ctx) {
     a.position.set(x, 0, z); a.setFacing(facing); a.setPose(pose); a.update(0, 0);
     return a;
   };
-  const strollerPoses = { sleep: { tex: 'margot_sheet', cell: 0 }, awake: { tex: 'margot_sheet', cell: 1 }, cry: { tex: 'margot_sheet', cell: 2 }, happy: { tex: 'margot_sheet', cell: 3 } };
-  if (assets.has?.('arena_margot_pacifier')) strollerPoses.pacifier = { tex: 'arena_margot_pacifier' };
+  // En traslados de calle/intro Margot va SIEMPRE dentro del cochecito (celdas 0-2 de margot_sheet; nunca sin cochecito)
+  const strollerPoses = { sleep: { tex: 'margot_sheet', cell: 0 }, awake: { tex: 'margot_sheet', cell: 1 }, cry: { tex: 'margot_sheet', cell: 1 }, happy: { tex: 'margot_sheet', cell: 1 } };
   const chakyPoses = () => ({ ...sheetPoses(assets, 'chaky', 'chaky_run'), arms: { tex: 'kidnap_sheet', cell: 0 }, push: { tex: 'kidnap_sheet', cell: 2 }, scared: { tex: 'kidnap_sheet', cell: 3 } });
   const say = (a, text, color = '#fff', size = 19, y = 3.3) => fx.popup(a.position.clone().setY(y), text, color, { size, life: 1.1, rise: 0.15 });
 
@@ -75,7 +75,7 @@ export function createCine(ctx) {
   }
   function margotGag(stroller, target, heroId) {
     ui.sub('MARGOT', margotLine(heroId));
-    stroller.setPose(stroller.poses.pacifier ? 'pacifier' : 'happy');
+    stroller.setPose('awake');
     if (!target) return;
     const m = chupeteMesh(); chupeteMade++;
     const from = stroller.position.clone().setY(1.0);
@@ -203,7 +203,7 @@ export function createCine(ctx) {
         if (!grabbed) {
           if (walk(chaky, stroller.position.x + 1.0, 9.5, dt, 'walk')) {
             grabbed = true;
-            stroller.setPose('cry');
+            stroller.setPose('awake');
             chaky.setFacing(1); chaky.setPose(chaky.poses.walk ? 'walk' : 'push');
             ctx.audio?.sfx('roar');
             say(chaky, '¡Jua! ¡A Ezeiza!', '#ff9b8a');

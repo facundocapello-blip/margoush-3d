@@ -15,18 +15,13 @@ import { createMargotFinish } from './margot_finish.js';
 import { createChakyPreview } from './chaky_model.js';
 import { LANES as MARGOT_LANES } from './otra-margot.js';
 
-const STAR_ART = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
-  '<polygon points="50,8 62,36 93,38 69,58 77,89 50,72 23,89 31,58 7,38 38,36" fill="#ffd23f" stroke="#b98700" stroke-width="4" stroke-linejoin="round"/>' +
-  '<circle cx="43" cy="40" r="7" fill="#fff7cc" opacity=".8"/></svg>'
-);
-const MARGOT_LANE_ART = [MARGOT_LANES[0].art, MARGOT_LANES[1].art, STAR_ART, MARGOT_LANES[2].art, MARGOT_LANES[3].art];
-const MARGOT_FREQS = [392.0, 440.0, 523.25, 587.33, 659.25];
+const MARGOT_LANE_ART = MARGOT_LANES.map(l => l.art);
+const MARGOT_FREQS = [392.0, 440.0, 523.25, 587.33];
 
 const HURT_POSE = 0.45;
 const INV = 0.8;
 const END_DELAY = 1.15;
-// Intro del jefe: BIG CHAKY con Margot (fuera de la jaula) anuncia «¡La prueba de Baile!»
+// Intro del jefe: BIG CHAKY con Margot (en el centro) anuncia «¡La prueba de Baile!»
 const INTRO = { line2: 1.9, reveal: 3.0, end: 3.7 };
 const INTRO_LINES = ['¿Pensaste que iba a pelear con este traje? Te devuelvo a Margot…', '¡Solo si me ganás en la Prueba de Baile!'];
 const CHAKY_VOICE = { lang: 'es-AR', pitch: 0.35, rate: 0.82 };
@@ -34,18 +29,19 @@ const STAGE_Z = ARENA.bossZ;
 const DANCE_Z = STAGE_Z + 0.65;
 const TARIMA_H = 0.6, TARIMA_FRONT = STAGE_Z + 2.5, TARIMA_BACK = STAGE_Z - 3.5;
 const HERO_H = 4.6, BOSS_H = 5.4;
-const STAGE_CAM = { y: 4.05, z: 4.85, zPortrait: 8.4, lookY: 3.35, fov: 52, fovPortrait: 56 };
+const STAGE_CAM = { y: 3.55, z: 1.1, zPortrait: 4.5, lookY: 2.95, fov: 50, fovPortrait: 58 };
 
-// 5 carriles estilo arcade / Pump It Up (Z Q S E C o flechas en teclado)
-const PIU_LANES = ['↙', '↖', '●', '↗', '↘'];
+// 4 carriles unificados con ¡Otra, Margot! (D F J K o flechas en teclado)
+const PIU_LANES = ['Sonajero', 'Chupete', 'Mamadera', 'Pato'];
 const PIU_KEYS = {
-  KeyZ: 0, KeyQ: 1, KeyS: 2, KeyE: 3, KeyC: 4,
-  ArrowLeft: 0, ArrowUp: 1, Space: 2, ArrowRight: 3, ArrowDown: 4
+  KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3,
+  ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3,
+  KeyZ: 0, KeyQ: 1, KeyE: 2, KeyC: 3
 };
 export const DANCE_SIGN = { jump: ['⤴', '¡SALTO!'], attack: ['👊', '¡PIÑA!'], dodge: ['🌀', '¡GIRO!'] };
 // En el escenario BIG CHAKY usa SOLO su traje violeta de lentejuelas (nunca los sprites naranjas del galpón)
 const BOSS_POSE_TEX = { ko: 'dance_ko', hurt: 'dance_dodge', idle: 'dance_idle' };
-const TILE_COLORS = ['#38bdf8', '#e879f9', '#facc15', '#34d399', '#fb7185', '#a78bfa'];
+const TILE_COLORS = ['#ff7d6b', '#39d3c3', '#b48cff', '#ffd23f', '#f472b6', '#38bdf8'];
 
 export function createArena({ game, input, audio, assets, renderer, updateHud, pause, POWER, onWin, onDown }) {
   let cur = null;
@@ -238,54 +234,26 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       ? createChakyPreview(scene, BOSS_H) : null;
     const P = sprite(initialHeroKey, HERO_H, 0.85);
 
-    // Margot FUERA de la jaula: junto a Chaky en la intro y en el CENTRO del escenario durante el duelo
-    let M = null, margotCell = -1;
-    const MARGOT_H = 2.35;
-    if (assets.has('margot_sheet')) {
-      const mm = assets.meta('margot_sheet');
-      const tx = keep(assets.texture('margot_sheet').clone());
-      tx.needsUpdate = true;
-      tx.repeat.set(1 / (mm.cols || 2), 1 / (mm.rows || 2));
-      M = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ map: tx, alphaTest: 0.42, side: T.DoubleSide })));
-      M.userData.cols = mm.cols || 2;
-      M.userData.rows = mm.rows || 2;
-      M.userData.shBase = MARGOT_H * 0.72;
-      scene.add(M);
-      const s = new T.Mesh(shG, shM);
-      s.scale.set(MARGOT_H * 0.72, 1, MARGOT_H * 0.32);
-      s.renderOrder = 2;
-      scene.add(s);
-      M.userData.sh = s;
-    }
-    // Celdas de margot_sheet: 1 = despierta con chupete, 2 = llorando, 3 = feliz con los brazos arriba
-    const setMargot = (cell) => {
-      if (!M || margotCell === cell) return;
-      margotCell = cell;
-      const c = M.userData.cols, r = M.userData.rows;
-      M.material.map.offset.set((cell % c) / c, (r - 1 - Math.floor(cell / c)) / r);
-    };
-    setMargot(1);
+    // Margot SIEMPRE sin cochecito y fija en el CENTRO del escenario desde el cuadro 0 (sin teletransporte ni cochecito fantasma)
+    const MARGOT_H = 2.45;
     const hasMargotCheerAnim = assets.has('arena_margot_cheer_a0') && assets.has('arena_margot_cheer_a11');
-    let MCheer = null, mCheerFrame = -1;
-    if (hasMargotCheerAnim) {
-      MCheer = sprite('arena_margot_cheer_a0', MARGOT_H, 0);
-      MCheer.visible = false;
-    }
-    let mX = 1.45, mZ = DANCE_Z, mH = MARGOT_H;
+    const M = sprite(hasMargotCheerAnim ? 'arena_margot_cheer_a0' : (assets.has('arena_margot_cheer') ? 'arena_margot_cheer' : 'arena_margot_papilla'), MARGOT_H, 0.72);
+    let mCheerFrame = 0;
+    const mX = 0, mZ = STAGE_Z - 0.15;
 
-    // Interfaz del Duelo de Baile (5 carriles con botones receptores ABAJO y flechas que BAJAN)
+    // Interfaz del Duelo de Baile (4 carriles de juguetes estilo ¡Otra, Margot! con pista en perspectiva)
     const ui = document.createElement('div');
     ui.id = 'arena-ui';
     ui.className = 'dice-mode';
     ui.innerHTML =
-      '<div class="piu has-toy">' +
+      '<div class="piu has-toy om-deck">' +
         '<div class="rhythm-status">' +
           '<div class="dice-dots"></div>' +
           '<div class="dance-caption"></div>' +
           '<div class="piu-judge"></div>' +
         '</div>' +
         '<div class="lanes">' +
-          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""></b></div>').join('') +
+          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><i class="beam"></i><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""></b></div>').join('') +
         '</div>' +
       '</div>' +
       '<div class="fever-pill hidden"></div>' +
@@ -333,11 +301,11 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
 
     const PHASE_CARDS = {
       0: french
-        ? ['ENTRAÎNEMENT', 'DEUX NOTES POUR ESSAYER', '', 'Appuie quand la note atteint le bouton']
-        : ['PRÁCTICA', 'DOS NOTAS PARA PROBAR', '', 'Tocá cuando la nota llegue al botón'],
-      1: ['RONDA 1', '¡DUELO DE BAILE!', '«Si querés a Margot, vas a tener que seguirme el ritmo»', 'Tocá cada botón cuando baja la flecha'],
-      2: ['RONDA 2', '¡SUBE EL RITMO!', '¡Seguí los pasos de Big Chaky!', 'Tocá cada botón cuando baja la flecha'],
-      3: ['RONDA 3', '¡FINAL A TODO DISCO!', '¡Última ronda para ganarle el duelo!', 'Tocá cada botón cuando baja la flecha']
+        ? ['ENTRAÎNEMENT', 'DEUX NOTES POUR ESSAYER', '', 'Appuie quand le jouet atteint le cercle']
+        : ['PRÁCTICA', 'DOS NOTAS PARA PROBAR', '', 'Tocá cuando el juguete llegue al aro'],
+      1: ['RONDA 1', '¡DUELO DE BAILE!', '«Si querés a Margot, vas a tener que seguirme el ritmo»', 'Tocá cada juguete cuando llegue al aro'],
+      2: ['RONDA 2', '¡SUBE EL RITMO!', '¡Seguí los pasos de Big Chaky!', 'Tocá cada juguete cuando llegue al aro'],
+      3: ['RONDA 3', '¡FINAL A TODO DISCO!', '¡Última ronda para ganarle el duelo!', 'Tocá cada juguete cuando llegue al aro']
     };
     let cardLeft = 0;
     function phaseCard(n, secs = 1.35) {
@@ -540,8 +508,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       pop(logic.state.bossX, TARIMA_H + BOSS_H * 0.65, STAGE_Z + 0.2, isPerf ? '✨' : '💥', '#ffd36e', isPerf ? 30 : 24, 0.55);
       charge(POWER.hit);
       game.combo?.add?.(1);
-      danceStep = (e.lane - 2) / 2;
-      if (y <= 0 && e.lane === 2) vy = CHASE.jump * 0.34;
+      danceStep = (e.lane - 1.5) / 1.5;
+      if (y <= 0 && (e.lane === 1 || e.lane === 2)) vy = CHASE.jump * 0.34;
       // Haz de luz vertical sobre el héroe + baldosas LED del color del carril acertado
       const hitCol = L(TILE_COLORS[e.lane % TILE_COLORS.length]);
       beamMat.color.copy(hitCol);
@@ -757,13 +725,6 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         phaseT = 0;
         introE.remove();
         document.body.classList.remove('chaky-intro-on');
-        setMargot(1);
-    const hasMargotCheerAnim = assets.has('arena_margot_cheer_a0') && assets.has('arena_margot_cheer_a11');
-    let MCheer = null, mCheerFrame = -1;
-    if (hasMargotCheerAnim) {
-      MCheer = sprite('arena_margot_cheer_a0', MARGOT_H, 0);
-      MCheer.visible = false;
-    }
         phaseCard(practice ? 0 : logic.state.phase, practice ? 1.4 : 1.15);
         if (!practice) speak('dice');
       }
@@ -795,18 +756,18 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       const rv = phase === 'intro' ? Math.max(0, Math.min(1, (phaseT - INTRO.reveal) / (INTRO.end - INTRO.reveal))) : 1;
       const e = 1 - rv * rv * (3 - 2 * rv);
       const isPortrait = innerWidth / innerHeight < 0.9;
-      const focusX = (isPortrait ? 0.4 : S.bossX - 0.85) * e;
+      const focusX = 0;
       const baseZ = isPortrait ? STAGE_CAM.zPortrait : STAGE_CAM.z;
-      const introZ = isPortrait ? 11 : 3.4;
-      const extraZ = innerHeight < 420 ? 0.8 : 0;
+      const introZ = baseZ - (isPortrait ? 0.6 : 1.1);
+      const extraZ = innerHeight < 420 ? 0.7 : 0;
 
-      // Cámara frontal enfocando a los dos bailarines y a Margot en el centro sin recortes
+      // Cámara frontal cercana enfocando a los dos bailarines y a Margot en el centro sin recortes
       cam.position.set(
         focusX + sh.x * shakeX,
-        STAGE_CAM.y - e * 0.45 + sh.y,
+        STAGE_CAM.y - e * 0.25 + sh.y,
         baseZ + extraZ + e * (introZ - baseZ)
       );
-      cam.lookAt(focusX, STAGE_CAM.lookY + e * 0.35, STAGE_Z);
+      cam.lookAt(focusX, STAGE_CAM.lookY + e * 0.2, STAGE_Z);
       cam.aspect = innerWidth / innerHeight;
       cam.fov = isPortrait ? STAGE_CAM.fovPortrait : STAGE_CAM.fov;
       cam.updateProjectionMatrix();
@@ -871,7 +832,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       poseT += dt;
       bossKey = bossTexFor(pose);
       setTex(B, bossKey);
-      let bx = S.bossX, by = 0, rz = beatSway * 0.045, sx = 1 + (1 - beatBounce) * 0.025, sy = 1 - (1 - beatBounce) * 0.035;
+      const xScale = isPortrait ? 0.78 : 0.88;
+      let bx = S.bossX * xScale, by = 0, rz = beatSway * 0.045, sx = 1 + (1 - beatBounce) * 0.025, sy = 1 - (1 - beatBounce) * 0.035;
       if (pose === 'dance_jump') {
         by = Math.sin(Math.min(1, poseT / 0.35) * Math.PI) * 0.32;
         sy = 1.05; sx = 0.96;
@@ -910,7 +872,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       if (B.userData.sh) B.userData.sh.visible = true;
 
       // 2. HÉROE (Douge o Marine a la izquierda del escenario, pies apoyados sobre la tarima LED)
-      x = S.heroX;
+      x = S.heroX * xScale;
       z = DANCE_Z + 0.05;
       let hKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle');
       let hsx = 1 + (1 - beatBounce) * 0.025, hsy = 1 - (1 - beatBounce) * 0.035;
@@ -935,18 +897,17 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         } else if (heroStepLane === 2) {
           hKey = CUSTOM.hero_dance_jump ? 'hero_dance_jump' : hKey;
           hsy = 1.06; hsx = 0.96;
-        } else if (heroStepLane === 3) {
-          hKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : hKey;
-          hsx = -1.03;
-          hLean = 0.05;
         } else {
           hKey = CUSTOM.hero_dance_right ? 'hero_dance_right' : hKey;
           hLean = 0.08;
         }
       } else {
         heroPose = 'dance_idle';
-        // Mantiene siempre la hoja frontal de baile (evita salto de proporción con *_idle de calle)
-        hKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle');
+        // Mantiene al héroe bailando al compás también entre notas (nunca congelado)
+        const hBeat = Math.floor(((S.dice?.t ?? t) / beatDur)) % 4;
+        const idleSeq = ['hero_dance_point', 'hero_dance_left', 'hero_dance_point', 'hero_dance_right'];
+        const cand = idleSeq[hBeat];
+        hKey = CUSTOM[cand] ? cand : (CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle'));
       }
       setTex(P, hKey);
       P.scale.set(P.userData.w * hsx, P.userData.hh * hsy, 1);
@@ -954,39 +915,21 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       place(P, x, TARIMA_H + y + hBob, z);
       P.rotation.z = hLean + danceStep * y * 0.12;
 
-      // 3. MARGOT: al lado de Chaky hacia el centro en la intro, y en el CENTRO del escenario durante el duelo
+      // 3. MARGOT: siempre en el centro sin cochecito (ciclo continuo de 12 cuadros, más vivo al festejar)
       if (M) {
-        const inIntroShot = phase === 'intro' && phaseT < INTRO.reveal;
-        const tx = inIntroShot ? S.bossX - 1.55 : 0;
-        const tz = inIntroShot ? DANCE_Z + 0.1 : STAGE_Z - 0.35;
-        const th = inIntroShot ? MARGOT_H : MARGOT_H * 0.98;
-        const kk = Math.min(1, dt * 5);
-        if (dt === 0 || phase === 'intro' && phaseT < 0.05) { mX = tx; mZ = tz; mH = th; }
-        else { mX += (tx - mX) * kk; mZ += (tz - mZ) * kk; mH += (th - mH) * kk; }
         const cheering = S.phase === 'ko' || feverOn || margotCheerT > 0;
-        if (cheering) setMargot(3);
-        else setMargot(1);
-        const mb = cheering ? Math.abs(Math.sin(t * (margotCheerT > 0 ? 11 : 7))) * 0.22 : 0;
-        const msy = 1 + (cheering ? 0.03 : Math.sin(beatPhase * 2) * 0.025);
         const showMargot = S.margotT <= 0;
-        if (MCheer && cheering && showMargot) {
-          const cf = Math.floor(t * 14) % 12;
-          if (cf !== mCheerFrame) { mCheerFrame = cf; setTex(MCheer, 'arena_margot_cheer_a' + cf); }
-          MCheer.scale.set(MCheer.userData.w * (mH / MARGOT_H), MCheer.userData.hh * (mH / MARGOT_H) * msy, 1);
-          place(MCheer, mX, TARIMA_H + mb, mZ);
-          MCheer.visible = true;
-          M.visible = false;
-        } else {
-          if (MCheer) MCheer.visible = false;
-          M.scale.set(mH, mH * msy, 1);
-          place(M, mX, TARIMA_H + mb, mZ);
-          M.visible = showMargot; // durante el remate la dibuja margotFx (pose del chupete)
+        if (hasMargotCheerAnim && showMargot) {
+          const fps = cheering ? 14 : 6;
+          const cf = Math.floor(t * fps) % 12;
+          if (cf !== mCheerFrame) { mCheerFrame = cf; setTex(M, 'arena_margot_cheer_a' + cf); }
         }
-        if (M.userData.sh) {
-          M.userData.sh.visible = showMargot;
-          M.userData.sh.position.set(mX, TARIMA_H + 0.025, mZ);
-        }
-        M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : (margotCheerT > 0 ? Math.sin(t * 14) * 0.06 : 0);
+        const mb = cheering ? Math.abs(Math.sin(t * (margotCheerT > 0 ? 11 : 7))) * 0.22 : Math.abs(Math.sin(beatPhase)) * 0.05;
+        const msy = 1 + (cheering ? 0.04 : Math.sin(beatPhase * 2) * 0.025);
+        M.scale.set(M.userData.w, M.userData.hh * msy, 1);
+        M.visible = showMargot;
+        place(M, mX, TARIMA_H + mb, mZ);
+        M.rotation.z = phase === 'down' ? Math.sin(t * 9) * 0.03 : (cheering ? Math.sin(t * 12) * 0.05 : beatSway * 0.025);
       }
 
       margotBtn.classList.toggle('hidden', !(S.margotReady && phase === 'fight'));
@@ -1066,7 +1009,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
           lives: S.lives,
           power: hero.power,
           scene: phase,
-          margot: M ? { x: mX, z: mZ, cell: margotCell } : null,
+          margot: M ? { x: mX, z: mZ, cell: (logic.state.phase === 'ko' || margotCheerT > 0) ? 3 : 1, frame: mCheerFrame, tex: M.userData.key } : null,
           screen: screenBoxes()
         };
       }
