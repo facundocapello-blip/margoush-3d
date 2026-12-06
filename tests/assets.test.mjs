@@ -67,3 +67,15 @@ test('run strips are clean, feet aligned and head sizes recorded', async (t) => 
   }
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+test('the Chaky preview ships a compact skinned GLB with all three dance clips', () => {
+  const file = fs.readFileSync(path.join(dir, 'chaky-model.glb'));
+  assert.equal(file.toString('ascii', 0, 4), 'glTF');
+  assert.equal(file.readUInt32LE(4), 2);
+  assert.equal(file.readUInt32LE(8), file.length);
+  assert.ok(file.length < 750_000, 'keep the opt-in character lightweight');
+  const gltf = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
+  assert.ok(gltf.skins.some(({ joints }) => joints.length >= 10));
+  assert.deepEqual(gltf.animations.map(({ name }) => name).sort(), ['Dance', 'Hit', 'Idle']);
+  assert.ok(!gltf.images?.some(({ uri }) => uri), 'embed textures in the model');
+});

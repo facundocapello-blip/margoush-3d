@@ -12,6 +12,7 @@ import { placePops } from './pop_layout.js';
 import { triggerSpriteBlend, stepSpriteBlend } from './poses.js';
 import { createShake, flashAlpha } from './feedback.js';
 import { createMargotFinish } from './margot_finish.js';
+import { createChakyPreview } from './chaky_model.js';
 
 const HURT_POSE = 0.45;
 const INV = 0.8;
@@ -224,6 +225,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     };
     const initialHeroKey = CUSTOM.hero_dance_point ? 'hero_dance_point' : (heroId + '_idle');
     const B = sprite(initialBossKey, BOSS_H, 0.95);
+    const preview = new URLSearchParams(location.search).get('modelo') === '3d'
+      ? createChakyPreview(scene, BOSS_H) : null;
     const P = sprite(initialHeroKey, HERO_H, 0.85);
 
     // Margot FUERA de la jaula: junto a Chaky en la intro y en el CENTRO del escenario durante el duelo
@@ -496,7 +499,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const feedback = e.ok ? tr('¡BIEN!') : (french ? 'Essaie au passage de la note' : 'Probá al llegar la nota');
         piuText(feedback, e.ok ? 'good' : 'bad');
         recBurst(e.lane, e.ok ? 'hit-good' : 'hit-bad');
-        if (e.ok) sfx('pickup');
+        if (e.ok) { sfx('pickup'); preview?.react(); }
         return;
       }
       if (e.grade === 'empty') return;
@@ -505,6 +508,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         recBurst(e.lane, 'hit-bad');
         return;
       }
+      preview?.react();
       const isPerf = e.grade === 'perfect';
       piuText(tr(isPerf ? '¡PERFECTO!' : '¡BIEN!') + (e.combo > 1 ? ' ×' + e.combo : ''), e.grade);
       recBurst(e.lane, isPerf ? 'hit-perfect' : 'hit-good');
@@ -860,6 +864,11 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       B.rotation.z = rz;
       bossFlash = Math.max(0, bossFlash - dt);
       B.material.color.setRGB(1, bossFlash > 0 ? 0.6 : 1, bossFlash > 0 ? 0.6 : 1);
+      B.visible = !preview?.draw(dt, {
+        x: bx, y: TARIMA_H, z: DANCE_Z, angle: B.rotation.y,
+        dancing: phase === 'fight' && S.phase !== 'ko', beat: beatDur
+      });
+      if (B.userData.sh) B.userData.sh.visible = true;
 
       // 2. HÉROE (Douge o Marine a la izquierda del escenario, pies apoyados sobre la tarima LED)
       x = S.heroX;
@@ -967,6 +976,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       bar?.classList.add('hidden');
       livesEl?.remove();
       ui.remove();
+      preview?.dispose();
       for (const o of own) o.dispose?.();
       if (cur === inst) cur = null;
     }
@@ -996,6 +1006,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
           hand: { ...S.hand },
           hero: { x, z, y, pose: heroPose, tex: P.userData.key, facing: 'front' },
           bossTex: bossKey,
+          bossModel: preview?.status ?? 'sprite',
+          bossClip: preview?.clip ?? null,
           hp: hero.hp,
           lives: S.lives,
           power: hero.power,
