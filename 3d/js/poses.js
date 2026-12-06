@@ -18,7 +18,7 @@ export function poseImpulseKind(poseName) {
 }
 
 export function isSnapPose(poseName) {
-  return /punch|smash|throw|hurt|power|ko|strike|slam|stun|hit/.test(String(poseName || '').toLowerCase());
+  return /punch|smash|throw|hurt|power|ko|strike|slam|stun|hit|windup|jump|dodge|walk\d|cheer_a\d|run\d|dance_/.test(String(poseName || '').toLowerCase());
 }
 
 const _blendOut = { w: 0, h: 0, ghostOpacity: 0 };

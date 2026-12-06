@@ -625,6 +625,13 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       // golpe recibido: se agarra la panza un instante (si la imagen existe y no es KO)
       const hurtNow = bossHurtT > 0 && S.pose !== 'ko' && assets.has('arena_cepi_hurt');
       if (hurtNow) bossKey = 'arena_cepi_hurt';
+      // Gesto previo al saque: se agacha con la paleta arriba (se resuelve ANTES de setTex para no disparar 2 cambios por cuadro)
+      const inWindup = S.windup > 0 && S.pose === 'idle' && !hurtNow;
+      if (inWindup) {
+        const ownW = assets.has('arena_cepi_windup');
+        const wk = ownW ? 'arena_cepi_windup' : 'arena_cepi_smash';
+        if (assets.has(wk)) bossKey = wk;
+      }
       setTex(B, bossKey);
       if (S.pose === 'smash') { by = 0.72 + Math.abs(Math.sin(t * 14)) * 0.16; sy = 1.07; sx = 0.95; rz = Math.sin(t * 16) * 0.05; }
       else if (S.pose === 'block') { sy = 0.95; sx = 1.06; by = 0.04; }
@@ -633,12 +640,9 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       else if (S.pose === 'tired') { sy = 0.96 + Math.sin(t * 8) * 0.04; }
       else if (S.pose === 'back') { by = Math.abs(Math.sin(t * 4)) * 0.06; rz = Math.sin(t * 5) * 0.03; }
       else if (S.pose === 'idle' && !walking) { by = Math.abs(Math.sin(t * 2.8)) * 0.09; sy = 1 + Math.sin(t * 5.6) * 0.02; }
-      // Gesto previo al saque: se agacha con la paleta arriba (después salta al remate)
-      if (S.windup > 0 && S.pose === 'idle' && !hurtNow) {
+      if (inWindup) {
         const w = S.windup, e = w * w * (3 - 2 * w);
         const ownW = assets.has('arena_cepi_windup');
-        const wk = ownW ? 'arena_cepi_windup' : 'arena_cepi_smash';
-        if (assets.has(wk)) { bossKey = wk; setTex(B, bossKey); }
         sy = 1 - (ownW ? 0.04 : 0.1) * e; sx = 1 + (ownW ? 0.03 : 0.06) * e; by = 0;
         rz = -(ownW ? 0.06 : 0.12) * e + (w > 0.75 ? Math.sin(t * 60) * 0.025 : 0);
       }

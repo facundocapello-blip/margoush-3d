@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-06 · Fix de duplicación de sprite de Cepi con la paleta (y fantasmas en tiras de animación)
+- Causa: en `3d/js/arena_cepi.js`, `setTex(B, bossKey)` corría primero con `arena_cepi_idle` y 13 líneas después con `arena_cepi_windup` en el mismo cuadro durante todo el gesto previo al saque, disparando `triggerSpriteBlend` 60 veces por segundo y dejando una doble imagen de Cepi al 78% de opacidad. Además, `isSnapPose()` en `3d/js/poses.js` no incluía `windup`, `jump`, `dodge` ni tiras cuadro a cuadro (`walk\d`, `cheer_a\d`, `run\d`, `dance_`).
+- Fix: `arena_cepi.js` resuelve `inWindup` antes de llamar a `setTex(B, bossKey)` una sola vez por cuadro; `poses.js` evita el fantasma de fundido cruzado en poses de acción y tiras animadas.
+- QA: `node tools/stamp_versions.mjs`, `npm test` **208/208**, y verificación visual en Chromium escritorio `1280×720` + móvil emulado `430×932` táctil durante el saque de Cepi con 0 errores y 0 duplicación. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `19f5004`).
+
 ## 2026-12-06 · Auditoría visual integral y pulido P0–P2 (Margot, Chaky 4 carriles, Portada, Intro, Jefes y 4 minijuegos)
 - Auditoría dual (`impeccable` + `margoush-visual` + `Awesome Design MD`: PlayStation chrome silencioso + Nintendo 2001 CTAs táctiles) sobre 16 capturas reales y escaneo `impeccable detect --json`.
 - **Margot sin incoherencias de cochecito ni teletransporte (P0):** en `3d/js/arena.js` se eliminó el bloque duplicado `MCheer` que creaba un mesh fantasma, Margot queda centrada (`x = 0`) desde la intro y anima sus 12 cuadros (`arena_margot_cheer_a0..11`) sin cochecito; misma coherencia aplicada en `arena_cepi.js`, `arena_lale.js`, `story.js` y `otra-margot.html`, mientras que en `cine.js` Margot permanece siempre dentro del cochecito (sin `cell 3` ni `cry`).
