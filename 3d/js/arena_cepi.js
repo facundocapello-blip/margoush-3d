@@ -66,11 +66,28 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       g.fillStyle = 'rgba(255,255,255,.12)';
       g.fillRect(0, 0, w, 4);
     }, 4, 9);
-    const outer = mk(new T.PlaneGeometry(60, 44), new T.MeshLambertMaterial({ color: L('#0d2248') }));
+    // Piso perimetral nocturno con textura sutil y viñeta (evita bloque azul liso contra las tribunas ilustradas)
+    const outerTex = canvasTex(256, 256, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#0a1630'); grad.addColorStop(0.5, '#0f2247'); grad.addColorStop(1, '#09142b');
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(124,198,255,.06)'; g.lineWidth = 2;
+      for (let i = 0; i < w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
+      for (let j = 0; j < h; j += 32) { g.beginPath(); g.moveTo(0, j); g.lineTo(w, j); g.stroke(); }
+    }, 6, 4);
+    const outer = mk(new T.PlaneGeometry(60, 44), new T.MeshLambertMaterial({ map: outerTex }));
     outer.rotation.x = -Math.PI / 2; outer.position.set(0, -0.02, -6);
     const courtW = CEPI_ARENA.xMax * 2 + 0.6;
     const floor = mk(new T.PlaneGeometry(courtW, 24), new T.MeshLambertMaterial({ map: turfTex }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -7);
+    // Franja suave de bruma nocturna en el horizonte para fundir la cancha 3D con el fondo ilustrado
+    const horizonTex = canvasTex(64, 128, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(12,24,52,0)'); gr.addColorStop(0.55, 'rgba(14,32,68,0.62)'); gr.addColorStop(1, 'rgba(12,24,52,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    const horizonMist = mk(new T.PlaneGeometry(70, 5.2), new T.MeshBasicMaterial({ map: horizonTex, transparent: true, depthWrite: false, fog: false }));
+    horizonMist.position.set(0, 0.85, CEPI_ARENA.bossZ - 6.8);
 
     // Líneas blancas de cancha
     const lineM = keep(new T.MeshBasicMaterial({ color: 0xffffff }));
@@ -214,8 +231,16 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
     function makeLale() {
       if (LS || !assets.has('arena_lale_idle')) return;
       LS = sprite('arena_lale_idle', 3.45, 0);
-      const woodM = keep(new T.MeshLambertMaterial({ color: L('#7a5130') }));
-      const trimM = keep(new T.MeshLambertMaterial({ color: L('#a67548') }));
+      const woodTex = canvasTex(128, 128, (g, w, h) => {
+        g.fillStyle = '#6e4526'; g.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 16) {
+          g.fillStyle = y % 32 === 0 ? 'rgba(255,220,170,.08)' : 'rgba(25,12,4,.14)';
+          g.fillRect(0, y, w, 14);
+          g.fillStyle = 'rgba(20,10,3,.32)'; g.fillRect(0, y + 14, w, 2);
+        }
+      }, 2, 1);
+      const woodM = keep(new T.MeshLambertMaterial({ map: woodTex }));
+      const trimM = keep(new T.MeshLambertMaterial({ map: woodTex, color: L('#d2a26d') }));
       const base = new T.Mesh(keep(new T.BoxGeometry(2.5, LS_Y * 0.52, 1.75)), woodM);
       base.position.set(LS_X, LS_Y * 0.26, LS_Z);
       const top = new T.Mesh(keep(new T.BoxGeometry(2.35, LS_Y * 0.48, 1.4)), trimM);

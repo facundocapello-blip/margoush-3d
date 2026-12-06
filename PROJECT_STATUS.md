@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-06 · Pulido de escenarios 3D (Intro, Cepi, Lale) + animación de personajes estáticos + defringe Margot
+- **Escenarios 3D:** `3d/js/world.js` elimina las mesas blancas/cubos grises y aleja el contenedor 2D de la fachada de Le Concept en la intro; `3d/js/arena_cepi.js` agrega piso perimetral texturado nocturno, bruma de horizonte para fundir la cancha con el fondo y madera veteada en la grada de Lale; `3d/js/arena_lale.js` mejora las baldosas del obrador, texturiza las molduras de madera con ribete dorado y agrega resplandor cálido en el horizonte hacia los hornos.
+- **Personajes y sprites:** animación idle en tarjetas de selección (`3d/css/game.css`), Cepi alternando `arena_cepi_smash ↔ arena_cepi_windup` en pantalla de derrota (`3d/js/ui.js`), Margot ciclando sus 12 cuadros `arena_margot_cheer_a0..11` sin cochecito en `3d/js/torre-medialunas.js` y `3d/js/otra-margot.js`, y limpieza de 1.512 px de halo verde-amarillo en el borde de `3d/assets/arena_margot_papilla.webp`.
+- QA: `node tools/stamp_versions.mjs`, `npm test` **208/208**, y capturas verificadas en Chromium escritorio (`1280×720`) y móvil emulado (`430×932`) con 0 errores de consola. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `1a574a5`).
+
 ## 2026-12-06 · Fix de duplicación de sprite de Cepi con la paleta (y fantasmas en tiras de animación)
 - Causa: en `3d/js/arena_cepi.js`, `setTex(B, bossKey)` corría primero con `arena_cepi_idle` y 13 líneas después con `arena_cepi_windup` en el mismo cuadro durante todo el gesto previo al saque, disparando `triggerSpriteBlend` 60 veces por segundo y dejando una doble imagen de Cepi al 78% de opacidad. Además, `isSnapPose()` en `3d/js/poses.js` no incluía `windup`, `jump`, `dodge` ni tiras cuadro a cuadro (`walk\d`, `cheer_a\d`, `run\d`, `dance_`).
 - Fix: `arena_cepi.js` resuelve `inWindup` antes de llamar a `setTex(B, bossKey)` una sola vez por cuadro; `poses.js` evita el fantasma de fundido cruzado en poses de acción y tiras animadas.

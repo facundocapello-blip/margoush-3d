@@ -60,22 +60,53 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
     const tileTex = canvasTex(256, 256, (g, w, h) => {
       const n = 4, s = w / n;
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        g.fillStyle = (r + c) % 2 ? '#c9ae88' : '#b6976f'; // un tono más oscuro: la manteca amarilla se lee encima
+        const alt = (r + c) % 2;
+        const gr = g.createLinearGradient(c * s, r * s, (c + 1) * s, (r + 1) * s);
+        gr.addColorStop(0, alt ? '#cbb08a' : '#b7966c');
+        gr.addColorStop(1, alt ? '#bd9e74' : '#a7865d');
+        g.fillStyle = gr;
         g.fillRect(c * s, r * s, s, s);
-        g.strokeStyle = 'rgba(110,75,45,.25)'; g.lineWidth = 3;
+        g.strokeStyle = 'rgba(92,58,32,.28)'; g.lineWidth = 3;
         g.strokeRect(c * s + 1, r * s + 1, s - 2, s - 2);
       }
+      for (let i = 0; i < 400; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,244,218,.04)' : 'rgba(60,32,12,.05)';
+        g.fillRect((i * 89) % w, (i * 53) % h, 3, 3);
+      }
     }, 19, 8);
-    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ color: L('#4a2f1d') }));
+    const outerTex = canvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#3f2616'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) {
+        g.fillStyle = y % 32 === 0 ? 'rgba(255,210,150,.05)' : 'rgba(0,0,0,.1)';
+        g.fillRect(0, y, w, 14);
+      }
+    }, 12, 8);
+    const outer = mk(new T.PlaneGeometry(76, 44), new T.MeshLambertMaterial({ map: outerTex }));
     outer.rotation.x = -Math.PI / 2; outer.position.set(0, -0.02, -6);
     const floor = mk(new T.PlaneGeometry(64, 26), new T.MeshLambertMaterial({ map: tileTex }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -7);
-    // Molduras cálidas de madera marcando los límites jugables del obrador
-    const railM = keep(new T.MeshLambertMaterial({ color: L('#7b4822') }));
+    // Molduras cálidas de madera veteada con ribete dorado marcando los límites del obrador
+    const railTex = canvasTex(128, 64, (g, w, h) => {
+      g.fillStyle = '#6d3e1c'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 8) {
+        g.fillStyle = y % 16 === 0 ? 'rgba(255,216,155,.12)' : 'rgba(30,12,4,.16)';
+        g.fillRect(0, y, w, 6);
+      }
+      g.fillStyle = '#d9a441'; g.fillRect(0, 2, w, 5);
+    }, 1, 8);
+    const railM = keep(new T.MeshLambertMaterial({ map: railTex }));
     for (const sd of [-1, 1]) {
-      const rail = new T.Mesh(keep(new T.BoxGeometry(0.32, 0.36, 22)), railM);
-      rail.position.set(sd * (LALE_ARENA.xMax + 0.55), 0.18, -6); scene.add(rail);
+      const rail = new T.Mesh(keep(new T.BoxGeometry(0.32, 0.34, 22)), railM);
+      rail.position.set(sd * (LALE_ARENA.xMax + 0.55), 0.17, -6); scene.add(rail);
     }
+    // Resplandor cálido en el horizonte para fundir el piso 3D con los hornos ilustrados
+    const ovenGlowTex = canvasTex(64, 128, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(65,34,14,0)'); gr.addColorStop(0.55, 'rgba(92,50,20,0.58)'); gr.addColorStop(1, 'rgba(65,34,14,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    const ovenHorizon = mk(new T.PlaneGeometry(76, 5.4), new T.MeshBasicMaterial({ map: ovenGlowTex, transparent: true, depthWrite: false, fog: false }));
+    ovenHorizon.position.set(0, 0.9, LALE_ARENA.bossZ - 6.8);
 
     // Fondo pintado del obrador (recorte UV superior para alinear los 3 hornos encendidos con el piso 3D de baldosas)
     const bgKey = assets.has('arena_lale_fondo') ? 'arena_lale_fondo' : 'le_ble';

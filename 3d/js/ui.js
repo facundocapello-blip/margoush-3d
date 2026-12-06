@@ -36,26 +36,42 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
   let period = 'all';
   let lastSaved = null;
   let commentarySeq = 0;
+  let cepiAnimTimer = 0;
 
   function readNick() { try { return localStorage.getItem(NICK_KEY) || ''; } catch (_) { return ''; } }
   function writeNick(v) { try { localStorage.setItem(NICK_KEY, v); } catch (_) {} }
 
   // retry: { label, onRetry } si hay un checkpoint para volver a intentar ese tramo
   function showResult(result, heroId, retry = null, { trackRecord = false } = {}) {
+    clearInterval(cepiAnimTimer);
+    cepiAnimTimer = 0;
     resultEl.replaceChildren();
     const cepiHd = assets.exists?.('arena_cepi_smash');
+    const cepiWindup = cepiHd && assets.exists?.('arena_cepi_windup');
     const cepiSheet = !cepiHd && assets.has?.('cepi_sheet');
     const winKey = 'arena_' + (heroId === 'marine' ? 'marine' : 'douge') + '_victory';
+    let cepiSpriteEl = null;
+    if (!result.won && cepiHd) {
+      cepiSpriteEl = el('div', { class: 'cepi-sprite cepi-hd', role: 'img', 'aria-label': 'Cepi, enojado', style: `background-image:url("${assets.url('arena_cepi_smash')}")` });
+      if (cepiWindup) {
+        let f = 0;
+        const urls = [assets.url('arena_cepi_smash'), assets.url('arena_cepi_windup')];
+        cepiAnimTimer = setInterval(() => {
+          if (!cepiSpriteEl.isConnected) { clearInterval(cepiAnimTimer); cepiAnimTimer = 0; return; }
+          f = 1 - f;
+          cepiSpriteEl.style.backgroundImage = `url("${urls[f]}")`;
+        }, 280);
+      }
+    }
     const host = result.won
       ? (assets.exists?.(winKey)
         ? el('div', { class: 'host victory' }, [el('img', { src: assets.url(winKey), alt: 'Victoria' })])
         : null)
       : el('div', { id: 'cepi', class: 'host cepi' + (cepiHd || cepiSheet ? '' : ' no-sheet') }, [
-        cepiHd
-          ? el('div', { class: 'cepi-sprite cepi-hd', role: 'img', 'aria-label': 'Cepi, enojado', style: `background-image:url("${assets.url('arena_cepi_smash')}")` })
-          : cepiSheet
+        cepiSpriteEl
+          || (cepiSheet
             ? el('div', { class: 'cepi-sprite', role: 'img', 'aria-label': 'Cepi, enojado', style: `background-image:url("${assets.url('cepi_sheet')}")` })
-            : el('img', { src: assets.url('courier'), alt: 'Cepi, enojado' }),
+            : el('img', { src: assets.url('courier'), alt: 'Cepi, enojado' })),
         el('div', { class: 'host-bubble', text: CEPI_LINES[Math.floor(Math.random() * CEPI_LINES.length)] })
       ]);
     if (!result.won) audio?.sfx('boo');

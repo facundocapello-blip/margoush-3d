@@ -369,11 +369,22 @@ function install() {
     clearTimeout(laleTimer);
     if (ms) laleTimer = setTimeout(() => { if (mode === 'play') setLale('idle'); }, ms);
   }
+  const CHEER_FRAMES = Array.from({ length: 12 }, (_, i) => 'assets/arena_margot_cheer_a' + i + '.webp');
+  let cheerFrameIdx = 0;
   function setMargot(pose, ms) {
-    const src = 'assets/arena_margot_' + pose + '.webp';
-    margotAv.src = src; if (margotBig) { margotBig.src = src; margotBig.dataset.pose = pose; }
+    // En minijuegos Margot va siempre sin cochecito (nunca arena_margot_scared)
+    const safePose = pose === 'scared' ? 'hero' : pose;
+    const src = safePose === 'cheer' ? CHEER_FRAMES[cheerFrameIdx] : ('assets/arena_margot_' + safePose + '.webp');
+    margotAv.src = src; if (margotBig) { margotBig.src = src; margotBig.dataset.pose = safePose; }
     clearTimeout(margotTimer);
     if (ms) margotTimer = setTimeout(() => setMargot('cheer'), ms);
+  }
+  if (!reduced) {
+    setInterval(() => {
+      if (mode !== 'play' || !margotBig || margotBig.dataset.pose !== 'cheer') return;
+      cheerFrameIdx = (cheerFrameIdx + 1) % CHEER_FRAMES.length;
+      margotBig.src = CHEER_FRAMES[cheerFrameIdx];
+    }, 110);
   }
   // Margot en escena: salto con aplastar/estirar (festejo) o temblor (susto). Solo clases CSS.
   function margotReact(anim, pose, ms) {

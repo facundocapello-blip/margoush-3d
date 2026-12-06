@@ -137,7 +137,9 @@ h2 { margin: 0; font-family: Fredoka, sans-serif; font-size: clamp(24px, 5vw, 38
 .cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .card { width: min(220px, 40vw); padding: 12px 10px 14px; border-radius: 22px; border: 3px solid rgba(255, 255, 255, 0.25); background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)); color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform 0.12s, border-color 0.12s; }
 .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--gold); }
-.card img { height: min(34vh, 210px); filter: drop-shadow(0 8px 10px #0008); pointer-events: none; }
+.card img { height: min(34vh, 210px); filter: drop-shadow(0 8px 10px #0008); pointer-events: none; animation: card-breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.card[data-hero="marine"] img { animation-delay: -1.2s; }
+@keyframes card-breathe { 0%, 100% { transform: scale(1, 1) translateY(0); } 50% { transform: scale(1.03, 0.97) translateY(-4px); } }
 .card span { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 26px; color: var(--gold); letter-spacing: 2px; }
 /* Al elegir: el personaje salta y gira, la tarjeta brilla, sale el grito y la otra se va */
 .card { position: relative; }

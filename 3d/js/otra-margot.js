@@ -641,6 +641,12 @@ function install() {
       if (wasFever) { stage.dataset.fever = '1'; band.fever(); setPose('cheer'); restart($('fever'), 'pop'); }
       else delete stage.dataset.fever;
     }
+    const cheerImg = margot.querySelector('.pose.cheer');
+    if (cheerImg && margot.dataset.pose === 'cheer') {
+      const cf = Math.floor(t * 12) % 12;
+      const nextSrc = 'assets/arena_margot_cheer_a' + cf + '.webp';
+      if (!cheerImg.src.endsWith(nextSrc)) cheerImg.src = nextSrc;
+    }
     render(t);
     frame = requestAnimationFrame(tick);
   }

@@ -880,7 +880,7 @@ export function buildStreet(scene, assets) {
     treeXs.push(x);
   }
   for (const x of baSpots) {
-    if (binXs.length >= 3 || x < 14 || keepClear(x)) continue;
+    if (binXs.length >= 3 || x < 14 || keepClear(x) || Math.abs(x - LE_CONCEPT_X) < 12) continue;
     if (treeXs.some(t => Math.abs(t - x) < 4) || binXs.some(b => Math.abs(b - x) < 24)) continue;
     binXs.push(x);
   }
@@ -932,7 +932,7 @@ export function buildStreet(scene, assets) {
   // Mesitas de Le Concept en la vereda y guirnalda de lucecitas
   const tableMat = new THREE.MeshLambertMaterial({ color: 0x2d2a2a });
   const clothMat = new THREE.MeshLambertMaterial({ color: 0xf4efe4 });
-  // Con arte pintado: la mesita de mantel a cuadros con sillas de mimbre (la misma de la persecución)
+  // Con arte pintado: la mesita de mantel a cuadros con sillas de mimbre (sin cubos grises de respaldo que chocan con las fachadas Pixar)
   const cafeArt = assets.has?.('chase_ob_table');
   if (cafeArt) {
     const m = assets.meta('chase_ob_table'), h = 1.55, geo = new THREE.PlaneGeometry(h * m.w / m.h, h).translate(0, h / 2, 0);
@@ -940,18 +940,6 @@ export function buildStreet(scene, assets) {
     for (const x of [LE_CONCEPT_X - 6.5, LE_CONCEPT_X + 6.5]) {
       const t = new THREE.Mesh(geo, mat); t.position.set(x, 0, -4.4); scene.add(t);
     }
-  }
-  for (const x of cafeArt ? [] : [LE_CONCEPT_X - 7.5, LE_CONCEPT_X - 5.5, LE_CONCEPT_X + 5.5, LE_CONCEPT_X + 7.5]) {
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 14), clothMat);
-    top.position.set(x, 0.95, -4.45);
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 6), tableMat);
-    leg.position.set(x, 0.47, -4.45);
-    for (const sx of [-0.75, 0.75]) {
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.9, 0.42), tableMat);
-      chair.position.set(x + sx, 0.45, -4.45);
-      scene.add(chair);
-    }
-    scene.add(top, leg);
   }
   const bulbGlow = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffe2a8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
   for (let k = 0; k <= 26; k++) {
