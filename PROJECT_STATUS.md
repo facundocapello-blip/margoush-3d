@@ -1302,3 +1302,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Hangar. La escena conserva el cartel de ubicación y la invitación de Chaky al baile. La pista enseña el ritmo en la práctica existente.
 - QA del commit 1b4f2e6. Sintaxis y sello de versiones verificados. `npm test` con 201 aprobadas, 1 omitida y 0 fallos. Chrome 1280×720 y Chromium táctil 430×932 verificaron Desafíos en FR, la selección de Pinky, cambio de carril, salto, llegada al Hangar y una nota acertada en Chaky con controles reales. Capturas revisadas, sin errores JS registrados durante la pasada. Pendiente Safari físico.
 - Rollback. Base publicada anterior `c7de9b8`. Revertir `1b4f2e6` desde main para deshacer el piloto.
+
+## 2026-12-06 · Caminito con plataformas y cámara del Hangar
+
+- Caminito se juega con flechas y Espacio o con joystick y el botón SALTO. La ruta permite frenar, moverse en profundidad, desviarse por monedas y cruzar un pozo. Una caída devuelve a Marine o Douge al borde anterior con las monedas ya recogidas.
+- Se reusaron las poses de espalda y el percusionista. El Hangar queda fijo al final de la calle. El encuadre durante el duelo acerca a los personajes en escritorio y móvil.
+- Verificación unitaria del commit `f64adb0` con 202 pruebas aprobadas, 1 omitida y 0 fallos. Sintaxis JS y sello de versiones comprobados.
+- QA de juego en Chrome 1280×720 y Chromium táctil emulando iPhone 15 Pro Max 430×932. Desde la portada se probó el movimiento en ambas direcciones, la recolección, la caída con reintento, el salto sobre el pozo, la llegada al Hangar y una nota acertada en Chaky. Capturas revisadas y consola sin errores registrados. Pendiente Safari físico.
+- Rollback a partir de `b43b209`, etiquetado como `estable-20261206-pre-plataformas`. En main, revertir `f64adb0` y volver a verificar GitHub Pages.
