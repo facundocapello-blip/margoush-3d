@@ -247,4 +247,16 @@ test('H-6: continuidad de los 5 actos, Margot en cada traspaso, checkpoint facu,
   assert.match(world, /ezeizaTerminal\.visible = !on;/);
 });
 
+test('openInterlude y openCuadraCaja manejan mg:exit para volver al menú sin romper el iframe', () => {
+  const interludeSrc = main.slice(main.indexOf('function openInterlude('), main.indexOf('game.openInterlude ='));
+  const pinkySrc = main.slice(main.indexOf('function openCuadraCaja('), main.indexOf('game.openCuadraCaja ='));
+  assert.match(interludeSrc, /ev\.data\.type === 'mg:exit'/);
+  assert.match(interludeSrc, /game\.goMenu\(\)/);
+  assert.match(pinkySrc, /ev\.data\.type === 'mg:exit'/);
+  assert.match(pinkySrc, /game\.goMenu\(\)/);
+  const mgCss = readFileSync(new URL('../3d/css/minigames.css', import.meta.url), 'utf8');
+  assert.match(mgCss, /\.mg-pause-sheet/);
+});
+
+
 

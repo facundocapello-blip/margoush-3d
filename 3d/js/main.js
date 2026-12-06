@@ -555,7 +555,16 @@ function openInterlude(boss, done) {
   frame.setAttribute('allow', 'autoplay');
   frame.src = (boss === 'lale' ? 'torre-medialunas.html' : boss === 'pinky' ? 'crayones.html' : boss === 'facu' ? 'shhh.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
   const onMsg = (ev) => {
-    if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'om:result') return;
+    if (ev.source !== frame.contentWindow || !ev.data) return;
+    if (ev.data.type === 'mg:exit') {
+      removeEventListener('message', onMsg);
+      frame.remove();
+      input.reset();
+      last = 0;
+      game.goMenu();
+      return;
+    }
+    if (ev.data.type !== 'om:result') return;
     removeEventListener('message', onMsg);
     frame.remove();
     const { hp } = interludeReward(ev.data.grade, !!ev.data.skipped);
@@ -578,7 +587,16 @@ function openCuadraCaja(hp) {
   frame.setAttribute('allow', 'autoplay');
   frame.src = 'cuadra-caja.html?hp=' + hp + '&lang=' + getLang();
   const onMsg = (ev) => {
-    if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== 'cc:result') return;
+    if (ev.source !== frame.contentWindow || !ev.data) return;
+    if (ev.data.type === 'mg:exit') {
+      removeEventListener('message', onMsg);
+      frame.remove();
+      input.reset();
+      last = 0;
+      game.goMenu();
+      return;
+    }
+    if (ev.data.type !== 'cc:result') return;
     removeEventListener('message', onMsg);
     frame.remove();
     game.state = 'playing'; input.reset(); last = 0;

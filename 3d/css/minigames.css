@@ -33,3 +33,28 @@ h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b
 #lang, select.lang-sel, .iconbtn, .settings button, .settings select, .lang select { min-height: 44px; min-width: 44px; font-size: 14px; font-weight: 700; }
 .brand { color: #fff; min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; }
 .settings { gap: 8px; }
+
+/* Salida universal y hoja de pausa/salida compartida entre los 5 minijuegos */
+.mg-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; min-width: 44px; padding: 0 14px;
+  background: var(--mg-panel); color: #fff; border: 2px solid var(--mg-gold); border-radius: 14px;
+  font-family: Fredoka, system-ui, sans-serif; font-weight: 700; font-size: 15px;
+  text-decoration: none; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.mg-pause-sheet {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  align-items: center; justify-content: center; padding: 20px;
+  background: rgba(16, 10, 34, 0.82); backdrop-filter: blur(4px);
+}
+.mg-pause-sheet.on { display: flex; }
+.mg-pause-box {
+  width: min(88vw, 340px); padding: 22px 20px; text-align: center;
+  background: linear-gradient(#fff4d6, #ffe2a1); color: var(--mg-ink);
+  border: 4px solid var(--mg-ink); border-radius: 22px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .35), 0 0 0 3px var(--mg-gold);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.mg-pause-box h2 { margin: 0 0 4px; font-size: 24px; color: var(--mg-ink); }
+.mg-pause-box p { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #4a3518; }
+.mg-pause-box button, .mg-pause-box a { width: 100%; cursor: pointer; touch-action: manipulation; }
