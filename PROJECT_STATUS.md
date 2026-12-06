@@ -1285,3 +1285,12 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - (6/12) Portada H (YA es la portada por defecto; ?portada=g = la anterior): póster + ¡JUGAR! + récord + 3 accesos (Minijuegos, Jefes, Ranking); Minijuegos y Jefes abren una hoja grande con filas de 64 px. Se ve con `?portada=h`. Si Facu aprueba, cambiar el valor por defecto en `3d/js/cover.js` (`v = (v || 'g')` → `'h'`). Rollback: revertir el commit.
 
 - (6/12) Minijuegos (iframes): cortina oscura hasta que carga, ya no se ve la calle/héroe un instante (`mountMinigameFrame` en main.js). «Cuadrá la caja»: Margot más grande y animada con los 12 cuadros. Se rehízo el recorte de `arena_margot_cheer_a*` (el fondo quedaba semitransparente). Rollback: revertir el commit.
+
+## 2026-12-06 · Auditoría Sakurai: portada, práctica y ventaja de Margot
+
+- Portada H en horizontal: accesos completos en ES/FR y mejor partida guardada en el dispositivo. La tabla local conserva la mejor marca visible por apodo. El ranking compartido sigue pendiente de configurar Supabase. Queda abierta la elección entre ranking por minijuego o recorrido.
+- BYD: mesa centrada para probar el desvío, primer pelotazo aislado y más lento, opción de esquivar o devolver y primera carga de Margot garantizada en ese ensayo. Los pelotazos posteriores recuperan su ritmo habitual.
+- Chaky: dos notas de práctica sin puntaje ni penalización. Cepi: primer saque dorado con aviso de devolución. El reintento de ambos usa el checkpoint y entra directo al desafío.
+- El premio del interludio se ve al arrancar Cepi y Lale. Contra Pinky, Margot baja la primera meta a $32 con A/S o suma 8 s con B. El checkpoint conserva ese premio.
+- QA: 200 pruebas unitarias aprobadas y 1 omitida. Chrome de escritorio 1280×720 y Chromium 430×932 táctil jugaron BYD (desvío, devolución, chupetazo), entrada y reintento de Cepi con ventaja, y fusiones contra Pinky. Se verificaron las dos notas de Chaky y la devolución dorada de Cepi con teclado y toque, y la portada H en 932×430 ES/FR. Sin excepciones JavaScript en los recorridos dirigidos. Pendiente Safari físico.
+- Rollback: base publicada anterior a5d9fa0. Para deshacer la tanda, git revert 9dc7c37 en main y volver a verificar GitHub Pages. El commit local de Antigravity a0f983b corresponde a otra tanda y quedó preservado.
