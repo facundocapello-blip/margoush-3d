@@ -133,7 +133,8 @@ const T = () => TX[lang];
 const COLS = ['#e53935', '#1e88e5', '#fdd835', '#ff8a1f', '#43a047', '#8e24aa'];
 let col = '#ff8a1f', mode = 'cover', round = 0, strokes = [], cur = null, tLeft = ROUND_SECONDS, results = [], total = 0, raf = 0, last = 0, W = 0, H = 0, lock = false, lastSim = 0, muted = false, margotAnimT = 0, margotPose = 'crayons';
 const CHEER_FRAMES = Array.from({ length: 12 }, (_, i) => 'assets/arena_margot_cheer_a' + i + '.webp');
-CHEER_FRAMES.forEach(src => { const im = new Image(); im.src = src; });
+const CRAYON_FRAMES = Array.from({ length: 6 }, (_, i) => 'assets/arena_margot_crayons_a' + i + '.webp');
+[...CHEER_FRAMES, ...CRAYON_FRAMES].forEach(src => { const im = new Image(); im.src = src; });
 const ac = (() => { let c; return { beep(f, d = 0.12, v = 0.05) { if (muted) return; try { c ||= new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d); } catch (_) {} } }; })();
 
 function setMode(m) { mode = m; stage.dataset.mode = m; }
@@ -214,10 +215,14 @@ function fillResult() {
 }
 function loop(t) {
   const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
-  // Margot siempre animada: al festejar o mientras el jugador dibuja, cicla sus 12 cuadros de alegría
-  if (margotPose === 'cheer' || (mode === 'play' && !lock && !paused)) {
-    margotAnimT += dt * (margotPose === 'cheer' ? 12 : (cur ? 9 : 4.5));
+  // Margot siempre animada: al festejar usa sus 12 cuadros de alegría; al dibujar usa su tira real de 6 cuadros con crayones
+  if (margotPose === 'cheer') {
+    margotAnimT += dt * 12;
     const f = CHEER_FRAMES[Math.floor(margotAnimT) % CHEER_FRAMES.length];
+    if (!$('margot').src.endsWith(f)) $('margot').src = f;
+  } else if (mode === 'play' && !lock && !paused) {
+    margotAnimT += dt * (cur ? 8 : 4);
+    const f = CRAYON_FRAMES[Math.floor(margotAnimT) % CRAYON_FRAMES.length];
     if (!$('margot').src.endsWith(f)) $('margot').src = f;
   }
   if (mode === 'play' && !lock && !paused) { tLeft -= dt; $('tm').style.width = Math.max(0, tLeft / ROUND_SECONDS * 100) + '%'; if (tLeft <= 0) endRound(); }

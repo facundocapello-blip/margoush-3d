@@ -2003,5 +2003,101 @@
     "frames": 1,
     "cols": 1,
     "rows": 1
+  },
+  "arena_margot_bottle_a0": {
+    "file": "arena_margot_bottle_a0.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_bottle_a1": {
+    "file": "arena_margot_bottle_a1.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_bottle_a2": {
+    "file": "arena_margot_bottle_a2.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_bottle_a3": {
+    "file": "arena_margot_bottle_a3.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_bottle_a4": {
+    "file": "arena_margot_bottle_a4.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_bottle_a5": {
+    "file": "arena_margot_bottle_a5.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a0": {
+    "file": "arena_margot_crayons_a0.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a1": {
+    "file": "arena_margot_crayons_a1.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a2": {
+    "file": "arena_margot_crayons_a2.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a3": {
+    "file": "arena_margot_crayons_a3.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a4": {
+    "file": "arena_margot_crayons_a4.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_crayons_a5": {
+    "file": "arena_margot_crayons_a5.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
   }
 }

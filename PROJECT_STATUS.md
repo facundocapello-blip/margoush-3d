@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-07 · Integración tiras Gemini 3 y 4 (`arena_margot_bottle_a0..5` + `arena_margot_crayons_a0..5`)
+- **Arte (`3d/assets/arena_margot_bottle_a0..5.webp`, `3d/assets/arena_margot_crayons_a0..5.webp`, `3d/assets/manifest.json`):** 6 cuadros WebP limpios y alineados (`345×400` c/u) para Margot con mamadera (~118 KB) y Margot dibujando con crayones (~134 KB); peso total `3d/assets/`: `10.63 MB < 12.0 MB`. Verificados visualmente sobre fondo oscuro sin halo verde.
+- **Código (`3d/crayones.html`, `3d/js/margot_finish.js`):** `arena_margot_bottle_a0..5` activo en el remate contra Lale; `arena_margot_crayons_a0..5` activo en el remate contra Facu y en vivo mientras el jugador dibuja en `crayones.html`.
+- QA: `node tools/stamp_versions.mjs`, `npm test` **218/219** (0 fallos, 1 skipped), verificación en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) con 0 errores JS. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `0f092f2`).
+
 ## 2026-12-07 · Integración tiras Gemini 1 y 2 (`facu_walk_sheet` + `arena_margot_ball_a0..5`)
 - **Arte (`3d/assets/facu_walk_sheet.webp`, `3d/assets/arena_margot_ball_a0..5.webp`, `3d/assets/manifest.json`):** extraídos 6 cuadros WebP limpios y alineados de cada video generado por Facu en Gemini (`1350×512` `6×1` para Facu, 90 KB; `252×400` × 6 para Margot mordiendo y desinflando la pelota de pádel, ~109 KB total; peso total `3d/assets/`: `10.39 MB < 12.0 MB`). Verificación visual pixel a pixel sobre fondo oscuro sin halo verde y con pelota intacta.
 - **Código (`3d/js/arena_facu.js`, `3d/js/margot_finish.js`):** Facu usa su tira de 6 cuadros en `post_pinky`, rescate (`cast.js`) y caminata lateral en la arena HENRIS; el remate de Margot en Cepi reproduce los 6 cuadros en orden sincronizados con el avance del gag (`morder → pfff → reír`) y oculta la pelota 2D redundante.
