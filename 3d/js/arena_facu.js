@@ -151,7 +151,20 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
     const back = mk(new T.PlaneGeometry(BW, BH), new T.MeshBasicMaterial({ map: wallTex, fog: false }));
     back.position.set(0, BH * 0.44, FACU_ARENA.bossZ - 3.5);
 
-    const fallbackTex = {}, walkTex = {}, walkCols = 0;
+    const fallbackTex = {}, walkTex = {};
+    let walkCols = 0;
+    if (assets.has('facu_walk_sheet')) {
+      const wm = assets.meta('facu_walk_sheet'), wt = assets.texture('facu_walk_sheet');
+      walkCols = wm.cols || 6;
+      const cw = wm.w / walkCols, ch = wm.h / (wm.rows || 1);
+      for (let i = 0; i < walkCols; i++) {
+        const tx = keep(wt.clone());
+        tx.needsUpdate = true;
+        tx.repeat.set(1 / walkCols, 1);
+        tx.offset.set(i / walkCols, 0);
+        walkTex['arena_facu_walk' + i] = { map: tx, w: cw, h: ch, hk: 1.0 };
+      }
+    }
 
     const shG = keep(new T.PlaneGeometry(1, 1)); shG.rotateX(-Math.PI / 2);
     const shM = keep(new T.MeshBasicMaterial({ map: radial([[0, 'rgba(0,0,0,.65)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false }));
@@ -599,12 +612,16 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
       const movingSide = S.pose === 'idle' && Math.abs(bvx) > 0.25;
       const own = assets.has('arena_facu_' + S.pose);
       const presenting = S.pose === 'reveal' || (S.mode === 'pick' && S.pose !== 'hurt');
-      if (movingSide && assets.has('arena_facu_aim') && Math.floor(t * 6) % 2 === 1) {
+      let sx = 1, sy = 1, by = 0, rz = 0;
+      if (movingSide && walkCols > 0) {
+        B.userData.stepT = (B.userData.stepT || 0) + dt * 10;
+        bossKey = 'arena_facu_walk' + (Math.floor(B.userData.stepT) % walkCols);
+        sx = bvx < 0 ? -1 : 1;
+      } else if (movingSide && assets.has('arena_facu_aim') && Math.floor(t * 6) % 2 === 1) {
         bossKey = 'arena_facu_aim';
       } else {
         bossKey = own ? 'arena_facu_' + S.pose : (presenting && assets.has('arena_facu_reveal') ? 'arena_facu_reveal' : (!own && assets.has('arena_facu_idle') && S.pose === 'idle' ? 'arena_facu_idle' : 'facu'));
       }
-      let sx = 1, sy = 1, by = 0, rz = 0;
       const w = S.windup || 0, ease = w * w * (3 - 2 * w);
       const toward = (S.blobs[0]?.tx ?? S.bossX) < S.bossX ? -1 : 1;
       if (S.pose === 'reveal') { by = Math.abs(Math.sin(t * 5)) * 0.18; sy = 1 + Math.sin(t * 10) * 0.03; rz = Math.sin(t * 5) * 0.05; }

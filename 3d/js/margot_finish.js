@@ -139,7 +139,9 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
     const p = active ? 1 - mT / dur : 0; // 0 → 1
     if (active) {
       if (gagAnimFrames.length) {
-        const gk = gagAnimFrames[Math.floor(t * 10) % gagAnimFrames.length];
+        // Sincronizar con el progreso del remate (0→1) para contar el gag en orden (morder → pfff → reír)
+        const idx = Math.min(gagAnimFrames.length - 1, Math.floor(p * gagAnimFrames.length));
+        const gk = gagAnimFrames[idx];
         const tx = assets.texture(gk);
         if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; }
         const gm = assets.meta(gk); aspect = gm.w / gm.h;
@@ -208,7 +210,7 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
       const k = Math.min(1, p / 0.3), e = k * k * (3 - 2 * k);
       const tx = boss.x - 1.3, tz = boss.z + 1.2;
       mesh.position.set(idle.x + (tx - idle.x) * e, Math.abs(Math.sin(t * 12)) * 0.16, idle.z + (tz - idle.z) * e);
-      ball.visible = true;
+      ball.visible = gagAnimFrames.length === 0;
       const deflate = Math.max(0, Math.min(1, (p - 0.35) / 0.4));
       ball.scale.set(0.8 * (1 + deflate * 0.4), 0.8 * (1 - deflate * 0.75), 1);
       ball.position.set(tx + 0.5, 0.9 - deflate * 0.5, tz + 0.2);
