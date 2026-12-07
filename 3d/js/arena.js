@@ -295,7 +295,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       if (!livesEl) return;
       const lv = logic.state.lives, mx = logic.state.livesMax;
       livesEl.textContent = '⭐'.repeat(lv) + '☆'.repeat(Math.max(0, mx - lv));
-      livesEl.title = `${lv} vidas extra`;
+      livesEl.title = tr(`${lv} vidas extra`);
     }
     renderLives();
 

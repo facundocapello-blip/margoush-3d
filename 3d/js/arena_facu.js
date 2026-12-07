@@ -594,10 +594,16 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
 
       // Facu: usa `arena_facu_<pose>` si ya está el dibujo; si no, el de presentador animado por código.
       // Siempre hay gesto: se echa para atrás al apuntar (windup) y se tira para adelante al soltar.
+      const bvx = dt > 0 ? (S.bossX - (B.userData.prevX ?? S.bossX)) / dt : 0;
       B.userData.prevX = S.bossX;
+      const movingSide = S.pose === 'idle' && Math.abs(bvx) > 0.25;
       const own = assets.has('arena_facu_' + S.pose);
       const presenting = S.pose === 'reveal' || (S.mode === 'pick' && S.pose !== 'hurt');
-      bossKey = own ? 'arena_facu_' + S.pose : (presenting && assets.has('arena_facu_reveal') ? 'arena_facu_reveal' : (!own && assets.has('arena_facu_idle') && S.pose === 'idle' ? 'arena_facu_idle' : 'facu'));
+      if (movingSide && assets.has('arena_facu_aim') && Math.floor(t * 6) % 2 === 1) {
+        bossKey = 'arena_facu_aim';
+      } else {
+        bossKey = own ? 'arena_facu_' + S.pose : (presenting && assets.has('arena_facu_reveal') ? 'arena_facu_reveal' : (!own && assets.has('arena_facu_idle') && S.pose === 'idle' ? 'arena_facu_idle' : 'facu'));
+      }
       let sx = 1, sy = 1, by = 0, rz = 0;
       const w = S.windup || 0, ease = w * w * (3 - 2 * w);
       const toward = (S.blobs[0]?.tx ?? S.bossX) < S.bossX ? -1 : 1;
@@ -613,6 +619,7 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
       else if (S.pose === 'hurt') { rz = 0.2; sy = 0.9; sx = 1.06; by = 0.08; }
       else if (S.pose === 'love') { by = 0.25 + Math.abs(Math.sin(t * 6)) * 0.25; rz = Math.sin(t * 4) * 0.12; sy = 1 + Math.sin(t * 8) * 0.05; }
       else if (S.pose === 'ko') { sy = own ? 1 : 0.7; rz = Math.sin(t * 2) * 0.03; }
+      else if (movingSide) { by = Math.abs(Math.sin(t * 11)) * 0.15; rz = -Math.sign(bvx) * 0.07; sy = 1 + Math.sin(t * 11) * 0.03; }
       else { by = Math.abs(Math.sin(t * 2.6)) * 0.08; sy = 1 + Math.sin(t * 5.2) * 0.02; } // idle: respira y se pasea
       if (own) { sy = 1 + (sy - 1) * 0.5; rz *= 0.5; } // con el dibujo real alcanza con un gesto chico
       if (S.angry && S.pose !== 'ko' && S.pose !== 'love') { sx += Math.sign(sx) * Math.sin(t * 38) * 0.012; rz += Math.sin(t * 31) * 0.02; }

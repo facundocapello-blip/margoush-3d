@@ -14,6 +14,12 @@ export function sheetPoses(assets, id, fallbackTex) {
     const s = id + '_actions_sheet';
     for (const [name, cell] of Object.entries(ACTION_CELLS)) poses[name] = { tex: s, cell };
     poses.step = { tex: s, cell: 0 };
+  } else if (id === 'facu' && has('arena_facu_idle')) {
+    poses.idle = { tex: 'arena_facu_idle' };
+    poses.step = { tex: has('arena_facu_aim') ? 'arena_facu_aim' : 'arena_facu_idle' };
+    poses.strike = { tex: has('arena_facu_reveal') ? 'arena_facu_reveal' : 'arena_facu_idle' };
+    poses.hurt = { tex: has('arena_facu_hurt') ? 'arena_facu_hurt' : 'arena_facu_idle' };
+    poses.ko = { tex: has('arena_facu_ko') ? 'arena_facu_ko' : 'arena_facu_idle' };
   } else {
     const sheet = id + '_sheet', ok = has(sheet);
     for (const [name, cell] of Object.entries(POSE_CELLS)) poses[name] = ok ? { tex: sheet, cell } : { tex: fallbackTex };

@@ -22,7 +22,9 @@
     .sheet.on { display:flex; }
     .banner { background:var(--sun); color:#3a2410; border:4px solid #3a2410; border-radius:16px; padding:6px 18px; font-size:20px; font-weight:900; transform:rotate(-2deg); box-shadow:0 5px 0 #3a2410; margin:0; }
     .panel { display:flex; align-items:center; gap:12px; max-width:420px; }
-    .panel img { height:min(32vh,240px); width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+    .panel img { height:min(32vh,240px); width:auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); transform-origin:50% 100%; animation:facu-bob 2.2s ease-in-out infinite; }
+    @keyframes facu-bob { 50% { transform:translateY(-5px) scale(1.025,.975); } }
+    .mg-name-input { width:100%; padding:12px 14px; border-radius:14px; border:3px solid var(--ink); background:#fff; color:var(--ink); font:900 18px "Nunito",system-ui,sans-serif; text-align:center; user-select:text; -webkit-user-select:text; touch-action:auto; }
     .panel p { margin:0; background:#fff; color:var(--ink); border:4px solid var(--ink); border-radius:24px; padding:12px 16px; font-size:clamp(16px,4.6vw,20px); font-weight:800; line-height:1.25; }
     .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
     button.primary { border-radius:18px; font:inherit; font-size:20px; font-weight:900; padding:12px 26px; cursor:pointer; }
@@ -34,7 +36,7 @@
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;900&display=swap">
-  <link rel="stylesheet" href="css/minigames.css?v=0c02ffd9ca">
+  <link rel="stylesheet" href="css/minigames.css?v=b0a81e2b01">
 </head>
 <body>
 <div id="top">
@@ -68,6 +70,15 @@
   </div>
 </div>
 
+<div id="name-sheet" class="mg-pause-sheet" role="dialog" aria-modal="true">
+  <form id="name-form" class="mg-pause-box">
+    <h2 id="ns-title">Tu nombre para el ranking</h2>
+    <input id="name-input" class="mg-name-input" type="text" maxlength="16" autocomplete="nickname" placeholder="Anónimo">
+    <button id="ns-save" class="primary" type="submit">Guardar</button>
+    <button id="ns-skip" class="ghost" type="button">Seguir sin nombre</button>
+  </form>
+</div>
+
 <script type="module">
 import { BOSS_LINES, interludeReward } from './js/interlude.js';
 
@@ -99,7 +110,7 @@ const TX = {
     sleep: '😴 Sueño', paci: '🍼 Chupete', pts: p => 'PUNTOS ' + p, left: s => '⏱ ' + s + 's',
     woke: '¡SE DESPERTÓ!', dropped: '¡SE CAYÓ EL CHUPETE!', asleep: '¡SIGUE DORMIDA!',
     rank: '🏆 RANKING', empty: 'Todavía no hay puntajes', place: (r, rec) => 'Puesto #' + r + (rec ? ' 👑 ¡NUEVO RÉCORD!' : ''),
-    save: 'Tocá para guardar tu nombre', askName: 'Tu nombre para el ranking:', anon: 'Anónimo',
+    save: 'Tocá para guardar tu nombre', askName: 'Tu nombre para el ranking:', anon: 'Anónimo', saveBtn: 'Guardar', skipName: 'Seguir sin nombre',
     survived: (s, p) => s + 's dormida · ' + p + ' pts',
     pauseTitle: 'Pausa', pauseResume: 'Seguir jugando', pauseSkip: 'Saltar interludio', pauseExit: 'Salir al menú'
   },
@@ -110,7 +121,7 @@ const TX = {
     sleep: '😴 Sommeil', paci: '🍼 Tétine', pts: p => 'POINTS ' + p, left: s => '⏱ ' + s + 's',
     woke: 'ELLE S’EST RÉVEILLÉE !', dropped: 'LA TÉTINE EST TOMBÉE !', asleep: 'TOUJOURS ENDORMIE !',
     rank: '🏆 CLASSEMENT', empty: 'Aucun score pour l’instant', place: (r, rec) => 'Rang #' + r + (rec ? ' 👑 NOUVEAU RECORD !' : ''),
-    save: 'Touche pour enregistrer ton nom', askName: 'Ton nom pour le classement :', anon: 'Anonyme',
+    save: 'Touche pour enregistrer ton nom', askName: 'Ton nom pour le classement :', anon: 'Anonyme', saveBtn: 'Enregistrer', skipName: 'Continuer sans nom',
     survived: (s, p) => s + 's endormie · ' + p + ' pts',
     pauseTitle: 'Pause', pauseResume: 'Continuer', pauseSkip: 'Passer l’interlude', pauseExit: 'Quitter au menu'
   }
@@ -134,10 +145,15 @@ function load(name, files) {
 }
 const ART = [];
 const has = n => ART.includes(n);
+const cheerImgs = [];
 const ready = Promise.all([
   load('bg', has('fondo') ? ['shhh_fondo.webp'] : []),
-  load('sheet', [...(has('margot_sheet') ? ['shhh_margot_sheet.webp'] : []), 'margot_sheet.webp']),
-  load('cry', has('margot_llora') ? ['shhh_margot_llora.webp'] : [])
+  load('sleepSheet', has('margot_sheet') ? ['shhh_margot_sheet.webp'] : []),
+  load('cry', ['arena_margot_scared.webp']),
+  ...Array.from({ length: 12 }, (_, i) => new Promise(res => {
+    const im = new Image(); im.onload = () => { cheerImgs[i] = im; res(); }; im.onerror = res;
+    im.src = 'assets/arena_margot_cheer_a' + i + '.webp';
+  }))
 ]);
 
 let ac;
@@ -176,6 +192,10 @@ function applyLang() {
   $('ps-resume').textContent = T().pauseResume;
   $('ps-skip').textContent = T().pauseSkip;
   $('ps-exit').textContent = T().pauseExit;
+  $('ns-title').textContent = T().askName;
+  $('name-input').placeholder = T().anon;
+  $('ns-save').textContent = T().saveBtn;
+  $('ns-skip').textContent = T().skipName;
   const B = BOSS_LINES.facu;
   $('cd-kicker').textContent = B.card.kicker[lang];
   $('cd-line').textContent = B.card.line[lang];
@@ -273,12 +293,31 @@ function drawBg() {
   g.fillStyle = 'rgba(255,190,110,.10)'; g.beginPath(); g.arc(W * 0.2, H * 0.3, W * 0.4, 0, 7); g.fill();
 }
 function drawMargot(cell, x, y, h, rot) {
-  g.save(); g.translate(x, y); g.rotate(rot);
-  const im = (cell === 2 && img.cry) ? img.cry : img.sheet;
-  if (im) {
-    if (im === img.sheet && im.width >= 700) { const c = im.width / 2; g.drawImage(im, (cell % 2) * c, Math.floor(cell / 2) * c, c, c, -h / 2, -h * 0.9, h, h); }
-    else g.drawImage(im, -h / 2, -h * 0.9, h, h);
-  } else { g.font = h * 0.8 + 'px serif'; g.textAlign = 'center'; g.fillText(cell === 2 ? '😭' : '👶', 0, 0); }
+  const now = performance.now() / 1000;
+  const breath = 1 + Math.sin(now * 2.4) * 0.03;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(2 - breath, breath);
+  if (cell === 2 && img.cry) {
+    const aw = h * (img.cry.width / img.cry.height);
+    g.drawImage(img.cry, -aw / 2, -h * 0.94, aw, h);
+  } else if (img.sleepSheet) {
+    const cols = Math.max(1, Math.round(img.sleepSheet.width / img.sleepSheet.height));
+    const fi = Math.floor(now * 6) % cols, sw = img.sleepSheet.width / cols;
+    g.drawImage(img.sleepSheet, fi * sw, 0, sw, img.sleepSheet.height, -h / 2, -h * 0.94, h, h);
+  } else {
+    const valid = cheerImgs.filter(Boolean);
+    const im = valid.length ? valid[Math.floor(now * 4) % valid.length] : null;
+    if (im) {
+      const aw = h * (im.width / im.height);
+      g.drawImage(im, -aw / 2, -h * 0.94, aw, h);
+      // Zzz suaves flotando para indicar sueño tranquilo (sin cochecito)
+      g.save();
+      g.fillStyle = '#ffe08a'; g.font = '900 ' + Math.round(h * 0.14) + 'px Nunito,system-ui';
+      const zOff = (now * 16) % 24;
+      g.globalAlpha = Math.max(0.25, 1 - zOff / 24);
+      g.fillText('Zzz', aw * 0.34, -h * 0.72 - zOff);
+      g.restore();
+    } else { g.font = h * 0.8 + 'px serif'; g.textAlign = 'center'; g.fillText(cell === 2 ? '😭' : '😴', 0, 0); }
+  }
   g.restore();
 }
 function bar(x, y, w, h, v, col, label) {
@@ -301,7 +340,8 @@ function drawBoard(x, y) {
 }
 function frame() {
   drawBg();
-  const cx = W / 2, floor = H * 0.72, mh = Math.min(H * 0.42, W * 0.8);
+  const land = W > H * 1.15;
+  const cx = W / 2, floor = land ? H * 0.78 : H * 0.72, mh = Math.min(H * (land ? 0.38 : 0.42), W * 0.72);
   if (mode === 'play' || mode === 'over' || mode === 'result') {
     const th = S.th, a = Math.abs(th);
     const sx = S.shake > 0 ? (Math.random() - 0.5) * 8 : 0;
@@ -312,19 +352,20 @@ function frame() {
     const slipV = S.slip;
     if (mode === 'play' || S.why !== 'se cayó el chupete') { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; g.fillText('🍼', cx + sx + th * mh * 0.18 + th * 30, floor - mh * (0.45 - slipV * 0.2)); }
     else { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; const dt = (performance.now() - endAt) / 1000; g.fillText('🍼', cx + 20, floor - mh * 0.25 + dt * dt * mh * 1.5); }
-    S.ev.forEach((e, i) => {
-      if (e.t < CFG.warn) { const k = 0.6 + 0.4 * Math.abs(Math.sin(e.t * 12)); g.globalAlpha = k; text('❗' + e.em, e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.34 + i * 56, Math.min(W * 0.14, 56)); text(e.dir < 0 ? '⬅' : '➡', e.dir < 0 ? W * 0.14 : W * 0.86, H * 0.34 + i * 56 + 40, 30, '#ffdd55'); g.globalAlpha = 1; }
-      else { text(e.tx + '!', W / 2, H * 0.22 + i * 50, Math.min(W * 0.12, 54), '#ff7a7a'); }
-    });
-    const bw = Math.min(W * 0.8, 380), bx = (W - bw) / 2, by = H * 0.08 + 16;
+    const bw = Math.min(W * (land ? 0.46 : 0.8), 380), bx = (W - bw) / 2, by = land ? 14 : (H * 0.08 + 16);
     const topLabel = interlude ? T().left(Math.max(0, Math.ceil(GOAL_SECS - S.t))) : T().pts(Math.round(S.score));
-    text(topLabel, W / 2, by + 24, Math.min(34, W * 0.078), interlude ? '#ffd24a' : '#fff');
-    bar(bx, by + 40, bw, 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), T().sleep);
-    bar(bx, by + 66, bw, 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', T().paci);
+    text(topLabel, W / 2, by + 22, Math.min(land ? 24 : 34, W * 0.078), interlude ? '#ffd24a' : '#fff');
+    bar(bx, by + 32, bw, land ? 16 : 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), T().sleep);
+    bar(bx, by + (land ? 52 : 58), bw, land ? 16 : 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', T().paci);
+    const noiseY = land ? Math.max(by + 98, H * 0.34) : H * 0.34;
+    S.ev.forEach((e, i) => {
+      if (e.t < CFG.warn) { const k = 0.6 + 0.4 * Math.abs(Math.sin(e.t * 12)); g.globalAlpha = k; text('❗' + e.em, e.dir < 0 ? W * 0.14 : W * 0.86, noiseY + i * 52, Math.min(W * 0.12, 48)); text(e.dir < 0 ? '⬅' : '➡', e.dir < 0 ? W * 0.14 : W * 0.86, noiseY + i * 52 + 34, 26, '#ffdd55'); g.globalAlpha = 1; }
+      else { text(e.tx + '!', e.dir < 0 ? W * 0.22 : W * 0.78, noiseY + i * 44, Math.min(W * 0.09, 42), '#ff7a7a'); }
+    });
     if (mode === 'play') {
       g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(W * 0.1, H * 0.93); g.lineTo(W * 0.9, H * 0.93); g.stroke();
       g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(W / 2 + input * W * 0.4, H * 0.93, 14, 0, 7); g.fill();
-      if (S.t < 6) text(T().drag, W / 2, H * 0.89, Math.min(22, W * 0.05), '#fff');
+      if (S.t < 6) text(T().drag, W / 2, H * (land ? 0.88 : 0.89), Math.min(land ? 18 : 22, W * 0.05), '#fff');
     }
     if (S.hit > 0) { g.fillStyle = 'rgba(255,255,255,' + S.hit * 0.35 + ')'; g.fillRect(0, 0, W, H); }
     if (mode === 'over') {
@@ -333,6 +374,19 @@ function frame() {
       text(lastScore + ' pts', W / 2, H * 0.31, Math.min(W * 0.14, 64), '#ffd23f');
       text(T().place(lastRank, lastRank === 1), W / 2, H * 0.37, Math.min(W * 0.06, 26), '#7dffb0');
       text(T().save, W / 2, H * 0.9, Math.min(W * 0.055, 24), '#fff');
+    }
+  } else if (land) {
+    // Horizontal: título y acción a la izquierda, Margot + ranking a la derecha (sin pisarse)
+    const lx = W * 0.28, rx = W * 0.72;
+    text(T().titleTop, lx, H * 0.28, Math.min(H * 0.14, 58), '#ffe08a');
+    text(T().titleSub, lx, H * 0.42, Math.min(H * 0.09, 36), '#fff');
+    if (mode === 'menu') {
+      text(T().how, lx, H * 0.56, Math.min(W * 0.022, 16), '#ffe08a');
+      if (best) text(T().best(best), lx, H * 0.67, Math.min(H * 0.055, 20), '#ffd23f');
+      const pulse = 1 + Math.sin(performance.now() / 300) * 0.04;
+      g.save(); g.translate(lx, H * 0.84); g.scale(pulse, pulse); text(T().tap, 0, 0, Math.min(H * 0.075, 28), '#7dffb0'); g.restore();
+      drawMargot(1, rx, H * 0.54, Math.min(H * 0.36, W * 0.22), Math.sin(performance.now() / 900) * 0.08);
+      drawBoard(rx, H * 0.62);
     }
   } else {
     text(T().titleTop, W / 2, H * 0.19, Math.min(W * 0.16, 78), '#ffe08a');
@@ -366,13 +420,28 @@ $('ps-skip').addEventListener('click', () => { paused = false; $('pause-sheet').
 $('ps-exit').addEventListener('click', () => { paused = false; try { window.parent.postMessage({ type: 'mg:exit' }, '*'); } catch (_) {} });
 $('lang').addEventListener('change', e => { lang = e.target.value; try { localStorage.setItem('margoush3d_lang', lang); } catch (_) {} applyLang(); });
 
+function openNameSheet() {
+  $('name-input').value = lastName || '';
+  $('name-sheet').classList.add('on');
+  setTimeout(() => $('name-input').focus(), 40);
+}
+$('name-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = ($('name-input').value || '').trim().slice(0, 16) || lastName || T().anon;
+  $('name-sheet').classList.remove('on');
+  saveScore(n);
+});
+$('ns-skip').addEventListener('click', () => {
+  $('name-sheet').classList.remove('on');
+  saveScore(lastName || T().anon);
+});
+
 function setInput(px) { input = Math.max(-1, Math.min(1, (px - W / 2) / (W * 0.4))); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume();
   if (mode === 'menu') { newGame(); setInput(e.clientX); ptr = e.pointerId; input = 0; }
   else if (mode === 'over' && performance.now() - endAt > 700) {
-    let n = (prompt(T().askName, lastName || '') || '').trim().slice(0, 16);
-    if (!n) n = lastName || T().anon; saveScore(n);
+    openNameSheet();
   } else if (mode === 'play') { ptr = e.pointerId; setInput(e.clientX); }
 });
 cv.addEventListener('pointermove', e => { if (mode === 'play' && (ptr === e.pointerId || e.pointerType === 'mouse' && e.buttons)) { e.preventDefault(); setInput(e.clientX); } });

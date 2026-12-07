@@ -5,6 +5,7 @@
 // Usa el mismo renderer, HUD, carteles, controles y sonidos que el resto del juego.
 import { fillText, translateDom } from './i18n.js';
 import { bydTextureWithMargot } from './byd_margot.js';
+import { placePops } from './pop_layout.js';
 
 export const CHASE = {
   length: 520,        // metros hasta el cargador (~25 s bien intensos)
@@ -901,14 +902,16 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       }
       for (const r of ramps) if (!r.used) { r.m.position.set(r.x, 0.06, -r.s); r.m.material.opacity = 0.72 + Math.sin(t * 10 + r.s) * 0.22; }
       for (const p of picks) if (!p.got) { place(p.m, p.x, p.y + Math.sin(t * 4 + p.s) * 0.15, -p.s); p.m.rotation.y = Math.sin(t * 3 + p.s) * 0.6; }
+      const popLay = [];
       for (let i = pops.length - 1; i >= 0; i--) {
         const q = pops[i]; q.t += dt; q.v.y += dt * 0.9;
-        const sp = proj.copy(q.v).project(cam);
-        { const hw = (q.e.offsetWidth || 120) / 2 + 8; q.e.style.left = Math.max(hw, Math.min(innerWidth - hw, (sp.x + 1) / 2 * innerWidth)) + 'px'; }
-        q.e.style.removeProperty('right'); q.e.style.top = (1 - sp.y) / 2 * innerHeight + 'px';
         q.e.style.opacity = String(Math.max(0, 1 - q.t / 1.1));
-        if (q.t > 1.1) { q.e.remove(); pops.splice(i, 1); }
+        if (q.t > 1.1) { q.e.remove(); pops.splice(i, 1); continue; }
+        const sp = proj.copy(q.v).project(cam);
+        q.e.style.removeProperty('right');
+        popLay.unshift({ o: q, el: q.e, x: (sp.x + 1) / 2 * innerWidth, y: (1 - sp.y) / 2 * innerHeight });
       }
+      if (popLay.length) placePops(popLay, dt || 1 / 60);
     }
 
     function dispose() {

@@ -38,36 +38,49 @@ export function resolveOverlaps(boxes, { gap = 4, top = 0, bottom = Infinity } =
   return boxes;
 }
 
-let hudBottom = 0, hudCheck = 0, popTop = 0;
-function topLimit() {
+let hudBottom = 0, hudCheck = 0, popTop = 0, popBottom = 9999;
+function visibleRect(e) {
+  if (!e || e.hidden || e.classList.contains('hidden')) return null;
+  const cs = getComputedStyle(e);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return null;
+  const r = e.getBoundingClientRect();
+  return r.height > 0 && r.width > 0 ? r : null;
+}
+function bounds() {
   if (--hudCheck <= 0) {
-    hudCheck = 8;
+    hudCheck = 4;
     // Lo de arriba es el HUD y, si está a la vista, la barra de vida del jefe
     let bottom = 0;
     for (const id of ['hud', 'boss-bar']) {
-      const e = document.getElementById(id);
-      if (!e || e.classList.contains('hidden')) continue;
-      const r = e.getBoundingClientRect();
-      if (r.height && r.top < innerHeight * 0.3) bottom = Math.max(bottom, r.bottom);
+      const r = visibleRect(document.getElementById(id));
+      if (r && r.top < innerHeight * 0.35) bottom = Math.max(bottom, r.bottom);
     }
     const nb = bottom ? Math.round(bottom + 6) : 8;
     // El cartel de fase se ubica justo debajo del HUD (variable CSS --hud-b)
     if (nb !== hudBottom) document.documentElement.style.setProperty('--hud-b', nb + 'px');
     hudBottom = nb;
-    // Mientras el cartel de fase está a la vista, los textos van debajo de él (no se cortan contra el cartel)
+    // Mientras haya cartel de fase, banner o título de cine a la vista, los textos van debajo de él
     popTop = nb;
-    for (const c of document.querySelectorAll('.phase-card.on')) {
-      if (c.classList.contains('hidden')) continue;
-      const r = c.getBoundingClientRect();
-      if (r.height && r.top < innerHeight * 0.45) popTop = Math.max(popTop, Math.round(r.bottom + 6));
+    for (const sel of ['.phase-card.on', '#banner', '.cine-cap.on', '#chase-hint', '#byd-coach', '#caminito-guide', '#bonus-ui .bonus-goal']) {
+      for (const c of document.querySelectorAll(sel)) {
+        const r = visibleRect(c);
+        if (r && r.top < innerHeight * 0.48) popTop = Math.max(popTop, Math.round(r.bottom + 8));
+      }
     }
+    // Límite inferior: no pisar la franja inferior de cine, carril de baile ni barra inferior de persecución
+    let limB = innerHeight - 8;
+    for (const sel of ['.cine-bar.bottom', '#arena-ui .piu', '#chase-bat']) {
+      const r = visibleRect(document.querySelector(sel));
+      if (r && r.top > innerHeight * 0.55) limB = Math.min(limB, Math.round(r.top - 8));
+    }
+    popBottom = Math.max(popTop + 40, limB);
   }
-  return popTop;
+  return { top: popTop, bottom: popBottom };
 }
 
 // list = [{ o, el, x, y }] en orden de aparición (el más viejo primero). `o` guarda el desplazamiento suave.
 export function placePops(list, dt = 1 / 60) {
-  const top = topLimit();
+  const { top, bottom } = bounds();
   if (!list.length) return;
   _boxes.length = 0;
   for (let i = 0; i < list.length; i++) {
@@ -79,7 +92,7 @@ export function placePops(list, dt = 1 / 60) {
     box.x = it.x; box.y = it.y; box.w = it.o._w; box.h = it.o._h;
     _boxes.push(box);
   }
-  resolveOverlaps(_boxes, { top, bottom: innerHeight - 8 });
+  resolveOverlaps(_boxes, { top, bottom });
   const k = Math.min(1, dt * 14);
   for (let i = 0; i < list.length; i++) {
     const it = list[i];

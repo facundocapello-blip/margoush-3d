@@ -630,7 +630,12 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       margotFx.draw(dt, t, S.margotT, 2.0, { x: S.bossX, z: CEPI_ARENA.bossZ, h: BOSS_H }, { x: CEPI_ARENA.xMax - 0.55, z: CEPI_ARENA.bossZ + 0.8 });
 
       makeLale();
-      if (LS) place(LS, LS_X, LS_Y + Math.abs(Math.sin(t * 5)) * 0.06, LS_Z);
+      if (LS) {
+        const laleCheer = assets.has('arena_lale_windup') && Math.floor(t * 2.2) % 3 === 0 ? 'arena_lale_windup' : 'arena_lale_idle';
+        setTex(LS, laleCheer);
+        place(LS, LS_X, LS_Y + Math.abs(Math.sin(t * 5)) * 0.09, LS_Z);
+        LS.rotation.z = Math.sin(t * 3.2) * 0.04;
+      }
 
       // Cepi real (corre en 6 cuadros al desplazarse por la cancha + animaciones de golpe/bloqueo/aturdido)
       const bvx = dt > 0 ? (S.bossX - (B.userData.prevX ?? S.bossX)) / dt : 0;

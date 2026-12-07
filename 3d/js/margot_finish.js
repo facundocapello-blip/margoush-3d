@@ -39,8 +39,14 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
     idleMap = tx; idleAsp = (m.w / 2) / (m.h / 2);
   }
   const gagKey = (MARGOT_GAGS[kind] || MARGOT_GAGS.papilla).asset;
-  const gagMap = assets.has(gagKey) ? assets.texture(gagKey) : idleMap;
-  const gagAsp = assets.has(gagKey) ? (assets.meta(gagKey).w / assets.meta(gagKey).h) : idleAsp;
+  const hasOwnGag = assets.has(gagKey);
+  const gagAnimFrames = [];
+  for (let i = 0; i < 12; i++) {
+    const k = gagKey + '_a' + i;
+    if (assets.has(k)) gagAnimFrames.push(k);
+  }
+  const gagMap = hasOwnGag ? assets.texture(gagKey) : idleMap;
+  const gagAsp = hasOwnGag ? (assets.meta(gagKey).w / assets.meta(gagKey).h) : idleAsp;
   const mesh = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ map: idleMap, alphaTest: 0.4, side: T.DoubleSide })));
   mesh.visible = false; root.add(mesh);
   let usingGag = false;
@@ -131,6 +137,21 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
     const active = mT > 0;
     setPose(active);
     const p = active ? 1 - mT / dur : 0; // 0 → 1
+    if (active) {
+      if (gagAnimFrames.length) {
+        const gk = gagAnimFrames[Math.floor(t * 10) % gagAnimFrames.length];
+        const tx = assets.texture(gk);
+        if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; }
+        const gm = assets.meta(gk); aspect = gm.w / gm.h;
+      } else if (!hasOwnGag) {
+        // Mientras no exista tira propia (pelota/mamadera), ciclar los 12 cuadros de alegría en vez de 1 cuadro fijo
+        const ck = cheerKey(assets, t * 1.15);
+        if (ck) { const tx = assets.texture(ck); if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; } const cm = assets.meta(ck); aspect = cm.w / cm.h; }
+      }
+      mesh.rotation.z = Math.sin(t * 11) * 0.06;
+    } else {
+      mesh.rotation.z = 0;
+    }
     if (!active) {
       mesh.visible = idleVisible;
       const ck = cheerKey(assets, t);

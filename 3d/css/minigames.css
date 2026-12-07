@@ -1,6 +1,7 @@
 /* Minijuegos con el mismo idioma visual que el juego (6/12): misma tipografía, tarjetas crema con borde tinta + aro dorado,
    botón naranja como ¡JUGAR!, píldoras oscuras con borde dorado. Se carga ÚLTIMO en cada minijuego. */
 :root { --mg-ink: #1a1433; --mg-gold: #ffd36e; --mg-panel: rgba(26, 20, 51, 0.92); --mg-brown: #8a4a00; }
+[hidden] { display: none !important; }
 body, .sheet, #cardbox, button, select { font-family: Nunito, "Trebuchet MS", system-ui, sans-serif; }
 h1, h2, .sheet h1, .sheet h2, #cardbox h2, .grade, .hud b, .pill, .brand, .who b {
   font-family: Fredoka, "Arial Rounded MT Bold", system-ui, sans-serif; font-weight: 700; }

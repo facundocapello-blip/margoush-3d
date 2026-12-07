@@ -110,10 +110,10 @@ body.has-screen #offscreen, body.chasing #offscreen { visibility: hidden; }
 #act-attack.charging .ring { background: conic-gradient(#fff calc(var(--hold, 0) * 360deg), var(--gold) 0); }
 @keyframes power-ready { 0%, 100% { box-shadow: 0 6px 14px rgba(8, 4, 20, 0.6), inset 0 3px 0 rgba(255, 255, 255, 0.28), inset 0 -6px 10px rgba(90, 10, 30, 0.45), 0 0 0 0 rgba(255, 211, 110, 0.75); } 50% { box-shadow: 0 6px 14px rgba(8, 4, 20, 0.6), inset 0 3px 0 rgba(255, 255, 255, 0.28), inset 0 -6px 10px rgba(90, 10, 30, 0.45), 0 0 0 12px rgba(255, 211, 110, 0); } }
 
-/* Celu parado: carteles arriba de los botones y barra del jefe debajo del HUD */
-body.portrait #banner { top: calc(150px + var(--safe-t)); max-width: 88vw; }
-body.portrait #boss-bar { bottom: auto; top: calc(100px + var(--safe-t)); width: 70vw; }
-body.portrait #combo { top: 24%; }
+/* Celu parado: carteles arriba de los botones y barra del jefe debajo del HUD (12 px de aire bajo .hud-center) */
+body.portrait #banner { top: calc(158px + var(--safe-t)); max-width: 88vw; }
+body.portrait #boss-bar { bottom: auto; top: calc(114px + var(--safe-t)); width: 70vw; }
+body.portrait #combo { top: 26%; }
 
 /* Barra de poder del HUD */
 #hud-power { position: relative; margin-top: 3px; min-width: 132px; width: auto; height: 18px; padding: 0 8px; border-radius: 9px; background: #0009; border: 1.5px solid rgba(255, 211, 110, 0.55); overflow: hidden; }
@@ -425,9 +425,9 @@ body.chasing #labels, body.chasing #combo, body.chasing #boss-bar { visibility: 
 #chase-bat em { font-style: normal; font-size: 22px; line-height: 1; }
 #chase-hint { position: absolute; left: 50%; top: calc(116px + var(--safe-t)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; background: rgba(161, 38, 62, 0.94); color: #fff; border: 2px solid var(--gold); border-radius: 22px; padding: 6px 14px 6px 8px; max-width: 92vw;
   font-family: Fredoka, sans-serif; font-weight: 700; font-size: clamp(14px, 4vw, 17px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); animation: banner-in 0.18s ease-out; }
-body.portrait #chase-hint { top: calc(158px + var(--safe-t)); }
+body.portrait #chase-hint { top: calc(164px + var(--safe-t)); }
 .margot-ico { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; background: #2c2350 url(../assets/margot_faces.webp) no-repeat 100% 50% / 300% 100%; border: 2px solid var(--gold); }
-body.portrait #chase-bat { bottom: auto; top: calc(110px + var(--safe-t)); }
+body.portrait #chase-bat { bottom: auto; top: calc(114px + var(--safe-t)); }
 
 
 /* ---------- Arena de BIG CHAKY (arena.js): solo fogonazo y textos que flotan (.pop) ---------- */
@@ -460,8 +460,8 @@ body.arena-on:not(.portrait) #boss-bar { top: calc(84px + var(--safe-t)); bottom
 body.bonus-on #hud-score, body.bonus-on #hud-mult { visibility: hidden; }
 /* Acostado: la carga va a la izquierda, debajo de la ficha del héroe (antes se apilaba con la barra y el objetivo en el centro) */
 body:not(.portrait) #bonus-ui .bonus-clock { top: calc(88px + var(--safe-t)); left: calc(10px + var(--safe-l)); transform: none; }
-body.portrait.bonus-on #bonus-ui .bonus-clock { top: calc(158px + var(--safe-t)); }
-body.portrait.bonus-on #bonus-ui .bonus-goal { top: calc(234px + var(--safe-t)); }
+body.portrait.bonus-on #bonus-ui .bonus-clock { top: calc(172px + var(--safe-t)); }
+body.portrait.bonus-on #bonus-ui .bonus-goal { top: calc(248px + var(--safe-t)); }
 body.bonus-on:not(.portrait) #boss-bar { top: calc(92px + var(--safe-t)); bottom: auto; }
 
 /* ---------- Idioma (i18n.js) ---------- */
@@ -775,10 +775,14 @@ body.caminito-platform #chase-help { display: none; }
 #chase-tip span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; padding: 10px 14px; border-radius: 16px; background: rgba(16, 10, 30, 0.72); color: #fff; font: 900 14px / 1.2 Nunito, sans-serif; text-align: center; }
 #chase-tip b { font: 700 24px Fredoka, sans-serif; color: var(--gold); }
 #chase-tip.out { opacity: 0; }
-#byd-coach { position: absolute; top: calc(72px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(86vw, 380px); margin: 0; padding: 6px 14px; border: 2px solid var(--gold); border-radius: 16px; background: #201437ed; color: #fff; font: 900 14px/1.25 Nunito, sans-serif; text-align: center; }
-body.portrait #byd-coach { top: calc(151px + var(--safe-t)); }
+#byd-coach { position: absolute; top: calc(76px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(86vw, 380px); margin: 0; padding: 6px 14px; border: 2px solid var(--gold); border-radius: 16px; background: #201437ed; color: #fff; font: 900 14px/1.25 Nunito, sans-serif; text-align: center; }
+body.portrait #byd-coach { top: calc(162px + var(--safe-t)); }
+/* Mientras hay un banner activo, los avisos secundarios de persecución ceden el paso para evitar solapamiento */
+body:has(#banner:not(.hidden)) #chase-tip,
+body:has(#banner:not(.hidden)) #byd-coach,
+body:has(#banner:not(.hidden)) #chase-hint { opacity: 0; visibility: hidden; }
 @media (orientation: landscape) and (max-height: 500px) {
-  #chase-tip { top: calc(54px + var(--safe-t)); bottom: auto; gap: 6px; }
+  #chase-tip { top: auto; bottom: calc(60px + var(--safe-b)); gap: 6px; }
   #chase-tip span { flex-direction: row; min-width: 0; padding: 4px 9px; font-size: 12px; }
   #chase-tip b { font-size: 17px; }
 }
@@ -1080,11 +1084,17 @@ body.chaky-dance #arena-ui .margot-btn { right: auto; left: 50%; bottom: calc(va
 body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scale(.95); }
 @keyframes pulse-center { to { transform: translateX(-50%) scale(1.08); } }
 @media (orientation: landscape) {
-  #arena-ui .cepi-tell { top: calc(118px + var(--safe-t)); padding: 6px 16px; font-size: 16px; }
+  #arena-ui .cepi-tell { top: calc(138px + var(--safe-t)); padding: 6px 16px; font-size: 16px; }
   #arena-ui .cepi-btns { bottom: calc(12px + var(--safe-b)); max-width: 440px; }
   #arena-ui .cepi-btns button { min-height: 54px; font-size: 20px; border-radius: 16px; }
-  #arena-ui .pinky-margot-cue { top: calc(118px + var(--safe-t)); padding: 5px 12px 5px 7px; font-size: 14px; }
+  #arena-ui .pinky-margot-cue { top: calc(138px + var(--safe-t)); padding: 5px 12px 5px 7px; font-size: 14px; }
+  body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .cepi-tell,
+  body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .pinky-margot-cue { top: calc(160px + var(--safe-t)); }
   #arena-ui .margot-btn { padding: 7px 16px 7px 8px; font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body:not(.chaky-dance) #arena-ui .margot-btn { right: auto; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); transform-origin: 50% 50%; animation-name: pulse-center; }
+  body:not(.chaky-dance) #arena-ui .margot-btn:active { transform: translateX(-50%) scale(.95); }
 }
 /* Pantalla de victoria — arte de Grupo E cuando exista */
 .host.victory img { max-height: 240px; width: auto; object-fit: contain; filter: drop-shadow(0 10px 18px #0006); }
@@ -1474,5 +1484,5 @@ body:not(.chasing) #chase-help { display: none; }
 #chase-ui[data-theme="caminito"] #chase-bat b { width: min(144px, 38vw); height: 7px; border: 1px solid #fff5e1a0; }
 #chase-ui[data-theme="caminito"] #chase-bat s,
 #chase-ui[data-theme="caminito"] #chase-bat em { font-size: 16px; }
-body.portrait #caminito-guide { top: calc(100px + var(--safe-t)); }
-body.portrait #chase-ui[data-theme="caminito"] #chase-bat { bottom: auto; top: calc(70px + var(--safe-t)); }
+body.portrait #caminito-guide { top: calc(156px + var(--safe-t)); }
+body.portrait #chase-ui[data-theme="caminito"] #chase-bat { bottom: auto; top: calc(114px + var(--safe-t)); }

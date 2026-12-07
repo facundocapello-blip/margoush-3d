@@ -36,8 +36,15 @@ export function createStory(ctx) {
   cage.add(base, bars);
   cage.position.set(cageX, 0, -1.6);
   scene.add(cage);
-  // En la jaula Margot está sentada sin cochecito (sin cambios bruscos de cochecito al subir los barrotes)
-  const margot = new SpriteActor(scene, assets, { poses: { awake: { tex: 'margot_sheet', cell: 3 }, happy: { tex: 'margot_sheet', cell: 3 } }, heightM: 1.7, shadow: 0.5 });
+  // En la jaula Margot está sin cochecito y animada con sus 12 cuadros de alegría
+  const margotPoses = { awake: { tex: 'margot_sheet', cell: 3 }, happy: { tex: 'margot_sheet', cell: 3 } };
+  let cheerFrames = 0;
+  for (let i = 0; i < 12; i++) {
+    const k = 'arena_margot_cheer_a' + i;
+    if (assets.has?.(k)) { margotPoses['cheer' + i] = { tex: k }; cheerFrames++; }
+  }
+  const margot = new SpriteActor(scene, assets, { poses: margotPoses, heightM: 1.7, shadow: 0.5 });
+  if (cheerFrames > 0) margot.setPose('cheer0');
   margot.position.set(cageX, 0.25, -1.6);
   margot.setFacing(-1);
   margot.update(0, 0);
@@ -94,7 +101,12 @@ export function createStory(ctx) {
         game.banner('🎉 ¡MARGOT ESTÁ A SALVO!', '¡Un aplauso para ' + r.heroName + '!', 3.6);
         ctx.audio?.sfx('clear');
       }
-      margot.setPose(t > RESCUE.bars + 0.3 ? 'happy' : 'awake');
+      if (cheerFrames > 0) {
+        const fps = t > RESCUE.bars + 0.3 ? 12 : 6;
+        margot.setPose('cheer' + (Math.floor(t * fps) % cheerFrames));
+      } else {
+        margot.setPose(t > RESCUE.bars + 0.3 ? 'happy' : 'awake');
+      }
       if (r.picked && ha.poses.carry) {
         margot.position.set(cageX, -20, -1.6); // ya está en brazos en el dibujo del rescate
       } else if (r.picked) {

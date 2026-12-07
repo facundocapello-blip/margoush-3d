@@ -9,6 +9,7 @@
 import { fillText, tr } from './i18n.js';
 import { bydCanvasWithMargot } from './byd_margot.js';
 import { createShake, flashAlpha } from './feedback.js';
+import { placePops } from './pop_layout.js';
 
 export const BONUS = {
   charge: 16,          // s que tarda en cargarse del todo si nadie lo molesta
@@ -452,16 +453,16 @@ export function createBonus({ game, input, audio, assets, renderer, updateHud, p
         const mb = S.wrecked ? Math.abs(Math.sin(t * 7)) * 0.28 : Math.abs(Math.sin(t * 3.2)) * 0.06;
         margotM.position.set(margotX, mb, CAR_Z + 0.85);
       }
-      // Textos que flotan
+      // Textos que flotan (sin pisar HUD ni banner)
+      const popLay = [];
       for (let i = pops.length - 1; i >= 0; i--) {
         const q = pops[i]; q.t += dt; q.v.y += dt * 0.9; q.v.x += q.vx * dt;
-        const sp = scratch.copy(q.v).project(cam);
-        const half = Math.min(innerWidth / 2, q.w / 2 + 8);
-        q.e.style.left = Math.max(half, Math.min(innerWidth - half, (sp.x + 1) / 2 * innerWidth)) + 'px';
-        q.e.style.top = (1 - sp.y) / 2 * innerHeight + 'px';
         q.e.style.opacity = String(Math.max(0, Math.min(1, (q.life - q.t) / 0.3)));
-        if (q.t > q.life) { q.e.remove(); pops.splice(i, 1); }
+        if (q.t > q.life) { q.e.remove(); pops.splice(i, 1); continue; }
+        const sp = scratch.copy(q.v).project(cam);
+        popLay.unshift({ o: q, el: q.e, x: (sp.x + 1) / 2 * innerWidth, y: (1 - sp.y) / 2 * innerHeight });
       }
+      if (popLay.length) placePops(popLay, dt || 1 / 60);
     }
 
     let disposed = false;

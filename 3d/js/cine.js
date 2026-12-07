@@ -114,12 +114,22 @@ export function createCine(ctx) {
   // Mover un actor hacia x con pose de caminar/correr; devuelve true al llegar
   function walk(a, x, speed, dt, pose = 'walk') {
     const d = x - a.position.x;
-    if (Math.abs(d) < 0.05) { a.setPose(a.poses.idle ? 'idle' : 'step'); a.update(dt, 0); return true; }
+    if (Math.abs(d) < 0.05) { a.lift = 0; a.setPose(a.poses.idle ? 'idle' : 'step'); a.update(dt, 0); return true; }
     a.setFacing(Math.sign(d));
-    a.setPose(a.poses[pose] ? pose : 'step');
+    if (a.poses[pose]) {
+      a.setPose(pose);
+    } else {
+      const stepPhase = Math.floor(performance.now() / 160) % 2;
+      a.setPose(stepPhase && a.poses.step ? 'step' : (a.poses.idle ? 'idle' : 'step'));
+      a.lift = Math.abs(Math.sin(performance.now() * 0.015)) * 0.14;
+    }
     a.position.x += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
     a.update(dt, speed);
     return false;
+  }
+  function breathe(a, t, phase = 0) {
+    a.stretch = Math.sin(t * 3.2 + phase) * 0.028;
+    a.update(0, 0);
   }
 
   // Línea de tiempo: eventos que pasan una sola vez + update de cada cuadro
@@ -186,6 +196,7 @@ export function createCine(ctx) {
       // la familia
       stroller.lift = phase === 'family' ? Math.abs(Math.sin(t * 5)) * 0.05 : 0;
       if (!grabbed) stroller.update(dt, 0);
+      partner.stretch = Math.sin(t * 3.1 + 1.2) * 0.028;
       partner.update(dt, 0);
       // BIG CHAKY y la banda entran caminando
       if (t > 4.0 && phase !== 'grab') walk(chaky, X + 6.6, 4.2, dt);
@@ -222,7 +233,7 @@ export function createCine(ctx) {
           if (t > 14.6) heroRun = true;
         }
       }
-      if (heroRun) { H.setFacing(1); H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 4 * dt; H.update(dt, 4); } else H.update(dt, 0);
+      if (heroRun) { H.stretch = 0; H.setFacing(1); H.setPose(H.poses.run ? 'run' : 'walk'); H.position.x += 4 * dt; H.update(dt, 4); } else { H.stretch = Math.sin(t * 3.2) * 0.028; H.update(dt, 0); }
     };
     const dispose = () => { ctx.world?.setIntroMode?.(false); game.pickups?.setTrailVisible?.(true); partner.dispose(); stroller.dispose(); chaky.dispose(); crew.forEach(c => c.a.dispose()); };
     return timeline(ev, 19.2, frame, dispose, 'intro');
@@ -443,6 +454,7 @@ export function createCine(ctx) {
       } else {
         stroller.update(dt, 0);
       }
+      H.stretch = Math.sin(t * 3.2) * 0.025;
       H.update(dt, 0);
     };
     const dispose = () => { lale.dispose(); stroller.dispose(); pinky.dispose(); };
@@ -471,6 +483,7 @@ export function createCine(ctx) {
       walk(pinky, X + 2.2, 5.5, dt);
       stroller.lift = Math.abs(Math.sin(t * 10)) * 0.1;
       stroller.update(dt, 0);
+      H.stretch = Math.sin(t * 3.2) * 0.025;
       H.update(dt, 0);
     };
     const dispose = () => { pinky.dispose(); stroller.dispose(); };
@@ -513,10 +526,12 @@ export function createCine(ctx) {
         stroller.lift = Math.abs(Math.sin(t * 14)) * 0.08;
         stroller.update(dt, 0);
       } else {
+        facu.stretch = Math.sin(t * 3.4) * 0.03;
         facu.update(dt, 0);
         stroller.lift = Math.abs(Math.sin(t * 7)) * 0.05;
         stroller.update(dt, 0);
       }
+      H.stretch = Math.sin(t * 3.2) * 0.025;
       H.update(dt, 0);
     };
     const dispose = () => { pinky.dispose(); stroller.dispose(); facu.dispose(); };

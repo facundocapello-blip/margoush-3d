@@ -748,7 +748,14 @@ export const DICHOS = {
   'Bueno… eso no fue suavecito.': "Bon… ça, c'était pas tout doux.",
   'Pinky nunca pensó solo… ¡Los espero en mi galería HENRIS, con Margot!': "Pinky n'a jamais pensé tout seul… Je vous attends dans ma galerie HENRIS, avec Margot !",
   '¡Bueno… ya que estamos, me sumo a la foto!': "Bon… tant qu'on y est, je me joins à la photo !",
-  '¡Perdón, perdón! ¡Les debía una foto!': 'Pardon, pardon ! Je vous devais une photo !'
+  '¡Perdón, perdón! ¡Les debía una foto!': 'Pardon, pardon ! Je vous devais une photo !',
+  'Tocá cada juguete cuando llegue al aro': 'Appuie quand chaque jouet atteint le cercle',
+  '{n} vidas extra': '{n} vies supplémentaires',
+  'Cuentas · Pinky': 'Comptes · Pinky',
+  'Crayones en París': 'Crayons à Paris',
+  'Dibujo · París': 'Dessin · Paris',
+  'Shhh… Margot duerme': 'Chut… Margot dort',
+  'Equilibrio · HENRIS': 'Équilibre · HENRIS'
 };
 
 // Plantillas ({x}, {n}) armadas una sola vez
