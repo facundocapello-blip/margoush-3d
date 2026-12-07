@@ -70,7 +70,7 @@
     #pop.on { animation:pop 1s ease-out; } @keyframes pop { 0% { opacity:0; transform:scale(.6); } 20% { opacity:1; transform:scale(1.15); } 80% { opacity:1; } 100% { opacity:0; transform:translateY(-24px); } }
 
     /* Banner automático de cambio de ronda (sin botón) */
-    #round-banner { position:fixed; left:50%; top:46%; transform:translate(-50%,-50%) scale(.8); z-index:12; width:min(90vw, 380px); padding:16px 20px; border-radius:22px; text-align:center; background:linear-gradient(#fff4d6,#ffd978); color:var(--ink); border:5px solid var(--ink); box-shadow:0 12px 26px rgba(0,0,0,.55), 0 0 0 4px var(--gold); opacity:0; pointer-events:none; transition:opacity .2s, transform .22s; }
+    #round-banner { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.8); z-index:25; width:min(90vw, 380px); padding:16px 20px; border-radius:22px; text-align:center; background:linear-gradient(#fff4d6,#ffd978); color:var(--ink); border:5px solid var(--ink); box-shadow:0 12px 26px rgba(0,0,0,.55), 0 0 0 4px var(--gold); opacity:0; pointer-events:none; transition:opacity .2s, transform .22s; }
     #round-banner.on { opacity:1; transform:translate(-50%,-50%) scale(1); }
     #round-banner b { display:block; font-size:clamp(20px,6vw,26px); line-height:1.1; }
     #round-banner span { display:block; margin-top:4px; font-size:clamp(14px,4vw,17px); font-weight:800; color:#6b3b00; }
@@ -108,7 +108,7 @@
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;900&display=swap">
-  <link rel="stylesheet" href="css/minigames.css?v=57a778768b">
+  <link rel="stylesheet" href="css/minigames.css?v=0c02ffd9ca">
 </head>
 <body>
 <div id="stage">
@@ -399,6 +399,7 @@ function checkEnd() {
     if (ri === rounds.length - 1) { win(); return; }
     state = 'next';
     hideHint();
+    $('pop').classList.remove('on');
     $('rb-title').textContent = T().nextTitle(ri + 1);
     $('rb-sub').textContent = T().nextSub(ri + 2, rounds[ri + 1].goal);
     $('round-banner').classList.add('on');
