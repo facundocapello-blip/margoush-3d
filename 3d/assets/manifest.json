@@ -2099,5 +2099,13 @@
     "frames": 1,
     "cols": 1,
     "rows": 1
+  },
+  "shhh_margot_sheet": {
+    "file": "shhh_margot_sheet.webp",
+    "w": 1548,
+    "h": 400,
+    "frames": 6,
+    "cols": 6,
+    "rows": 1
   }
 }

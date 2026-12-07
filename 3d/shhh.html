@@ -143,7 +143,7 @@ const img = {};
 function load(name, files) {
   return new Promise(res => { let i = 0; const next = () => { if (i >= files.length) return res(); const im = new Image(); im.onload = () => { img[name] = im; res(); }; im.onerror = next; im.src = 'assets/' + files[i++]; }; next(); });
 }
-const ART = [];
+const ART = ['margot_sheet'];
 const has = n => ART.includes(n);
 const cheerImgs = [];
 const ready = Promise.all([
@@ -300,9 +300,15 @@ function drawMargot(cell, x, y, h, rot) {
     const aw = h * (img.cry.width / img.cry.height);
     g.drawImage(img.cry, -aw / 2, -h * 0.94, aw, h);
   } else if (img.sleepSheet) {
-    const cols = Math.max(1, Math.round(img.sleepSheet.width / img.sleepSheet.height));
-    const fi = Math.floor(now * 6) % cols, sw = img.sleepSheet.width / cols;
-    g.drawImage(img.sleepSheet, fi * sw, 0, sw, img.sleepSheet.height, -h / 2, -h * 0.94, h, h);
+    const cols = 6, sw = img.sleepSheet.width / cols, sh = img.sleepSheet.height;
+    const fi = Math.floor(now * 4) % cols, aw = h * (sw / sh);
+    g.drawImage(img.sleepSheet, fi * sw, 0, sw, sh, -aw / 2, -h * 0.94, aw, h);
+    g.save();
+    g.fillStyle = '#ffe08a'; g.font = '900 ' + Math.round(h * 0.14) + 'px Nunito,system-ui';
+    const zOff = (now * 16) % 24;
+    g.globalAlpha = Math.max(0.25, 1 - zOff / 24);
+    g.fillText('Zzz', aw * 0.36, -h * 0.72 - zOff);
+    g.restore();
   } else {
     const valid = cheerImgs.filter(Boolean);
     const im = valid.length ? valid[Math.floor(now * 4) % valid.length] : null;
@@ -326,8 +332,8 @@ function bar(x, y, w, h, v, col, label) {
   g.strokeStyle = 'rgba(255,255,255,.5)'; g.strokeRect(x, y, w, h);
   g.fillStyle = '#fff'; g.font = '600 ' + Math.round(h * 0.75) + 'px system-ui'; g.textAlign = 'left'; g.fillText(label, x + 6, y + h * 0.78);
 }
-function text(t, x, y, size, col = '#fff', align = 'center') {
-  g.font = '800 ' + size + 'px system-ui'; g.textAlign = align; g.lineWidth = size / 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y);
+function text(t, x, y, size, col = '#fff', align = 'center', maxW = W * 0.92) {
+  g.font = '800 ' + size + 'px system-ui'; g.textAlign = align; g.lineWidth = size / 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(t, x, y, maxW); g.fillStyle = col; g.fillText(t, x, y, maxW);
 }
 function drawBoard(x, y) {
   const rows = board.slice(0, 5), sz = Math.max(14, Math.min(22, W * 0.045));

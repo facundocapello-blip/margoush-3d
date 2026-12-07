@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-07 · Integración tira Gemini 5/5 (`shhh_margot_sheet.webp` — Margot durmiendo sin cochecito)
+- **Arte (`3d/assets/shhh_margot_sheet.webp`, `3d/assets/manifest.json`):** tira `6×1` (`1548×400`, 84 KB) extraída del video Gemini de Margot durmiendo con chupete rosa y sin cochecito, sin halo verde; peso total `3d/assets/`: `10.71 MB < 12.0 MB`.
+- **Código (`3d/shhh.html`):** activado `'margot_sheet'` en `ART`, dibujo con relación de aspecto exacta (`aw = h * (sw / sh)`) y `Zzz` flotantes.
+- QA: `node tools/stamp_versions.mjs`, `npm test` **218/219** (0 fallos, 1 skipped), capturas y verificación de carga en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) con 0 errores JS. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `206d2a2`).
+
 ## 2026-12-07 · Integración tiras Gemini 3 y 4 (`arena_margot_bottle_a0..5` + `arena_margot_crayons_a0..5`)
 - **Arte (`3d/assets/arena_margot_bottle_a0..5.webp`, `3d/assets/arena_margot_crayons_a0..5.webp`, `3d/assets/manifest.json`):** 6 cuadros WebP limpios y alineados (`345×400` c/u) para Margot con mamadera (~118 KB) y Margot dibujando con crayones (~134 KB); peso total `3d/assets/`: `10.63 MB < 12.0 MB`. Verificados visualmente sobre fondo oscuro sin halo verde.
 - **Código (`3d/crayones.html`, `3d/js/margot_finish.js`):** `arena_margot_bottle_a0..5` activo en el remate contra Lale; `arena_margot_crayons_a0..5` activo en el remate contra Facu y en vivo mientras el jugador dibuja en `crayones.html`.
