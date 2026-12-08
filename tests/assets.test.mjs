@@ -78,6 +78,20 @@ test('isSnapPose covers all frame-by-frame animated strips in manifest (no doubl
   assert.deepEqual(missed, [], `strip frames missing from isSnapPose: ${missed.join(', ')}`);
 });
 
+test('all 5 bosses main arena poses are HD (>= 512px tall) and all 5 Margot finishers have 6-frame strips', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const bossIdles = ['arena_chaky_dance_idle', 'arena_cepi_idle', 'arena_lale_idle', 'arena_pinky_idle', 'arena_facu_idle'];
+  for (const k of bossIdles) {
+    assert.ok(m[k] && m[k].h >= 512, `boss pose ${k} below HD 512px: ${m[k]?.h}`);
+  }
+  const gags = ['arena_margot_ball', 'arena_margot_bottle', 'arena_margot_crayons', 'arena_margot_papilla', 'arena_margot_pacifier'];
+  for (const g of gags) {
+    for (let i = 0; i < 6; i++) {
+      assert.ok(m[`${g}_a${i}`], `missing Margot finisher frame ${g}_a${i}`);
+    }
+  }
+});
+
 test('run strips are clean, feet aligned and head sizes recorded', async (t) => {
   const { spawnSync } = await import('node:child_process');
   const script = fileURLToPath(new URL('./check_sprites.py', import.meta.url));

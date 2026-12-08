@@ -2,6 +2,13 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-08 · ¡Fase 2 completa! Facu HD (9 poses 768 px) + Festejo animado de victoria Douge y Marine (4 cuadros c/u) + blindaje en tests
+- **Facu HD (`3d/assets/arena_facu_{idle,reveal,aim,throw,paint,windup,hurt,love,ko}.webp`, `3d/assets/manifest.json`):** 9 poses regeneradas en Google Flow con `Nano Banana 2.1` (0 puntos!) y recortadas sin halo verde (preservando la gota de pintura verde en la paleta), subiendo de `236–295 px` a **`768 px` de alto** (`600 px` en `ko`, ~382 KB total) para igualar la nitidez de Chaky, Cepi, Lale y Pinky en iPhone 15 Pro Max.
+- **Victoria animada (`3d/assets/arena_douge_victory_sheet.webp`, `3d/assets/arena_marine_victory_sheet.webp`, `3d/js/ui.js`, `3d/css/game.css`):** tiras `4×1` (`1440×420`, ~64 KB c/u, generadas en Flow a 0 puntos, sin halo ni huecos verdes) conectadas a `.victory-sprite` en `screen-result` para que el héroe ganador salte y festeje con 4 cuadros reales (respaldo estático y `prefers-reduced-motion` preservados).
+- **Blindaje anti-regresión (`tests/assets.test.mjs`):** nuevo test que exige los 5 jefes en HD (`h >= 512 px`) y los 5 remates de Margot con sus 6 cuadros (`_a0..5`).
+- QA: `node --check 3d/js/ui.js`, `node tools/stamp_versions.mjs`, `npm test` **220/221** (0 fallos, 1 skipped), revisión visual de hojas de contacto sobre fondo oscuro y `overlap_audit.e2e.mjs` en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) con 0 errores JS. Saldo intacto en Google Flow: **43 puntos**. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `2cccb8d`).
+
 ## 2026-12-08 · Fondo Pixar nocturno `shhh_fondo.webp` integrado en `Shhh… Margot duerme` (0 pts en Google Flow)
 - **Arte (`3d/assets/shhh_fondo.webp`, `3d/assets/manifest.json`):** generado con `Nano Banana 2.1` en Google Flow (0 puntos; saldo intacto: 43 puntos), optimizado a `1280×720` WebP (**95 KB**).
 - **Código (`3d/shhh.html`):** activado `'fondo'` en `ART`, reemplazando el fondo procedural por la habitación/galería parisina nocturna Pixar 3D.

@@ -1096,8 +1096,18 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
   body:not(.chaky-dance) #arena-ui .margot-btn { right: auto; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); transform-origin: 50% 50%; animation-name: pulse-center; }
   body:not(.chaky-dance) #arena-ui .margot-btn:active { transform: translateX(-50%) scale(.95); }
 }
-/* Pantalla de victoria — arte de Grupo E cuando exista */
+/* Pantalla de victoria — tira animada de 4 cuadros (o arte estático de respaldo) */
 .host.victory img { max-height: 240px; width: auto; object-fit: contain; filter: drop-shadow(0 10px 18px #0006); }
+.victory-sprite { height: min(44vh, 270px); aspect-ratio: 360 / 420; background-size: 400% 100%; background-repeat: no-repeat; background-position: 0% 0; filter: drop-shadow(0 10px 18px #0008); animation: victory-hop 0.92s steps(1) infinite; }
+@keyframes victory-hop {
+  0% { background-position: 0% 0; }
+  25% { background-position: 33.333% 0; }
+  50% { background-position: 66.667% 0; }
+  75% { background-position: 100% 0; }
+}
+@media (max-width: 640px) { .victory-sprite { height: 21vh; } }
+@media (max-height: 460px) { .victory-sprite { height: 60vh; } }
+@media (prefers-reduced-motion: reduce) { .victory-sprite { animation: none; background-position: 66.667% 0; } }
 /* Modo diagnóstico (?debug=1): cajita compacta abajo a la izquierda, sin tapar el HUD */
 #debug-hud {
   position: fixed; bottom: calc(8px + var(--safe-b)); left: calc(8px + var(--safe-l)); z-index: 9999;

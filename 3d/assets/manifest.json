@@ -1267,80 +1267,89 @@
   },
   "arena_facu_idle": {
     "file": "arena_facu_idle.webp",
-    "w": 155,
-    "h": 295,
-    "frames": 1,
-    "cols": 1,
-    "rows": 1
-  },
-  "arena_facu_reveal": {
-    "file": "arena_facu_reveal.webp",
-    "w": 198,
-    "h": 295,
-    "frames": 1,
-    "cols": 1,
-    "rows": 1
-  },
-  "arena_facu_aim": {
-    "file": "arena_facu_aim.webp",
-    "w": 167,
-    "h": 291,
+    "w": 410,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
+    "v": "f91b8deb"
+  },
+  "arena_facu_reveal": {
+    "file": "arena_facu_reveal.webp",
+    "w": 556,
+    "h": 768,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1,
+    "v": "32d94cb2"
+  },
+  "arena_facu_aim": {
+    "file": "arena_facu_aim.webp",
+    "w": 343,
+    "h": 768,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1,
+    "v": "c5843037",
     "hk": 0.99
   },
   "arena_facu_throw": {
     "file": "arena_facu_throw.webp",
-    "w": 163,
-    "h": 281,
+    "w": 571,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
-    "hk": 0.95
+    "v": "d9dceb56",
+    "hk": 0.96
   },
   "arena_facu_paint": {
     "file": "arena_facu_paint.webp",
-    "w": 174,
-    "h": 289,
+    "w": 577,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
+    "v": "af81f09f",
     "hk": 0.98
   },
   "arena_facu_windup": {
     "file": "arena_facu_windup.webp",
-    "w": 133,
-    "h": 290,
+    "w": 428,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
-    "hk": 1.12
+    "v": "ac7264cf",
+    "hk": 1.04
   },
   "arena_facu_hurt": {
     "file": "arena_facu_hurt.webp",
-    "w": 186,
-    "h": 256,
+    "w": 480,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
-    "hk": 0.92
+    "v": "05e94208",
+    "hk": 0.95
   },
   "arena_facu_love": {
     "file": "arena_facu_love.webp",
-    "w": 102,
-    "h": 295,
-    "frames": 1,
-    "cols": 1,
-    "rows": 1
-  },
-  "arena_facu_ko": {
-    "file": "arena_facu_ko.webp",
-    "w": 163,
-    "h": 236,
+    "w": 271,
+    "h": 768,
     "frames": 1,
     "cols": 1,
     "rows": 1,
+    "v": "881be8a8"
+  },
+  "arena_facu_ko": {
+    "file": "arena_facu_ko.webp",
+    "w": 496,
+    "h": 600,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1,
+    "v": "c218772b",
     "hk": 0.78
   },
   "arena_douge_back_power": {
@@ -2211,5 +2220,23 @@
     "frames": 1,
     "cols": 1,
     "rows": 1
+  },
+  "arena_douge_victory_sheet": {
+    "file": "arena_douge_victory_sheet.webp",
+    "w": 1440,
+    "h": 420,
+    "frames": 4,
+    "cols": 4,
+    "rows": 1,
+    "v": "59bb0454"
+  },
+  "arena_marine_victory_sheet": {
+    "file": "arena_marine_victory_sheet.webp",
+    "w": 1440,
+    "h": 420,
+    "frames": 4,
+    "cols": 4,
+    "rows": 1,
+    "v": "e0ab1be2"
   }
 }

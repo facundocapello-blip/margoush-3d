@@ -50,6 +50,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     const cepiWindup = cepiHd && assets.exists?.('arena_cepi_windup');
     const cepiSheet = !cepiHd && assets.has?.('cepi_sheet');
     const winKey = 'arena_' + (heroId === 'marine' ? 'marine' : 'douge') + '_victory';
+    const winSheetKey = winKey + '_sheet';
+    const hasWinSheet = !!assets.exists?.(winSheetKey);
     let cepiSpriteEl = null;
     if (!result.won && cepiHd) {
       cepiSpriteEl = el('div', { class: 'cepi-sprite cepi-hd', role: 'img', 'aria-label': 'Cepi, enojado', style: `background-image:url("${assets.url('arena_cepi_smash')}")` });
@@ -64,9 +66,11 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       }
     }
     const host = result.won
-      ? (assets.exists?.(winKey)
-        ? el('div', { class: 'host victory' }, [el('img', { src: assets.url(winKey), alt: 'Victoria' })])
-        : null)
+      ? (hasWinSheet
+        ? el('div', { class: 'host victory' }, [el('div', { class: 'victory-sprite', role: 'img', 'aria-label': 'Victoria', style: `background-image:url("${assets.url(winSheetKey)}")` })])
+        : (assets.exists?.(winKey)
+          ? el('div', { class: 'host victory' }, [el('img', { src: assets.url(winKey), alt: 'Victoria' })])
+          : null))
       : el('div', { id: 'cepi', class: 'host cepi' + (cepiHd || cepiSheet ? '' : ' no-sheet') }, [
         cepiSpriteEl
           || (cepiSheet
