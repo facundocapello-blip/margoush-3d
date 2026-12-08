@@ -2107,5 +2107,101 @@
     "frames": 6,
     "cols": 6,
     "rows": 1
+  },
+  "arena_margot_papilla_a0": {
+    "file": "arena_margot_papilla_a0.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_papilla_a1": {
+    "file": "arena_margot_papilla_a1.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_papilla_a2": {
+    "file": "arena_margot_papilla_a2.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_papilla_a3": {
+    "file": "arena_margot_papilla_a3.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_papilla_a4": {
+    "file": "arena_margot_papilla_a4.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_papilla_a5": {
+    "file": "arena_margot_papilla_a5.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a0": {
+    "file": "arena_margot_pacifier_a0.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a1": {
+    "file": "arena_margot_pacifier_a1.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a2": {
+    "file": "arena_margot_pacifier_a2.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a3": {
+    "file": "arena_margot_pacifier_a3.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a4": {
+    "file": "arena_margot_pacifier_a4.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
+  "arena_margot_pacifier_a5": {
+    "file": "arena_margot_pacifier_a5.webp",
+    "w": 345,
+    "h": 400,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
   }
 }

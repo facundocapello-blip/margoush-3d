@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-08 · ¡5/5 remates de Margot animados! (`arena_margot_papilla_a0..5` + `arena_margot_pacifier_a0..5` vía Google Flow)
+- **Arte (`3d/assets/arena_margot_papilla_a0..5.webp`, `3d/assets/arena_margot_pacifier_a0..5.webp`, `3d/assets/manifest.json`):** generados en Google Flow (`Omni 1.2 Flash · 360p · 4 s · x1`, 4 puntos c/u; saldo restante: 43 puntos), recortados a 6 cuadros WebP `345×400` limpios y alineados sobre fondo oscuro sin halo verde ni cochecito (~58 KB para `papilla` y ~96 KB para `pacifier`).
+- **Cobertura total de remates (`3d/js/margot_finish.js`):** los 5 remates de Margot (`chupete`, `pelota`, `mamadera`, `papilla`, `crayons`) ahora reproducen tiras reales de 6 cuadros sincronizadas con el gag, sin ghosting (`isSnapPose` validado por test automático).
+- QA: `node tools/stamp_versions.mjs`, `npm test` **219/220** (0 fallos, 1 skipped), verificación visual de hojas de contacto sobre fondo oscuro y `overlap_audit.e2e.mjs` en Chromium escritorio (`1280×720`) y móvil emulado (`430×932` táctil) con 0 errores JS. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `0b31c7a`).
+
 ## 2026-12-08 · Fase 0 + Fase 1: tope 25 MB, cero ghosting en animaciones, personajes estáticos animados y pack GPT/Gemini Fase 2
 - **Presupuesto de assets (`tests/assets.test.mjs`, `3d/js/assets.js`):** tope total subido de `12.0 MB` a `25.0 MB` para habilitar sprites HD (`512–768 px`) y tiras animadas; agregado chequeo independiente de carga inicial (`< 5.5 MB`, actual `~4.53 MB`) y sumado `shhh_` a `DEFERRED` para no precargar sprites del minijuego en el arranque de campaña.
 - **Motor de animación sin fantasmas (`3d/js/poses.js`, `3d/js/sprites.js`, `tests/assets.test.mjs`):** ampliado `isSnapPose()` para cubrir todas las tiras `_a\d`, `drive\d` y poses rápidas (`skate`, `paint`, `aim`, `charge`, `wave`, `reveal`) con test anti-regresión sobre `manifest.json`; corregido `SpriteActor.setPose()` para que las secuencias cuadro a cuadro (`cheer0..11` en rescate, `run`/`walk`/`drive`) no disparen fundido fantasma de 80 ms.
