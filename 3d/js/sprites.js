@@ -83,7 +83,9 @@ export class SpriteActor {
 
   setPose(name) {
     if (this.pose === name || !this.poses[name]) return;
-    if (this.pose && this.poses[this.pose] && !(this.snapHit && SNAP_POSE(name))) {
+    const isFrameSnap = /^(cheer|run|walk|drive)\d+$/.test(name);
+    const noFade = isFrameSnap || (this.snapHit && SNAP_POSE(name));
+    if (this.pose && this.poses[this.pose] && !noFade) {
       const prev = this.poses[this.pose];
       const prevH = this.heightM * prev.h;
       this.prevW = prevH * prev.aspect;
@@ -99,7 +101,10 @@ export class SpriteActor {
       this.ghostMesh.position.z = -0.012;
       this.ghostMesh.rotation.copy(this.mesh.rotation);
       this.ghostMesh.visible = true;
-    } else if (this.snapHit && SNAP_POSE(name)) this.fadeT = 0;
+    } else if (noFade) {
+      this.fadeT = 0;
+      this.ghostMesh.visible = false;
+    }
     this.pose = name;
     this.frame = 0;
     this.dist = 0;

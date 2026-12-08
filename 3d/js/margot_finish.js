@@ -145,10 +145,16 @@ export function createMargotFinish({ T, scene, assets, keep, unit, L, kind = 'pa
         const tx = assets.texture(gk);
         if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; }
         const gm = assets.meta(gk); aspect = gm.w / gm.h;
-      } else if (!hasOwnGag) {
-        // Mientras no exista tira propia (pelota/mamadera), ciclar los 12 cuadros de alegría en vez de 1 cuadro fijo
-        const ck = cheerKey(assets, t * 1.15);
-        if (ck) { const tx = assets.texture(ck); if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; } const cm = assets.meta(ck); aspect = cm.w / cm.h; }
+      } else {
+        // Si aún falta la tira propia (_a0..5), animar con cheer_a0..11 antes/después del lanzamiento y mostrar la pose gag en el pico
+        const showGagPeak = hasOwnGag && p >= 0.22 && p <= 0.68;
+        if (showGagPeak) {
+          if (mesh.material.map !== gagMap) { mesh.material.map = gagMap; mesh.material.needsUpdate = true; }
+          aspect = gagAsp;
+        } else {
+          const ck = cheerKey(assets, t * 1.15);
+          if (ck) { const tx = assets.texture(ck); if (mesh.material.map !== tx) { mesh.material.map = tx; mesh.material.needsUpdate = true; } const cm = assets.meta(ck); aspect = cm.w / cm.h; }
+        }
       }
       mesh.rotation.z = Math.sin(t * 11) * 0.06;
     } else {

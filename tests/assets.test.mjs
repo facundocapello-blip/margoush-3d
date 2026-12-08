@@ -28,8 +28,9 @@ test('manifest lists every asset and each file exists', () => {
   }
 });
 
-test('assets weigh less than 12.0 MB in total', () => {
-  // 12,0 MB (subido el 2026-12-06 por los cuadros de animación; antes 10,0 MB) con monumentos a Maradona y Zidane + Roland Garros + villanos Pixar (con carga diferida por acto/arena)
+test('assets weigh less than 25.0 MB in total and initial preload stays under 5.5 MB', () => {
+  // 25,0 MB (subido el 2026-12-08 para permitir sprites HD 512–768 px y tiras animadas sin recortar calidad;
+  // la carga inicial se controla por separado porque las arenas y persecuciones cargan bajo demanda con assets.ensure)
   function bytesIn(folder) {
     return fs.readdirSync(folder, { withFileTypes: true }).reduce((sum, entry) => {
       const file = path.join(folder, entry.name);
@@ -37,7 +38,26 @@ test('assets weigh less than 12.0 MB in total', () => {
     }, 0);
   }
   const total = bytesIn(dir);
-  assert.ok(total < 12_000_000, `total ${total}`);
+  assert.ok(total < 25_000_000, `total ${total}`);
+
+  const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const deferred = [
+    'arena_chaky_', 'arena_cepi_', 'arena_lale_', 'arena_pinky_', 'arena_facu_',
+    'arena_douge_back_', 'arena_marine_back_',
+    'arena_fondo', 'arena_aeropuerto_fondo', 'arena_margot_',
+    'arena_douge_victory', 'arena_marine_victory', 'arena_familia_festejo',
+    'douge_dance_sheet', 'marine_dance_sheet', 'otra_margot_',
+    'chase_', 'cepi_actions_sheet',
+    'lale_actions_sheet', 'pinky_actions_sheet', 'shhh_'
+  ];
+  const isDeferred = (name) => name !== 'arena_margot_pacifier' && deferred.some((p) => name.startsWith(p));
+  let initialBytes = 0;
+  for (const [name, meta] of Object.entries(m)) {
+    if (!meta?.file?.endsWith('.webp') || isDeferred(name)) continue;
+    const fp = path.join(dir, meta.file);
+    if (fs.existsSync(fp)) initialBytes += fs.statSync(fp).size;
+  }
+  assert.ok(initialBytes < 5_500_000, `initial preload too heavy: ${initialBytes}`);
 });
 
 test('sheet metadata and max texture width <= 2048 px', () => {
@@ -47,6 +67,15 @@ test('sheet metadata and max texture width <= 2048 px', () => {
   assert.equal(m.margot_sheet.rows, 2);
   const tooWide = Object.entries(m).filter(([, v]) => v.w > 2048).map(([k, v]) => `${k} (${v.w}x${v.h})`);
   assert.deepEqual(tooWide, [], `sprites > 2048px de ancho: ${tooWide.join(', ')}`);
+});
+
+test('isSnapPose covers all frame-by-frame animated strips in manifest (no double-image ghosting)', async () => {
+  const { isSnapPose } = await import('../3d/js/poses.js');
+  const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const stripKeys = Object.keys(m).filter((k) => /(_a\d+|run\d+|drive\d+|walk\d+)$/.test(k));
+  assert.ok(stripKeys.length > 0, 'expected frame-by-frame strips in manifest');
+  const missed = stripKeys.filter((k) => !isSnapPose(k));
+  assert.deepEqual(missed, [], `strip frames missing from isSnapPose: ${missed.join(', ')}`);
 });
 
 test('run strips are clean, feet aligned and head sizes recorded', async (t) => {

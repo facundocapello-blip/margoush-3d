@@ -104,6 +104,18 @@
     .warn .bill { animation:warn .25s ease-in-out infinite alternate; } @keyframes warn { to { filter:brightness(1.5) saturate(1.6); transform:scale(1.07); } } @keyframes stamp { from { transform:scale(2.2) rotate(-20deg); opacity:0; } }
     .help-list { text-align:left; margin:0 0 12px; padding-left:18px; font-size:14px; font-weight:700; line-height:1.4; color:var(--ink); }
     .help-list li { margin-bottom:6px; }
+    #btn-mute { min-width:44px; min-height:44px; padding:0 10px; font-size:17px; cursor:pointer; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      :root { --bs: min(74dvh, 46vw, 340px); }
+      #boss { left: calc(12px + env(safe-area-inset-left)); right: auto; width: calc(100vw - var(--bs) - 44px - env(safe-area-inset-left) - env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 60px); bottom: calc(env(safe-area-inset-bottom) + 34px); justify-content: center; gap: 6px; padding: 0 4px; }
+      #pinky { height: clamp(68px, 34dvh, 140px); }
+      #ladder-wrap, #time-row { width: 100%; max-width: 380px; }
+      #board { left: auto; right: calc(16px + env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 58px); bottom: auto; transform: none; }
+      #board.shake { animation: bshake-r .26s ease-out; }
+      @keyframes bshake-r { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 65%{transform:translateX(7px)} }
+      #margot { left: calc(8px + env(safe-area-inset-left)); top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); height: min(24dvh, 96px); }
+      #hint-msg { left: calc(12px + env(safe-area-inset-left)); right: calc(var(--bs) + 28px + env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 6px); font-size: 12px; }
+    }
     @media (prefers-reduced-motion: reduce) { #pinky, .tile .bill { animation:none !important; } .tile { transition:none; } }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -118,6 +130,7 @@
     <button id="btn-menu" class="pill" type="button" hidden aria-label="Menú">‹ Menú</button>
     <div class="pill" id="hud-round"></div>
     <span class="sp"></span>
+    <button id="btn-mute" class="iconbtn" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button>
     <button id="btn-help" type="button" aria-label="Ayuda">?</button>
     <select id="lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option></select>
   </div>
@@ -241,16 +254,27 @@ let pointsAtRoundStart = 0, movesInRound = 0, toastT = 0, nextRoundTimer = 0;
 const tilesEl = $('tiles');
 for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) { const d = document.createElement('div'); d.className = 'cell'; d.style.left = c * 25 + '%'; d.style.top = r * 25 + '%'; d.innerHTML = '<i></i>'; $('grid').append(d); }
 
-let AC;
-const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
+let AC, muted = false;
+const beep = (f, d = 0.12, v = 0.05, type = 'triangle') => { if (muted) return; try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = type; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (_) {} };
+$('btn-mute').addEventListener('click', () => { muted = !muted; $('btn-mute').textContent = muted ? '🔇' : '🔊'; $('btn-mute').setAttribute('aria-pressed', String(muted)); });
 
-// Margot festeja con animación real (12 cuadros de video, 12 fps)
+// Margot festeja con animación real (12 cuadros de video, 12 fps) y Pinky alterna poses (idle ↔ wave)
 (() => {
-  const m = $('margot'), N = 12, fr = [];
+  const m = $('margot'), p = $('pinky'), N = 12, fr = [];
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (let i = 0; i < N; i++) { const im = new Image(); im.src = 'assets/arena_margot_cheer_a' + i + '.webp'; fr.push(im); }
-  let k = 0;
-  setInterval(() => { if (document.hidden || !fr[0].complete || !fr[0].naturalWidth) return; k = (k + 1) % N; m.src = fr[k].src; }, 1000 / 12);
+  const pinkyPoses = ['assets/arena_pinky_idle.webp', 'assets/arena_pinky_wave.webp'];
+  pinkyPoses.forEach(s => { const im = new Image(); im.src = s; });
+  let k = 0, pk = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    if (fr[0].complete && fr[0].naturalWidth) { k = (k + 1) % N; m.src = fr[k].src; }
+  }, 1000 / 12);
+  setInterval(() => {
+    if (document.hidden || state !== 'play' || p.classList.contains('hit') || p.classList.contains('ko')) return;
+    pk = 1 - pk;
+    p.src = pinkyPoses[pk];
+  }, 850);
 })();
 
 const hop = () => { const m = $('margot'); m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); };

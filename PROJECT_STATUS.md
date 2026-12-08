@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-08 · Fase 0 + Fase 1: tope 25 MB, cero ghosting en animaciones, personajes estáticos animados y pack GPT/Gemini Fase 2
+- **Presupuesto de assets (`tests/assets.test.mjs`, `3d/js/assets.js`):** tope total subido de `12.0 MB` a `25.0 MB` para habilitar sprites HD (`512–768 px`) y tiras animadas; agregado chequeo independiente de carga inicial (`< 5.5 MB`, actual `~4.53 MB`) y sumado `shhh_` a `DEFERRED` para no precargar sprites del minijuego en el arranque de campaña.
+- **Motor de animación sin fantasmas (`3d/js/poses.js`, `3d/js/sprites.js`, `tests/assets.test.mjs`):** ampliado `isSnapPose()` para cubrir todas las tiras `_a\d`, `drive\d` y poses rápidas (`skate`, `paint`, `aim`, `charge`, `wave`, `reveal`) con test anti-regresión sobre `manifest.json`; corregido `SpriteActor.setPose()` para que las secuencias cuadro a cuadro (`cheer0..11` en rescate, `run`/`walk`/`drive`) no disparen fundido fantasma de 80 ms.
+- **Personajes siempre animados y layout horizontal (`3d/js/margot_finish.js`, `3d/js/chase.js`, `3d/js/bonus.js`, `3d/cuadra-caja.html`, `3d/js/torre-medialunas.js`):** remates `papilla` y `chupete` de Margot animan con `cheer_a0..11` antes/después del pico del lanzamiento mientras llegan sus tiras dedicadas; `#chase-margot` cicla los 12 cuadros `arena_margot_cheer_a0..11`; Cepi en Bonus BYD alterna frames también en intro; Pinky en `cuadra-caja.html` alterna `idle ↔ wave`, suma botón `🔊/🔇` y layout horizontal en 2 columnas (`932×430` sin solapamiento `#boss` vs `#board`); Lale en `torre-medialunas.js` alterna `idle ↔ throw`.
+- **Pack Fase 2 (local, fuera de git):** `margoush_fase2_pack/` + `margoush_fase2_pack.zip` con `GPT_PACK` (`01_facu_hd` 9 poses 768 px, `02_shhh_fondo` 1280×720, `03_victoria_heroes` 4 cuadros Douge/Marine) y `GEMINI_PACK` (`01_margot_papilla`, `02_margot_chupete`).
+- QA: `node --check`, `node tools/stamp_versions.mjs`, `npm test` **219/220** (0 fallos, 1 skipped), y `tests/e2e/overlap_audit.e2e.mjs` en **Chromium escritorio (`1280×720`)**, **móvil vertical (`430×932` táctil)** y **móvil horizontal (`932×430` táctil)** en `ES`/`FR` con 0 solapamientos y 0 errores de consola. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `e2c5b95`).
+
 ## 2026-12-07 · Integración tira Gemini 5/5 (`shhh_margot_sheet.webp` — Margot durmiendo sin cochecito)
 - **Arte (`3d/assets/shhh_margot_sheet.webp`, `3d/assets/manifest.json`):** tira `6×1` (`1548×400`, 84 KB) extraída del video Gemini de Margot durmiendo con chupete rosa y sin cochecito, sin halo verde; peso total `3d/assets/`: `10.71 MB < 12.0 MB`.
 - **Código (`3d/shhh.html`):** activado `'margot_sheet'` en `ART`, dibujo con relación de aspecto exacta (`aw = h * (sw / sh)`) y `Zzz` flotantes.

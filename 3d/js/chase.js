@@ -474,7 +474,20 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (text) fillText(coach, text);
     };
     const retBtn = ui.querySelector('#chase-ret');
-    const helpBtn = ui.querySelector('#chase-help'), margotFx = ui.querySelector('#chase-margot');
+    const helpBtn = ui.querySelector('#chase-help'), margotFx = ui.querySelector('#chase-margot'), margotFxI = margotFx.querySelector('i');
+    let margotAnimTimer = 0;
+    const stopMargotAnim = () => { clearInterval(margotAnimTimer); margotAnimTimer = 0; };
+    const playMargotAnim = () => {
+      stopMargotAnim();
+      let f = 0;
+      const paint = () => {
+        const k = 'arena_margot_cheer_a' + (f % 12);
+        if (assets.exists?.(k)) margotFxI.style.backgroundImage = `url("${assets.url(k)}")`;
+        f++;
+      };
+      paint();
+      margotAnimTimer = setInterval(paint, 84);
+    };
     helpBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); wantHelp = true; });
     retBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); wantReturn = true; });
     const pops = [];
@@ -775,11 +788,12 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
         game.score.addBonus(250); sfx('power'); sfx('crate'); juice(0.08, 0.4, 0.5);
         burst(cx, 2.4, -(dist + gap), 22, '#ff9ccf', 1.5);
         margotFx.classList.remove('hidden'); margotFx.style.animation = 'none'; void margotFx.offsetWidth; margotFx.style.animation = '';
+        playMargotAnim();
         if (byd) {
           showCoach('¡MARGOT TE ACERCÓ AL BYD!');
           coachUntil = t + 1.25;
         }
-        setTimeout(() => margotFx.classList.add('hidden'), 1300);
+        setTimeout(() => { margotFx.classList.add('hidden'); stopMargotAnim(); }, 1300);
       }
       wantHelp = false;
       helpBtn.style.setProperty('--h', String(help));
@@ -915,6 +929,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     }
 
     function dispose() {
+      stopMargotAnim();
       ui.remove(); pad.remove(); document.body.classList.remove('chasing', 'caminito-platform');
       for (const o of own) o.dispose?.();
       cur = null;

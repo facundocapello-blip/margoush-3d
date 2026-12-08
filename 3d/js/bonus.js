@@ -415,7 +415,7 @@ export function createBonus({ game, input, audio, assets, renderer, updateHud, p
       cepiHurtT = Math.max(0, cepiHurtT - dt);
       if (S.wrecked) setCepi(2);
       else if (S.cepiStun > 0) setCepi(cepiHurtT > 0 ? 2 : 3);
-      else setCepi(phase === 'play' && Math.sin(t * 5) > 0.6 ? 1 : 0);
+      else setCepi(Math.sin(t * 5) > 0.35 ? 1 : 0);
       const lying = cepiCell === 3;
       cepiM.scale.set(-CEPI_H * cepiAsp * (lying ? 1.05 : 1), CEPI_H * (lying ? 1.05 : 1), 1); // mira hacia el auto
       cepiM.position.set(cepiX + (cepiHurtT > 0 ? Math.sin(t * 50) * 0.05 : 0), 0, CAR_Z + 0.55);

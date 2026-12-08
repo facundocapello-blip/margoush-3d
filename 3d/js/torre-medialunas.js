@@ -379,12 +379,20 @@ function install() {
     clearTimeout(margotTimer);
     if (ms) margotTimer = setTimeout(() => setMargot('cheer'), ms);
   }
+  const LALE_IDLE_POSES = ['assets/arena_lale_idle.webp', 'assets/arena_lale_throw.webp'];
+  LALE_IDLE_POSES.forEach(s => { const im = new Image(); im.src = s; });
+  let laleIdleIdx = 0;
   if (!reduced) {
     setInterval(() => {
       if (mode !== 'play' || !margotBig || margotBig.dataset.pose !== 'cheer') return;
       cheerFrameIdx = (cheerFrameIdx + 1) % CHEER_FRAMES.length;
       margotBig.src = CHEER_FRAMES[cheerFrameIdx];
     }, 110);
+    setInterval(() => {
+      if (mode !== 'play' || !lale || lale.dataset.pose !== 'idle') return;
+      laleIdleIdx = 1 - laleIdleIdx;
+      lale.src = LALE_IDLE_POSES[laleIdleIdx];
+    }, 950);
   }
   // Margot en escena: salto con aplastar/estirar (festejo) o temblor (susto). Solo clases CSS.
   function margotReact(anim, pose, ms) {
