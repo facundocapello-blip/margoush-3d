@@ -7,7 +7,7 @@ const G = (page, fn, arg) => page.evaluate(fn, arg);
 const { browser, page, errors } = await launch({ viewport: { width: 430, height: 932 }, mobile: true });
 
 try {
-  await page.goto('http://game.local/3d/index.html');
+  await page.goto('http://game.local/3d/index.html', { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__game && window.__game.state === 'menu', null, { timeout: 25000 });
 
   await G(page, () => window.__game.quickStart('douge'));
@@ -16,17 +16,29 @@ try {
 
   // Precargamos los prefijos diferidos
   await G(page, async () => {
-    await window.__game.ctx.assets.ensure([
+    const { assets } = window.__game.ctx;
+    await assets.ensure([
       'arena_chaky_dance_', 'arena_fondo', 'arena_aeropuerto_fondo', 'douge_dance_sheet',
       'arena_cepi_', 'arena_lale_', 'arena_pinky_', 'arena_facu_', 'arena_margot_',
       'arena_douge_back_', 'chase_', 'byd_broken_',
       'cepi_walk_sheet', 'lale_walk_sheet', 'lale_actions_sheet', 'pinky_walk_sheet', 'pinky_actions_sheet', 'chaky_', 'facu'
     ]);
+    // Los cuadros de Margot están en la caché compartida. Contar solo su primera subida real a GPU.
+    const uploaded = new Set();
+    window.__sharedUploads = [];
+    for (let i = 0; i < 12; i++) {
+      const key = 'arena_margot_cheer_a' + i;
+      assets.texture(key).onUpdate = () => {
+        if (!uploaded.has(key)) window.__sharedUploads.push(key);
+        uploaded.add(key);
+      };
+    }
   });
 
   const runCycle = async (name) => G(page, (n) => {
     const g = window.__game;
     const before = g.memory();
+    window.__sharedUploads.length = 0;
     const map = { chaky: g.arena, cepi: g.arenaCepi, lale: g.arenaLale, pinky: g.arenaPinky, facu: g.arenaFacu, chase: g.chase, byd: g.bonus };
     const mod = map[n];
     mod.start();
@@ -44,7 +56,7 @@ try {
     const peak = g.memory();
     mod.dispose();
     const after = g.memory();
-    return { before, peak, after, poolPeak, poolAfter: pool ? { tex: pool.textureCount, active: pool.activeCount } : null };
+    return { before, peak, after, poolPeak, sharedUploads: window.__sharedUploads.slice(), poolAfter: pool ? { tex: pool.textureCount, active: pool.activeCount } : null };
   }, name);
 
   const modes = ['chaky', 'cepi', 'lale', 'pinky', 'facu', 'chase', 'byd'];
@@ -65,7 +77,9 @@ try {
     const dg = r.after.geometries - r.before.geometries;
     const dt = r.after.textures - r.before.textures;
     console.log(`[pass2] ${m}: geo ${r.before.geometries}->${r.peak.geometries}->${r.after.geometries} (d=${dg}), tex ${r.before.textures}->${r.peak.textures}->${r.after.textures} (d=${dt})`);
-    if (dg > 0 || dt > 0) leaks.push(`${m}(geo+${dg},tex+${dt})`);
+    if (r.sharedUploads.length) console.log(`        caché compartida: ${r.sharedUploads.join(', ')}`);
+    const ownedDelta = dt - r.sharedUploads.length;
+    if (dg > 0 || ownedDelta > 0) leaks.push(`${m}(geo+${dg},tex propias+${ownedDelta})`);
     if (r.poolPeak) {
       console.log(`        pool FX: texturas ${r.poolPeak.tex} activos ${r.poolPeak.active} -> al salir ${r.poolAfter.tex}/${r.poolAfter.active}`);
       if (r.poolPeak.tex < 4 || r.poolPeak.active < 1) leaks.push(`${m}(el pool no llegó a subir sus texturas: ${r.poolPeak.tex} tex, ${r.poolPeak.active} activos)`);

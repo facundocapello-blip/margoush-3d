@@ -105,11 +105,11 @@ const TEMPLATES = {
         </div>
         <h3>Mientras tanto, Margot…</h3>
         <div class="ph-bosslist">
-          <a class="ph-item" href="otra-margot.html"><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
-          <a class="ph-item" href="torre-medialunas.html"><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
-          <a class="ph-item" href="crayones.html"><span><b>Crayones en París</b><small>Dibujo · París</small></span></a>
-          <a class="ph-item" href="cuadra-caja.html"><span><b>Cuadrá la caja</b><small>Cuentas · Pinky</small></span></a>
-          <a class="ph-item" href="shhh.html"><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
+          <a class="ph-item" href="otra-margot.html"><span class="ph-ava ph-mini"><img src="assets/arena_margot_papilla.webp" loading="lazy" alt=""></span><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
+          <a class="ph-item" href="torre-medialunas.html"><span class="ph-ava ph-mini" data-who="lale"><img src="assets/arena_lale_idle.webp" loading="lazy" alt=""></span><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
+          <a class="ph-item" href="crayones.html"><span class="ph-ava ph-mini"><img src="assets/arena_margot_crayons.webp" loading="lazy" alt=""></span><span><b>Crayones en París</b><small>Dibujo · París</small></span></a>
+          <a class="ph-item" href="cuadra-caja.html"><span class="ph-ava ph-mini" data-who="pinky"><img src="assets/arena_pinky_idle.webp" loading="lazy" alt=""></span><span><b>Cuadrá la caja</b><small>Cuentas · Pinky</small></span></a>
+          <a class="ph-item" href="shhh.html"><span class="ph-ava ph-mini"><img src="assets/shhh_fondo.webp" loading="lazy" alt=""></span><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
         </div>
       </div>
     </dialog>`,

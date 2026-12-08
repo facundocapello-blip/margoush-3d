@@ -2,6 +2,16 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-08 · Recuperación de interludios, memoria de persecuciones y detalles de portada
+
+- La campaña espera la confirmación del minijuego antes de mostrarlo. Si falla la carga, ofrece reintentar, volver al menú o saltar un interludio sin bonificación. Cuadrá la caja conserva el checkpoint y la ventaja de Margot al reintentar. También se corrigió una llamada a una función inexistente en **Continuar** y **Ranking**.
+- Cada persecución carga su arte. En las pruebas, los recursos `chase_*` bajaron de 74 texturas por tramo a 12 (Caminito), 27 (BYD), 26 (París) y 22 (campo). Son entre 3,28 y 14,37 MB estimados como RGBA sin mipmaps, frente a 30,94 MB del grupo completo. El juego libera los dibujos del BYD con Margot, los materiales de charcos vencidos en Facu y las texturas de escena al salir. Pinky abre el tablero y carga la tira de poses al pasar a la cinemática posterior.
+- Torre de medialunas en francés queda en dos filas a 390×844. Desafíos muestra las cinco miniaturas con arte del proyecto. La portada G muestra los emojis de Crayones, Cuadrá la caja y Shhh.
+- Verificación en escritorio Chromium 1280×720 y móvil táctil Chromium 430×932. Se jugaron saltos en los cuatro tramos y se revisaron capturas, también a 390×844. Safari físico y campaña completa en iPhone quedan pendientes. Supabase se retoma al cerrar la prueba del juego.
+- `npm test`: 220 aprobadas, 1 omitida. En ambas vistas, `minigame-recovery.e2e.mjs` reprodujo fallos HTTP 503, reintentó Pinky con la ventaja intacta y verificó los cuatro interludios en francés. El recorrido dirigido de las tres rondas de Pinky continuó por Shhh hasta el checkpoint de Facu.
+- `leaks.e2e.mjs` pasó. Las siete escenas volvieron a la base de 12 geometrías y liberaron sus texturas propias. El aumento de 35 a 37 texturas se rastreó a dos cuadros de Margot subidos por primera vez a la caché compartida.
+- Rollback: `git revert` del commit de esta tanda. Base `c7313b3`, tag `estable-20261208-pre-recuperacion`.
+
 ## 2026-12-08 · ¡Fase 2 completa! Facu HD (9 poses 768 px) + Festejo animado de victoria Douge y Marine (4 cuadros c/u) + blindaje en tests
 - **Facu HD (`3d/assets/arena_facu_{idle,reveal,aim,throw,paint,windup,hurt,love,ko}.webp`, `3d/assets/manifest.json`):** 9 poses regeneradas en Google Flow con `Nano Banana 2.1` (0 puntos!) y recortadas sin halo verde (preservando la gota de pintura verde en la paleta), subiendo de `236–295 px` a **`768 px` de alto** (`600 px` en `ko`, ~382 KB total) para igualar la nitidez de Chaky, Cepi, Lale y Pinky en iPhone 15 Pro Max.
 - **Victoria animada (`3d/assets/arena_douge_victory_sheet.webp`, `3d/assets/arena_marine_victory_sheet.webp`, `3d/js/ui.js`, `3d/css/game.css`):** tiras `4×1` (`1440×420`, ~64 KB c/u, generadas en Flow a 0 puntos, sin halo ni huecos verdes) conectadas a `.victory-sprite` en `screen-result` para que el héroe ganador salte y festeje con 4 cuadros reales (respaldo estático y `prefers-reduced-motion` preservados).

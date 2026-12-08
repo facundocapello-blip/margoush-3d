@@ -245,6 +245,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
 setMode(interlude ? 'card' : 'cover'); colourBox(); applyLang(); resize(); stars(0);
 window.__crayones = { play, endRound, get strokes() { return strokes; }, set strokes(v) { strokes = v; }, redraw, hud, get round() { return round; } };
+if (interlude && window.parent !== window) window.parent.postMessage({ type: 'mg:ready' }, location.origin);
 </script>
 </body>
 </html>

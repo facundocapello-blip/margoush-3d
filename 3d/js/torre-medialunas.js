@@ -729,6 +729,7 @@ function install() {
   resize(); applyLang();
   stage.dataset.interlude = interlude ? '1' : '0';
   setMode(mode); setLale('idle'); setMargot('cheer');
+  if (interlude && window.parent !== window) window.parent.postMessage({ type: 'mg:ready' }, location.origin);
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 

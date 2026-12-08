@@ -1293,6 +1293,11 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
 
 /* Interludio «Mientras tanto…»: ¡Otra, Margot! a pantalla completa sobre la campaña */
 #interlude-frame { position: fixed; inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; border: 0; z-index: 90; background: #100a1e; }
+#interlude-frame:not([data-ready]) { visibility: hidden; }
+#interlude-cover { position: fixed; inset: 0; z-index: 89; display: grid; place-items: center; padding: 16px; background: #100a1e; color: #fff3d7; text-align: center; }
+#interlude-cover p { margin: 0 0 18px; font: 700 clamp(20px, 5vw, 28px)/1.15 Fredoka, sans-serif; }
+.interlude-recovery-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.interlude-recovery-actions button { min-height: 44px; }
 #boss-bar .margot-advantage:not([hidden]) { display: block; margin-top: 5px; color: #ffd6ec; font: 900 13px/1.2 Nunito, sans-serif; letter-spacing: 0; }
 body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .phase-card { margin-top: 24px; }
 
@@ -1359,11 +1364,10 @@ body:not(.chasing) #chase-help { display: none; }
   color: #fff; text-shadow: 0 2px 0 #1d6a55; background: linear-gradient(180deg, #7fe6c6, #2fb592 60%, #249a7b); box-shadow: 0 6px 0 #1d6a55, 0 10px 18px rgba(0, 0, 0, .4), inset 0 2px 0 rgba(255, 255, 255, .5); }
 .pg-side #btn-continue small { font: 700 13px Nunito, sans-serif; letter-spacing: 0; text-shadow: 0 1px 0 #1d6a55; opacity: .95; }
 .pg-tile, .pg-bosses button { border-radius: var(--pg-r); min-height: 72px; gap: 4px; }
-.pg-tile i, .pg-bosses button { font-size: 0; } /* el emoji va dentro de una insignia del mismo tamaño */
-.pg-tile i::before, .pg-bosses button::before {
+.pg-bosses button { font-size: 0; }
+.pg-tile i, .pg-bosses button::before {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1;
   background: radial-gradient(circle at 35% 30%, #4a3590, #2a1c58); box-shadow: inset 0 0 0 2px rgba(255, 211, 110, .55); }
-.pg-tile:nth-child(1) i::before { content: "🎵"; } .pg-tile:nth-child(2) i::before { content: "🥐"; } .pg-tile:nth-child(3) i::before { content: "💵"; }
 .pg-bosses button[data-probar="chaky"]::before { content: "🕺"; } .pg-bosses button[data-probar="cepi"]::before { content: "🎾"; }
 .pg-bosses button[data-probar="lale"]::before { content: "🧈"; } .pg-bosses button[data-probar="pinky"]::before { content: "🅿️"; } .pg-bosses button[data-probar="facu"]::before { content: "🎨"; }
 .pg-bosses button { flex-direction: column; display: flex; }
@@ -1377,7 +1381,7 @@ body:not(.chasing) #chase-help { display: none; }
 @media (max-width: 820px) {
   .pg-poster { width: min(100vw, 600px, calc((100dvh - 455px - var(--safe-t) - var(--safe-b)) * 0.7467)); }
   .pg-tile, .pg-bosses button { min-height: 62px; }
-  .pg-tile i::before, .pg-bosses button::before { width: 30px; height: 30px; font-size: 18px; }
+  .pg-tile i, .pg-bosses button::before { width: 30px; height: 30px; font-size: 18px; }
   .pg-side { gap: 6px; }
 }
 
@@ -1441,6 +1445,8 @@ body:not(.chasing) #chase-help { display: none; }
 [data-who="marine"] img { --as: 1.24; --ax: 0%; --ay: 2%; }
 .ph-item span { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
 .ph-item b { font: 700 16px/1.08 Fredoka, sans-serif; }
+.ph-item .ph-mini { width: clamp(36px, 11vw, 48px); height: clamp(36px, 11vw, 48px); }
+.ph-mini img { transform: none; object-position: center; }
 .ph-item small { font-size: 12px; font-weight: 800; line-height: 1.18; color: #f4d696; }
 @media (min-width: 820px) and (orientation: landscape) {
   .ph-layout { flex-direction: row; align-items: center; justify-content: center; gap: clamp(20px, 4vw, 64px); }

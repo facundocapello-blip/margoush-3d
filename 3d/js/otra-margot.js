@@ -744,5 +744,6 @@ function install() {
   syncPauseUI(stage.dataset.mode);
   language(lang);
   window.__otraMargot = { get round() { return round; }, get mode() { return mode; }, get song() { return song; }, songTime, start: i => start(BUILT[i]) };
+  if (boss && window.parent !== window) window.parent.postMessage({ type: 'mg:ready' }, location.origin);
 }
 if (typeof document !== 'undefined') install();

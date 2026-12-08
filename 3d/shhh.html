@@ -460,7 +460,10 @@ applyLang();
 if (interlude) showInterludeCard();
 
 let last = performance.now();
-ready.then(() => { (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!paused) update(dt); frame(); requestAnimationFrame(loop); })(last); });
+ready.then(() => {
+  if (interlude && window.parent !== window) window.parent.postMessage({ type: 'mg:ready' }, location.origin);
+  (function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; if (!paused) update(dt); frame(); requestAnimationFrame(loop); })(last);
+});
 window.__shhh = { get s() { return S; }, get mode() { return mode; }, setInput: v => { input = v; }, start: newGame, finish: (won = true) => completeInterlude(won) };
 </script>
 </body>

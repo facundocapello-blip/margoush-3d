@@ -113,6 +113,18 @@ export function buildTrack(seed = 7, themeId = 'byd') {
   return { obstacles, pickups, ramps };
 }
 
+export function chaseAssets(theme, hero) {
+  if (theme === 'caminito') return [`arena_${hero}_back_`, 'arena_aeropuerto_fondo', 'bombo_sheet', 'chase_chaky_run'];
+  const obstacleKeys = buildTrack(7, theme).obstacles.map(({ kind }) => OBST[kind].tex).filter(key => key.startsWith('chase_'));
+  const vehicle = `chase_${hero}_`;
+  const extra = {
+    byd: ['chase_ba_fondo', 'chase_cepi_', hero === 'marine' ? 'chase_pk_hoja' : 'chase_pk_hongo'],
+    paris: ['chase_lale_run', 'chase_ob_butter'],
+    campo: ['chase_pinky_run']
+  };
+  return [...new Set([vehicle, ...extra[theme], ...obstacleKeys])];
+}
+
 export function createChase({ game, input, audio, assets, renderer, banner, updateHud, pause, POWER, onCaught, onDown, wonLabel = '' }) {
   let cur = null;
 
@@ -233,7 +245,18 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     const unit = keep(new T.PlaneGeometry(1, 1)); unit.translate(0, 0.5, 0);
     const cust = {};
     const metaOf = (k) => cust[k]?.meta || assets.meta(k), texOf = (k) => cust[k]?.tex || assets.texture(k);
-    const setTex = (m, key) => { const meta = metaOf(key); m.material.map = (m.userData.margot && key !== 'chase_cepi_dead' && bydTextureWithMargot(assets, key)) || texOf(key); m.userData.key = key; m.scale.set(m.userData.h * meta.w / meta.h, m.userData.h, 1); };
+    const bydMaps = new Map();
+    const setTex = (m, key) => {
+      const meta = metaOf(key);
+      if (m.userData.margot && key !== 'chase_cepi_dead' && !bydMaps.has(key)) {
+        const map = bydTextureWithMargot(assets, key);
+        if (map) keep(map);
+        bydMaps.set(key, map);
+      }
+      m.material.map = (m.userData.margot && bydMaps.get(key)) || texOf(key);
+      m.userData.key = key;
+      m.scale.set(m.userData.h * meta.w / meta.h, m.userData.h, 1);
+    };
     function sprite(key, h, shadow = 1) {
       const m = new T.Mesh(unit, keep(new T.MeshBasicMaterial({ alphaTest: 0.45, side: T.DoubleSide })));
       m.userData.h = h; setTex(m, key); scene.add(m);
@@ -932,6 +955,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       stopMargotAnim();
       ui.remove(); pad.remove(); document.body.classList.remove('chasing', 'caminito-platform');
       for (const o of own) o.dispose?.();
+      bydMaps.clear();
       cur = null;
     }
 

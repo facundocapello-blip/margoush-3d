@@ -18,7 +18,7 @@ import { createCepiArena } from './arena_cepi.js';
 import { createLaleArena } from './arena_lale.js';
 import { createPinkyArena } from './arena_pinky.js';
 import { createFacuArena } from './arena_facu.js';
-import { createChase } from './chase.js';
+import { chaseAssets, createChase } from './chase.js';
 import { createBonus } from './bonus.js';
 import { createStory } from './story.js';
 import { createAudio } from './audio.js';
@@ -220,6 +220,7 @@ function updateHud(dt = 0) {
 }
 
 function clearRun() {
+  closeMinigame?.();
   clearCurtain();
   game.levelExit = false;
   game.pausedFrom = null;
@@ -248,6 +249,7 @@ function clearRun() {
   game.laleDone = false;
   game.story?.endIntro();
   game.story?.resetCage();
+  assets.unload?.(['chase_', 'arena_chaky_', 'arena_cepi_', 'arena_lale_', 'arena_pinky_', 'arena_facu_']);
   fx.clear();
   game.combo.reset();
   world.resetGates();
@@ -490,15 +492,12 @@ function startChaseRun(theme = 'byd') {
   if (game.checkpoint?.id !== cpId) saveCheckpoint(cpId);
   game.state = 'curtain';
   audio.music('chase', { fade: 0.3 });
-  const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
-  // Cada tramo carga solo el arte que usa (Safari del iPhone tiene poca memoria de GPU)
-  const extra = { byd: [], caminito: [heroBack, 'arena_aeropuerto_fondo', 'bombo_sheet'], paris: ['arena_lale_skate'], campo: ['arena_pinky_car', 'arena_pinky_wave', 'arena_margot_scared'] }[theme] || [];
   const toUnload = { byd: ['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet'], caminito: [], paris: ['arena_cepi_'], campo: ['arena_lale_'] }[theme] || [];
+  assets.unload?.(toUnload);
   curtain(() => {
-    if (toUnload.length) assets.unload?.(toUnload);
     if (TOUCH) $('#touch').classList.remove('hidden');
     game.chase.start(theme);
-  }, { label: theme === 'byd' ? CHECKPOINTS.acto2.label : CHECKPOINTS[cpId].label, wait: assets.ensure(['chase_', ...extra]) });
+  }, { label: CHECKPOINTS[cpId].label, wait: assets.ensure(chaseAssets(theme, game.heroId)) });
 }
 // Termina un tramo de persecución: Acto 2 sigue con «¡Rompé el BYD!»; los otros entran a su mini-escena y su jefe
 function chaseCaught(theme) {
@@ -523,88 +522,101 @@ function startBydLevel() {
   audio.setIntensity?.(0);
   audio.music('byd', { fade: 0.3 });
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
-  const wait = assets.ensure(['chase_', 'cepi_actions_sheet', heroBack]);
-  if (assets.has('chase_cepi_dead') && assets.has(heroBack + 'idle')) { if (TOUCH) $('#touch').classList.remove('hidden'); game.bonus.start(); return; }
+  const wait = assets.ensure(['chase_cepi_drive', 'chase_cepi_dead', 'cepi_actions_sheet', 'arena_margot_cheer', heroBack]);
   game.state = 'curtain';
   continueTransition(wait, () => { if (TOUCH) $('#touch').classList.remove('hidden'); game.bonus.start(); });
 }
 game.startBydLevel = startBydLevel;
-// Monta el iframe del minijuego sobre una cortina oscura y lo muestra recién cuando cargó (evita ver la calle/héroe un instante)
-function mountMinigameFrame(frame) {
-  const cover = document.createElement('div');
-  cover.id = 'interlude-cover';
-  cover.style.cssText = 'position:fixed;inset:0;z-index:89;background:#100a1e';
-  frame.style.opacity = '0';
-  frame.style.transition = 'opacity .18s ease-out';
-  const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => { frame.style.opacity = '1'; }));
-  frame.addEventListener('load', reveal, { once: true });
-  setTimeout(reveal, 2500); // por si el 'load' tarda
-  const origRemove = frame.remove.bind(frame);
-  frame.remove = () => { cover.remove(); origRemove(); };
-  document.body.appendChild(cover);
-  document.body.appendChild(frame);
-}
-// Interludio «Mientras tanto…»: ¡Otra, Margot! en un iframe a pantalla completa; la campaña queda congelada debajo.
-// Al terminar (om:result) se quita el iframe y done(hp) arranca al jefe con la vida que ganó Margot.
-function openInterlude(boss, done) {
+let closeMinigame = null;
+function mountMinigame(src, resultType, onResult, onSkip = null) {
+  closeMinigame?.();
   input.reset();
   game.state = 'interlude';
-  audio.pauseMusic();
+  const cover = document.createElement('section');
+  cover.id = 'interlude-cover';
+  const panel = document.createElement('div');
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  status.textContent = tr('Cargando…');
+  panel.append(status);
+  cover.append(panel);
+
   const frame = document.createElement('iframe');
   frame.id = 'interlude-frame';
+  frame.title = tr('Minijuego');
   frame.setAttribute('allow', 'autoplay');
-  frame.src = (boss === 'lale' ? 'torre-medialunas.html' : boss === 'pinky' ? 'crayones.html' : boss === 'facu' ? 'shhh.html' : 'otra-margot.html') + '?interludio=' + boss + '&lang=' + getLang();
-  const onMsg = (ev) => {
-    if (ev.source !== frame.contentWindow || !ev.data) return;
-    if (ev.data.type === 'mg:exit') {
-      removeEventListener('message', onMsg);
-      frame.remove();
-      input.reset();
-      last = 0;
-      game.goMenu();
-      return;
-    }
-    if (ev.data.type !== 'om:result') return;
+  frame.src = src + '&mg=1';
+
+  const close = () => {
+    clearTimeout(timer);
     removeEventListener('message', onMsg);
     frame.remove();
-    const { hp } = interludeReward(ev.data.grade, !!ev.data.skipped);
-    game.interludeHp = hp;
+    cover.remove();
+    closeMinigame = null;
     input.reset();
     last = 0;
+  };
+  const toMenu = () => { close(); game.goMenu(); };
+  const onMsg = (ev) => {
+    if (ev.source !== frame.contentWindow || ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.type === 'mg:ready') {
+      clearTimeout(timer);
+      frame.dataset.ready = '';
+      status.remove();
+      return;
+    }
+    if (ev.data.type === 'mg:exit') { toMenu(); return; }
+    if (ev.data.type !== resultType) return;
+    close();
+    onResult(ev.data);
+  };
+  const timer = setTimeout(() => {
+    removeEventListener('message', onMsg);
+    frame.remove();
+    status.textContent = tr('No se pudo cargar el minijuego.');
+    const actions = document.createElement('div');
+    actions.className = 'interlude-recovery-actions';
+    const button = (label, action, primary = false) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = primary ? 'big-btn' : 'ghost-btn';
+      el.textContent = tr(label);
+      el.addEventListener('click', action);
+      actions.append(el);
+      return el;
+    };
+    const retry = button('Reintentar', () => mountMinigame(src, resultType, onResult, onSkip), true);
+    if (onSkip) button('Saltar', () => { close(); onSkip(); });
+    button('Volver al menú', toMenu);
+    panel.append(actions);
+    retry.focus();
+  }, 8000);
+  closeMinigame = close;
+  addEventListener('message', onMsg);
+  document.body.append(cover, frame);
+}
+
+function openInterlude(boss, done) {
+  audio.pauseMusic();
+  const page = { cepi: 'otra-margot', lale: 'torre-medialunas', pinky: 'crayones', facu: 'shhh' }[boss];
+  const finishInterlude = ({ grade, skipped }) => {
+    const { hp } = interludeReward(grade, !!skipped);
+    game.interludeHp = hp;
     audio.resumeMusic();
     done(hp);
   };
-  addEventListener('message', onMsg);
-  mountMinigameFrame(frame);
+  mountMinigame(`${page}.html?interludio=${boss}&lang=${getLang()}`, 'om:result', finishInterlude,
+    () => finishInterlude({ skipped: true }));
 }
 game.openInterlude = openInterlude;
-// Pelea final de Pinky: «Cuadrá la caja» a pantalla completa. Al ganar (cc:result) sigue la historia como la vieja arena.
+// Al ganar el tablero de Pinky, sigue el pase de posta a Facu.
 function openCuadraCaja(hp) {
-  input.reset();
-  game.state = 'interlude';
-  const frame = document.createElement('iframe');
-  frame.id = 'interlude-frame';
-  frame.setAttribute('allow', 'autoplay');
-  frame.src = 'cuadra-caja.html?hp=' + hp + '&lang=' + getLang();
-  const onMsg = (ev) => {
-    if (ev.source !== frame.contentWindow || !ev.data) return;
-    if (ev.data.type === 'mg:exit') {
-      removeEventListener('message', onMsg);
-      frame.remove();
-      input.reset();
-      last = 0;
-      game.goMenu();
-      return;
-    }
-    if (ev.data.type !== 'cc:result') return;
-    removeEventListener('message', onMsg);
-    frame.remove();
-    game.state = 'playing'; input.reset(); last = 0;
+  mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}`, 'cc:result', () => {
     if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
-    playMiniScene('post_pinky', () => spawnFacu());
-  };
-  addEventListener('message', onMsg);
-  mountMinigameFrame(frame);
+    game.state = 'curtain';
+    const poses = Promise.allSettled([assets.ensure('pinky_actions_sheet')]);
+    continueTransition(poses, () => playMiniScene('post_pinky', () => spawnFacu()));
+  });
 }
 game.openCuadraCaja = openCuadraCaja;
 // Mini-escena cinematográfica entre nivel y jefe o pase de posta (salteable con 1 toque; en ?probar= entra directo)
@@ -835,8 +847,9 @@ function spawnBoss({ instant = false, retry = false } = {}) {
   clearBanners();
   game.combo.reset();
   healBeforeBoss(instant);
+  assets.unload?.('chase_');
   const wait = Promise.all([
-    assets.ensure(['arena_chaky_dance_', 'arena_fondo', 'margot_sheet']), // solo el traje violeta de baile (sin sprites naranjas)
+    assets.ensure(['arena_chaky_dance_', 'arena_fondo', 'margot_sheet', 'arena_margot_pacifier_a']),
     Promise.allSettled(['arena_aeropuerto_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'arena_margot_cheer_a'].map(name => assets.ensure(name)))
   ]);
   game.ctx.audio?.music('disco', { fade: instant ? 0 : 0.3 });
@@ -882,10 +895,10 @@ function spawnCepi({ instant = false, hp = null, retry = false } = {}) {
   input.reset();
   healBeforeBoss(instant);
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
-  const wait = assets.ensure(['arena_cepi_', 'arena_margot_', 'cepi_walk_sheet', 'arena_lale_idle', heroBack]);
+  assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_']);
+  const wait = assets.ensure(['arena_cepi_', 'arena_margot_cheer', 'arena_margot_ball', 'cepi_walk_sheet', heroBack]);
   game.ctx.audio?.music('bossCepi', { fade: instant ? 0 : 0.4 });
   const go = () => {
-    assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_']);
     game.arenaCepi.start({ retry });
     if (hp != null) { game.arenaCepi.logic._setHp(hp); game.arenaCepi.syncBar?.(); }
     showMargotAdvantage(hp);
@@ -900,7 +913,8 @@ function spawnLale({ instant = false, hp = null } = {}) {
   input.reset();
   healBeforeBoss(instant);
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
-  const wait = assets.ensure(['arena_lale_', 'arena_margot_', 'lale_walk_sheet', 'lale_actions_sheet', heroBack]);
+  assets.unload?.('chase_');
+  const wait = assets.ensure(['arena_lale_', 'arena_margot_cheer', 'arena_margot_bottle', 'lale_walk_sheet', 'lale_actions_sheet', heroBack]);
   game.ctx.audio?.music('bossLale', { fade: instant ? 0 : 0.4 });
   const go = () => {
     game.arenaLale.start();
@@ -917,15 +931,14 @@ function spawnPinky({ instant = false, hp = null } = {}) {
   game.bossStarted = true;
   input.reset();
   healBeforeBoss(instant);
-  const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
-  const wait = assets.ensure(['arena_pinky_', 'arena_margot_', 'pinky_walk_sheet', 'pinky_actions_sheet', heroBack]);
+  assets.unload?.('chase_');
   game.ctx.audio?.music('bossPinky', { fade: instant ? 0 : 0.4 });
   // Pinky es contador: su pelea es «Cuadrá la caja» (tablero de billetes, en un iframe). El premio del interludio baja la meta.
   const go = () => openCuadraCaja(hp ?? FULL_HP);
-  if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
+  if (instant) { go(); return; }
   if (game.checkpoint?.id !== 'pinky') saveCheckpoint('pinky', hp);
   game.state = 'curtain';
-  curtain(go, { label: CHECKPOINTS.pinky.label, wait });
+  curtain(go, { label: CHECKPOINTS.pinky.label });
 }
 
 function spawnFacu({ instant = false, hp = null } = {}) {
@@ -934,10 +947,10 @@ function spawnFacu({ instant = false, hp = null } = {}) {
   healBeforeBoss(instant);
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
   // Facu y la banda de la foto final (Chaky) se cargan acá, no al arrancar
-  const wait = assets.ensure(['facu', 'arena_facu_', 'arena_margot_', 'chaky_', heroBack]);
+  assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_', 'arena_cepi_', 'arena_lale_', 'arena_pinky_']);
+  const wait = assets.ensure(['facu', 'arena_facu_', 'arena_margot_cheer', 'arena_margot_crayons', 'chaky_', heroBack]);
   game.ctx.audio?.music('bossFacu', { fade: instant ? 0 : 0.4 });
   const go = () => {
-    assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_', 'arena_cepi_', 'arena_lale_', 'arena_pinky_']);
     game.arenaFacu.start();
     if (hp != null) { game.arenaFacu.logic._setHp(hp); game.arenaFacu.syncBar?.(); }
   };
@@ -1578,13 +1591,13 @@ async function boot() {
   $('#btn-confirm-no').addEventListener('click', () => { pauseConfirm(null); resume(); });
   $('#btn-select-back').addEventListener('click', () => showScreen('screen-menu'));
   $('#btn-continue').addEventListener('click', () => {
-    if (justStarted()) return;
+    startCover();
     const cp = storedCheckpoint();
     if (!cp) return paintContinue();
     if (cp.heroId === 'marine') audio.primeSpeech();
     resumeAt(cp);
   });
-  $('#btn-ranking').addEventListener('click', () => { if (!justStarted()) ui.showRanking('screen-menu'); });
+  $('#btn-ranking').addEventListener('click', () => { startCover(); ui.showRanking('screen-menu'); });
   const muteBtn = $('#btn-mute');
   const muteMenuBtn = $('#btn-mute-menu');
   const paintMute = () => { const t = audio.muted ? '🔇' : '♪'; muteBtn.textContent = t; if (muteMenuBtn) muteMenuBtn.textContent = t; };

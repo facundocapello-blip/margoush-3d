@@ -39,12 +39,17 @@ export async function loadAssets(manifestUrl, onProgress = () => {}) {
     const p = new Promise((resolve, reject) => {
       // `v` (hash del archivo) evita que Safari muestre una imagen vieja con las medidas nuevas
       loader.load(src(m.file) + (m.v && !embed ? '?v=' + m.v : ''), (tex) => {
+        if (pending.get(name) !== p) { tex.dispose(); resolve(null); return; }
         tex.encoding = THREE.sRGBEncoding;
         tex.anisotropy = 4;
         textures[name] = tex;
         pending.delete(name);
         resolve(tex);
-      }, undefined, () => { pending.delete(name); reject(new Error('No se pudo cargar ' + m.file)); });
+      }, undefined, () => {
+        if (pending.get(name) !== p) { resolve(null); return; }
+        pending.delete(name);
+        reject(new Error('No se pudo cargar ' + m.file));
+      });
     });
     pending.set(name, p);
     return p;
@@ -65,10 +70,11 @@ export async function loadAssets(manifestUrl, onProgress = () => {}) {
   function unload(prefixes) {
     if (embed) return 0;
     const list = Array.isArray(prefixes) ? prefixes : [prefixes];
+    const matches = (name) => isUnloadable(name) && list.some((p) => name.startsWith(p));
+    for (const name of pending.keys()) if (matches(name)) pending.delete(name);
     let count = 0;
     for (const name of Object.keys(textures)) {
-      if (!isUnloadable(name)) continue;
-      if (!list.some((p) => name.startsWith(p))) continue;
+      if (!matches(name)) continue;
       textures[name]?.dispose?.();
       delete textures[name];
       count++;

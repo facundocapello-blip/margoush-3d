@@ -97,9 +97,10 @@
     @keyframes rec { from { transform:rotate(-3deg) scale(1); } to { transform:rotate(2deg) scale(1.08); } }
     @media (prefers-reduced-motion: reduce) { .margot-scene img, .lale img, .panel img, .record, #time.hurry { animation:none; } }
     @media (max-width:640px) {
-      .bar { flex-wrap:wrap; padding-right:calc(env(safe-area-inset-right) + 10px); row-gap:6px; }
-      .who { padding-right:10px; margin-right:112px; } .who img { width:34px; height:34px; } .who b { font-size:13px; white-space:nowrap; } .who small { display:none; }
-      .hud { margin:0; flex:1 1 100%; width:100%; justify-content:space-around; gap:6px; padding:3px 8px; }
+      .bar { display:grid; grid-template-columns:auto minmax(0, 1fr) 108px; gap:6px; }
+      .bar .mg-back { grid-area:1 / 1; }
+      .who { grid-area:1 / 2; justify-self:start; max-width:100%; padding-right:8px; } .who img { flex:none; width:34px; height:34px; } .who b { display:block; font-size:13px; } .who small { display:none; }
+      .hud { grid-area:2 / 1 / auto / -1; margin:0; justify-content:space-around; gap:6px; padding:3px 8px; }
       .hud b { font-size:18px; }
     }
     @media (max-height:520px) { .sheet { padding:12px; } h1 { font-size:30px; } .grade { font-size:60px; } .panel { min-height:130px; } .how { margin:4px 0 8px; } }
@@ -184,6 +185,6 @@
       </div>
     </div>
   </main>
-  <script type="module" src="js/torre-medialunas.js?v=5ddd769d92"></script>
+  <script type="module" src="js/torre-medialunas.js?v=f486764153"></script>
 </body>
 </html>

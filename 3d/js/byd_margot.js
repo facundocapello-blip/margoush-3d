@@ -25,13 +25,10 @@ export function bydCanvasWithMargot(assets, key) {
   return c;
 }
 
-// Igual, pero como textura de Three.js (cacheada por dibujo)
-const cache = new Map();
+// El llamador conserva y libera la textura junto con su escena.
 export function bydTextureWithMargot(assets, key) {
-  if (cache.has(key)) return cache.get(key);
   const c = bydCanvasWithMargot(assets, key);
   if (!c) return null;
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  cache.set(key, t);
   return t;
 }

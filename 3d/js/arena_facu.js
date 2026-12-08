@@ -692,13 +692,13 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
       for (const pd of S.puddles) {
         pudIds.add(pd.id);
         let m = livePuddles.get(pd.id);
-        if (!m) { m = new T.Mesh(discG, keep(matFor(pd.color, 'pud').clone())); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 6; scene.add(m); livePuddles.set(pd.id, m); }
+        if (!m) { m = new T.Mesh(discG, matFor(pd.color, 'pud').clone()); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 6; scene.add(m); livePuddles.set(pd.id, m); }
         m.position.set(pd.x, 0.03, pd.z);
         const grow = Math.min(1, (FACU_ARENA.puddleLife - pd.life) * 8);
         m.scale.set(FACU_ARENA.puddleR * grow, FACU_ARENA.puddleR * 0.8 * grow, 1);
         m.material.opacity = Math.min(0.85, pd.life * 0.9);
       }
-      for (const [id, m] of livePuddles) if (!pudIds.has(id)) { scene.remove(m); livePuddles.delete(id); }
+      for (const [id, m] of livePuddles) if (!pudIds.has(id)) { scene.remove(m); m.material.dispose(); livePuddles.delete(id); }
 
       // Anticipación + botón + Margot siempre visible al costado derecho hasta que va al atril en Fase 3
       const showBtn = S.margotReady && phase === 'fight';
@@ -798,6 +798,8 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
       ui.remove();
       document.body.classList.remove('arena-on');
       if (bar) bar.classList.add('hidden');
+      for (const m of livePuddles.values()) m.material.dispose();
+      livePuddles.clear();
       for (const o of own) o.dispose?.();
       cur = null;
     }
