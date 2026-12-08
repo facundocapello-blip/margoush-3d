@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "openai.chatgpt",
+    "anthropic.claude-code",
+    "saoudrizwan.claude-dev",
+    "ms-ceintl.vscode-language-pack-es",
+    "pkief.material-icon-theme",
+    "zhuangtongfa.material-theme",
+    "mhutchie.git-graph",
+    "ritwickdey.liveserver",
+    "usernamehw.errorlens",
+    "esbenp.prettier-vscode"
+  ]
+}
