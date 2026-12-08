@@ -143,7 +143,7 @@ const img = {};
 function load(name, files) {
   return new Promise(res => { let i = 0; const next = () => { if (i >= files.length) return res(); const im = new Image(); im.onload = () => { img[name] = im; res(); }; im.onerror = next; im.src = 'assets/' + files[i++]; }; next(); });
 }
-const ART = ['margot_sheet'];
+const ART = ['fondo', 'margot_sheet'];
 const has = n => ART.includes(n);
 const cheerImgs = [];
 const ready = Promise.all([

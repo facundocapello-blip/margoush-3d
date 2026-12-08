@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-08 · Fondo Pixar nocturno `shhh_fondo.webp` integrado en `Shhh… Margot duerme` (0 pts en Google Flow)
+- **Arte (`3d/assets/shhh_fondo.webp`, `3d/assets/manifest.json`):** generado con `Nano Banana 2.1` en Google Flow (0 puntos; saldo intacto: 43 puntos), optimizado a `1280×720` WebP (**95 KB**).
+- **Código (`3d/shhh.html`):** activado `'fondo'` en `ART`, reemplazando el fondo procedural por la habitación/galería parisina nocturna Pixar 3D.
+- QA: `node tools/stamp_versions.mjs`, `npm test` **219/220** (0 fallos, 1 skipped), revisión visual directa del arte final. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a `0821190`).
+
 ## 2026-12-08 · ¡5/5 remates de Margot animados! (`arena_margot_papilla_a0..5` + `arena_margot_pacifier_a0..5` vía Google Flow)
 - **Arte (`3d/assets/arena_margot_papilla_a0..5.webp`, `3d/assets/arena_margot_pacifier_a0..5.webp`, `3d/assets/manifest.json`):** generados en Google Flow (`Omni 1.2 Flash · 360p · 4 s · x1`, 4 puntos c/u; saldo restante: 43 puntos), recortados a 6 cuadros WebP `345×400` limpios y alineados sobre fondo oscuro sin halo verde ni cochecito (~58 KB para `papilla` y ~96 KB para `pacifier`).
 - **Cobertura total de remates (`3d/js/margot_finish.js`):** los 5 remates de Margot (`chupete`, `pelota`, `mamadera`, `papilla`, `crayons`) ahora reproducen tiras reales de 6 cuadros sincronizadas con el gag, sin ghosting (`isSnapPose` validado por test automático).

@@ -2100,6 +2100,14 @@
     "cols": 1,
     "rows": 1
   },
+  "shhh_fondo": {
+    "file": "shhh_fondo.webp",
+    "w": 1280,
+    "h": 720,
+    "frames": 1,
+    "cols": 1,
+    "rows": 1
+  },
   "shhh_margot_sheet": {
     "file": "shhh_margot_sheet.webp",
     "w": 1548,
