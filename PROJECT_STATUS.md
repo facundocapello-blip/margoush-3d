@@ -1284,6 +1284,7 @@ QA en Chrome 1280×720 y Chromium táctil 430×932: partida, revancha, interrupc
 ## 2026-12-02 · Legibilidad de los rótulos del HUD
 Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calculado. Dos hallazgos corregidos sin excepciones. Chrome 1280×720 y Chromium táctil 430×932: partida, récord y revancha, 400 puntos en ambos. Capturas de golpes dobles revisadas. 140 pruebas aprobadas y una omitida. Safari físico pendiente. Versión 09cbd0a, rollback estable-20261202-pre-rotulos (64e4088).
 
+<<<<<<< HEAD
 ## Actualización 2026-12-02 · Prueba «escena viva» de ¡Otra, Margot! (Claude)
 - Crítica de diseño: la escena era una foto fija que se cambiaba por otras fotos enteras en cada golpe (0,32 s); las poses de Marine y Duque casi no cambian. Detalle en el doc del proyecto claude.ai `margoush_critica_otra_margot_20261202`.
 - Facu eligió la opción A: personajes en capas animadas en código (2.5D), taza y plato posiblemente en 3D con Three.js.
@@ -1459,4 +1460,3 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - `3d/js/assets.js`, `3d/js/cine.js`, `3d/js/chase.js`: precarga de `cepi_walk_sheet`, `lale_walk_sheet` y `pinky_walk_sheet` para evitar que la banda se deslice como imagen estática en la intro; Chaky corre con su tira de 6 cuadros llevando el cochecito en la intro; animación continua de Chaky en Caminito.
 - QA: `node tools/stamp_versions.mjs`, `npm test` (208 aprobadas, 1 omitida por numpy local, 0 fallos) y E2E `tests/e2e/chaky_margot_3d.e2e.mjs` verde en Chromium escritorio (1280×720) y móvil emulado iPhone 15 Pro Max (430×932 táctil), verificando Chaky 2D Pixar, Margot, Cepi, Lale y Pinky con capturas revisadas y 0 errores de consola. No reemplaza Safari físico.
 - Rollback previo a esta tanda: `3936118`.
-- (9/12) Portada H v2: minijuegos grandes y directos (3 tarjetas), CONTINUAR chico, fila [¡JUGAR! | Jefes | Ranking]; teléfonos bajos sin podio. Links `?probar=` ya no muestran la calle al arrancar (cubierta oscura `#probar-cover`). Deshacer: revertir este commit; `?portada=g` = portada anterior.
