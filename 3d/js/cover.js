@@ -87,7 +87,7 @@ const TEMPLATES = {
           <button type="button" class="ph-hero on" data-hero="douge" aria-pressed="true"><span class="ph-ava" data-who="douge"><img src="assets/douge_idle.webp" alt=""></span><b>Douge</b></button>
           <button type="button" class="ph-hero" data-hero="marine" aria-pressed="false"><span class="ph-ava" data-who="marine"><img src="assets/marine_idle.webp" alt=""></span><b>Marine</b></button>
         </div>
-        <button id="btn-play" class="pg-play ph-play">¡JUGAR!</button>
+        <button id="btn-play" class="pg-play">¡JUGAR!</button>
         <div class="ph-tabs">
           <button type="button" class="ph-tab" data-sheet="challenges"><b>Desafíos</b></button>
           <button id="btn-ranking" type="button" class="ph-tab"><b>Ranking</b></button>
@@ -129,7 +129,7 @@ const TEMPLATES = {
       </div>
       <div class="pg-side">
         ${CONTINUE}
-        <button id="btn-play" class="pg-play ph-play">¡JUGAR!</button>
+        <button id="btn-play" class="pg-play">¡JUGAR!</button>
         ${PODIUM('pa-record pg-record')}
         <button id="btn-ranking" class="pa-link pg-link">Ver ranking completo</button>
         <div class="pg-block" role="group" aria-label="Minijuegos">

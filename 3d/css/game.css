@@ -1526,6 +1526,6 @@ body.portrait #chase-ui[data-theme="caminito"] #chase-bat { bottom: auto; top: c
 /* Portada H v2: teléfonos bajos (≤700px): sin podio, idioma en la esquina */
 @media (max-height: 700px) and (orientation: portrait) {
   #screen-menu[data-v="h"] .ph-record { display: none; }
-  #screen-menu[data-v="h"] .ph-poster { width: min(100vw,560px,calc((100dvh - 395px) * 0.7467)); }
+  #screen-menu[data-v="h"] .ph-poster { width: min(100vw,560px,calc((100dvh - 300px) * 0.7467)); }
   #screen-menu[data-v="h"] .ph-lang { position: fixed; top: max(8px, var(--safe-t, 0px)); right: 8px; width: 96px; height: 36px; }
 }
