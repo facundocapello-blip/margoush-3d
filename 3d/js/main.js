@@ -1089,6 +1089,21 @@ game.contextLost = false;
 function quickTest(heroId, id) {
   const q = QUICK_TESTS[id];
   const deferRender = !!(q.run || q.stage === 'galpon');
+  // Los links ?probar= de jefes/minijuegos no deben mostrar la calle un instante: cortina oscura hasta que entra la escena
+  const wantsStreet = ['calle', 'francia', 'caminito', 'paris', 'campo', 'byd', 'persecucion'].includes(id);
+  if (!wantsStreet) {
+    const cv = document.createElement('div');
+    cv.id = 'probar-cover';
+    cv.style.cssText = 'position:fixed;inset:0;z-index:88;background:#100a1e';
+    document.body.appendChild(cv);
+    const t0 = performance.now();
+    const poll = () => {
+      const ready = document.getElementById('interlude-cover') || (game.arena && game.arena.active) || game.state === 'chase' || game.state === 'bonus' || performance.now() - t0 > 7000;
+      if (ready) { setTimeout(() => cv.remove(), 250); return; }
+      setTimeout(poll, 60);
+    };
+    poll();
+  }
   startRun(heroId, false, { street: true, deferRender });
   if (q.stage) game.setStage(q.stage);
   if (q.run) q.run();

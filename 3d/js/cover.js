@@ -77,6 +77,11 @@ const TEMPLATES = {
     <div class="ph-layout">
       <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261129b" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
       <div class="ph-dock">
+        <div class="ph-games" role="group" aria-label="Minijuegos">
+          <a class="ph-game" href="otra-margot.html"><i aria-hidden="true">🎵</i><b>¡Otra, Margot!</b><small>Ritmo</small></a>
+          <a class="ph-game" href="torre-medialunas.html"><i aria-hidden="true">🥐</i><b>Torre de medialunas</b><small>Equilibrio</small></a>
+          <a class="ph-game" href="cuadra-caja.html"><i aria-hidden="true">💵</i><b>Cuadrá la caja</b><small>Números</small></a>
+        </div>
         ${CONTINUE}
         <div class="ph-heroes" role="group" aria-label="Elegí tu héroe">
           <button type="button" class="ph-hero on" data-hero="douge" aria-pressed="true"><span class="ph-ava" data-who="douge"><img src="assets/douge_idle.webp" alt=""></span><b>Douge</b></button>
