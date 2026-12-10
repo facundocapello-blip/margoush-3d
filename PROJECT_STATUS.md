@@ -2,6 +2,17 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-09 · V1 (intro) definitivo en video — para que Facu lo mire en el iPhone
+
+- Link: https://facundocapello-blip.github.io/margoush-3d/3d/?historia=video (o suelto: `?probar=video-intro&historia=video`). El juego por defecto no cambió.
+- 25 s, guion en `cine/guiones/intro.md` (revisado con la skill `sakurai`): domingo en Le Concept con Douge, Marine y Margot → Margot se ríe → entra BIG CHAKY (temblor y fogonazo) → la banda cobra (vuelan billetes) → Chaky se lleva el cochecito → persecución por Caminito (el del bombo los traba) → Hangar VIP de Ezeiza → remate: Chaky de disco «¡Bienvenidos a mi pista de baile!» y entra el duelo. Aparecen los dos héroes, así sirve para cualquier elección. Todos los personajes con sus tiras de cuadros; Margot nunca llora.
+- Sonido sintetizado dentro del video (`cine/audio/sintetizar.py`: tango, golpe, monedas, cumbia, bombo, disco). 960×540, 2,28 MB.
+- Frases FR nuevas para que Marine revise: « Quel beau dimanche, Margot ! », « MARGOT : Areuh, areuh ! », « BIG CHAKY : Ce bébé sera à moi ! Mouah, ah ! », « Je vous paie ce que vous voulez ! Ramenez-la-moi ! », « Plus vite, plus vite ! », « Il l’emmène à l’aéroport d’Ezeiza ! », « Bienvenue sur ma piste de danse ! ».
+- Para decidir con Facu: con el celu parado el video 16:9 queda en una franja chica en el medio (430×242), con los subtítulos abajo, fuera del video. Con el celu acostado ocupa toda la pantalla.
+- Margot en el cochecito: hay una sola celda despierta (`margot_sheet` 1; la 0 duerme y la 2 llora), así que en el cochecito se mueve con el cochecito y no por cuadros. En el primer plano usa su tira de festejo de 12 cuadros.
+- QA: `npm test` 234/234, `cine_assets.test.mjs` OK, `video_cine.e2e.mjs` 32/32 en Chromium 1280×720 y 430×932 táctil (una corrida dio 13 y no se repitió en las tres siguientes), cuadros revisados a mano. Emulado Chromium, no Safari físico.
+- Rollback: `git revert` de este commit (vuelve a la intro provisoria).
+
 ## 2026-12-09 · La historia en video, detrás de `?historia=video` (plan `2026-12-10-historia-en-video`, tareas 1–4)
 
 - **Solo con `?historia=video`** (o `localStorage['margoush3d_historia'] = 'video'`). Sin eso el juego hace exactamente lo de antes.

@@ -1,1 +1,9 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "¡Big Chaky se lleva a Margot!", "fr": "Big Chaky enlève Margot !" }] }
+{ "cues": [
+  { "t0": 0.4, "t1": 2.9, "es": "¡Qué lindo domingo, Margot!", "fr": "Quel beau dimanche, Margot !" },
+  { "t0": 3.0, "t1": 4.4, "es": "MARGOT: ¡Ajó, ajó!", "fr": "MARGOT : Areuh, areuh !" },
+  { "t0": 4.9, "t1": 7.9, "es": "BIG CHAKY: ¡Esa bebé va a ser mía! ¡Jua, jua!", "fr": "BIG CHAKY : Ce bébé sera à moi ! Mouah, ah !" },
+  { "t0": 8.1, "t1": 10.9, "es": "BIG CHAKY: ¡Les pago lo que quieran! ¡Tráiganmela!", "fr": "BIG CHAKY : Je vous paie ce que vous voulez ! Ramenez-la-moi !" },
+  { "t0": 11.2, "t1": 13.4, "es": "MARGOT: ¡Más rápido, más rápido!", "fr": "MARGOT : Plus vite, plus vite !" },
+  { "t0": 14.0, "t1": 17.5, "es": "¡Se la lleva a Ezeiza!", "fr": "Il l’emmène à l’aéroport d’Ezeiza !" },
+  { "t0": 22.6, "t1": 25.0, "es": "BIG CHAKY: ¡Bienvenidos a mi pista de baile!", "fr": "BIG CHAKY : Bienvenue sur ma piste de danse !" }
+] }
