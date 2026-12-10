@@ -2,6 +2,16 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-09 · V1 (intro) rehecho con Google Flow (Veo 3.1 Lite)
+
+- Motivo: Facu vio la versión de Remotion con errores (personajes en el aire, fachada quieta, Chaky en 3 tamaños y de espaldas). La intro ahora son 3 clips de Flow generados con referencias del juego (3 imágenes por pedido; Douge + Marine + Margot van juntos en `ref_familia.png`).
+- Tomas: (1) 0–7,9 s paseo en Caminito y Chaky se lleva el cochecito; (2) 7,9–13,1 s persecución, el de la murga con bombo se cruza (cortado en 5,2 s porque después aparece una segunda bebé); (3) 13,1–21 s Hangar VIP: Chaky de disco posa y termina en primer plano señalando. Sonido de Veo (música y efectos).
+- 960×540 crf 30, 2,13 MB, 21 s. Subtítulos nuevos en `subs/intro.json`; frase FR nueva para Marine: « BIG CHAKY : Qui ose me défier ? ». Se sacaron «Areuh» y «Je vous paie…» (ya no hay esas tomas).
+- Fuentes y prompts: `subir_a_flow_cine/intro_flow/` (local, sin commitear) y proyecto de Flow «dic 09 - 22:58». Costo: 30 puntos.
+- Pendiente: carteles con faltas en la toma 1 («KIESCO», «PARRIILA»); Douge y Marine se parecen menos en la toma 2. El proyecto Remotion (`cine/`) queda para los demás videos hasta decidir.
+- QA: `npm test` 234/234, `video_cine.e2e.mjs` 32/32 (Chromium emulado 1280×720 y 430×932 táctil, no Safari físico); cortes revisados por cuadros.
+- Rollback: `git revert` de este commit (vuelve a la intro de Remotion).
+
 ## 2026-12-09 · V1 (intro) definitivo en video — para que Facu lo mire en el iPhone
 
 - Link: https://facundocapello-blip.github.io/margoush-3d/3d/?historia=video (o suelto: `?probar=video-intro&historia=video`). El juego por defecto no cambió.
