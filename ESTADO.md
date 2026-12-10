@@ -1,6 +1,7 @@
 # ESTADO — MARGOUSH 3D
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
+- 2026-12-09 (Claude): en curso el plan `docs/superpowers/plans/2026-12-10-historia-en-video.md`. Tareas 1-3 hechas y commiteadas en `main` **local, sin push** (el juego no cambia). Registro: `.superpowers/sdd/2026-12-10-historia-en-video/progress.md` (local). **Sigue la Tarea 4** (con Opus); frenar en el Paso 6 de la Tarea 5 para que Facu vea la intro en el iPhone. Videos: `cd cine && npm install && node render.mjs`. Lo de abajo es de la sesión anterior.
 - Actualizado el 2026-12-08 por Codex. Primera tanda aprobada tras la auditoría de campaña, WebGL y UI.
 - Carpeta oficial `C:\Users\fcapello\work\proyectos\margoush-3d`. Rama única `main`.
 - Publicado: https://facundocapello-blip.github.io/margoush-3d/3d/ · Pinky (`Cuadrá la caja`): https://facundocapello-blip.github.io/margoush-3d/3d/cuadra-caja.html · Torre: https://facundocapello-blip.github.io/margoush-3d/3d/torre-medialunas.html · ¡Otra, Margot!: https://facundocapello-blip.github.io/margoush-3d/3d/otra-margot.html · Crayones: https://facundocapello-blip.github.io/margoush-3d/3d/crayones.html · Shhh…: https://facundocapello-blip.github.io/margoush-3d/3d/shhh.html.
