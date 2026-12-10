@@ -500,6 +500,13 @@ body.cine-on #hud, body.cine-on #touch, body.cine-on #boss-bar { opacity: 0; poi
 .cine-skip { position: absolute; top: calc(13vh + 10px); right: max(12px, env(safe-area-inset-right)); pointer-events: auto; font: 800 15px Fredoka, sans-serif; letter-spacing: 0.08em; color: #fff; background: #0008; border: 2px solid #fff6; border-radius: 999px; padding: 8px 14px; }
 @media (prefers-reduced-motion: reduce) { .cine-bar, .cine-sub.cpop, .cine-cap.cpop { animation: none; } }
 
+/* ---------- Videos de la historia (video_cine.js) ---------- */
+#video-cine { position: fixed; inset: 0; z-index: 30; background: #0b0712; }
+#video-cine.hidden { display: none; }
+#video-cine video { width: 100%; height: 100%; object-fit: contain; }
+.video-cine-panel { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 16px; background: #100a1ee6; color: #fff3d7; text-align: center; }
+.video-cine-panel p { margin: 0; font: 700 clamp(20px, 5vw, 28px)/1.15 Fredoka, sans-serif; }
+
 /* Viaje en avión entre Buenos Aires y Francia: un avioncito cruza la pantalla */
 #level-card.travel::before { content: '✈'; position: absolute; top: -70px; left: 50%; font-size: clamp(40px, 10vw, 72px); color: #fff; text-shadow: 0 6px 14px #0008; animation: plane-fly 2.6s ease-in-out 0.3s both; }
 @keyframes plane-fly { from { transform: translate(-75vw, 40px) rotate(-8deg); } to { transform: translate(75vw, -30px) rotate(-14deg); } }

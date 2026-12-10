@@ -52,6 +52,8 @@ export const TEXTOS = {
   'Se interrumpieron los gráficos 3D. Recargá para volver a jugar.': "Les graphismes 3D ont été interrompus. Recharge la page pour rejouer.",
   'Reintentar': 'Réessayer',
   'No se pudo cargar el minijuego.': 'Impossible de charger le mini-jeu.',
+  'No se pudo cargar el video.': 'Impossible de charger la vidéo.',
+  '▶ VER': '▶ VOIR',
   'Minijuego': 'Mini-jeu',
   'Saltar': 'Passer',
   'Volver al menú': 'Retour au menu',
