@@ -31,6 +31,8 @@ import { isReducedMotion, setReducedMotion } from './feedback.js';
 import { createMargot } from './margot.js';
 import { SpriteActor } from './sprites.js';
 import { bossLifeAdvantage, interludeReward, FULL_HP } from './interlude.js';
+import { STEPS, nextStep, checkpointStep } from './campaign_flow.js';
+import { createVideoCine } from './video_cine.js';
 
 const freshWaves = () => Object.fromEntries(WAVES.map(w => [w.id, 'idle']));
 
@@ -65,7 +67,15 @@ const game = {
 };
 window.__game = game;
 
-let assets, world, input, fx, audio, ui;
+let assets, world, input, fx, audio, ui, videoCine;
+// La historia contada en video: se prueba con ?historia=video hasta que Facu apruebe los 6 videos.
+const VIDEO_FLOW = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    return q.get('historia') === 'video' || (q.get('probar') || '').toLowerCase().startsWith('video-') ||
+      localStorage.getItem('margoush3d_historia') === 'video';
+  } catch (_) { return false; }
+})();
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 
 // Rendimiento: mide la lógica por cuadro y baja la calidad si el equipo no llega a 38 FPS sostenidos
@@ -221,6 +231,7 @@ function updateHud(dt = 0) {
 
 function clearRun() {
   closeMinigame?.();
+  videoCine?.stop();
   clearCurtain();
   game.levelExit = false;
   game.pausedFrom = null;
@@ -357,6 +368,7 @@ function resumeAt(cp, { retry = false } = {}) {
   game.score.restore(cp.score);
   game.time = cp.time || 0;
   const id = cp.id;
+  if (VIDEO_FLOW) { runStep(checkpointStep(id), { hp: cp.bossHp ?? null, retry }); return; }
   if (id === 'calle') { startChaseRun('caminito'); return; } // Acto 1: corrés detrás de Chaky (ya no se camina la calle)
   if (id === 'chaky' || id === 'boss') {
     clearWavesBefore(WAVES.findIndex(w => w.level === 2));
@@ -527,6 +539,42 @@ function startBydLevel() {
   continueTransition(wait, () => { if (TOUCH) $('#touch').classList.remove('hidden'); game.bonus.start(); });
 }
 game.startBydLevel = startBydLevel;
+// ---------- historia en video: video → interludio → jefe (campaign_flow.js) ----------
+function runStep(id, { hp = null, retry = false } = {}) {
+  const at = STEPS.findIndex(s => s.id === id);
+  if (at < 0) return;
+  const step = STEPS[at], next = nextStep(id);
+  if (step.kind === 'video') {
+    // El checkpoint es el jefe que sigue: si se corta, CONTINUAR no repite el video
+    const boss = STEPS.slice(at).find(s => s.kind === 'boss');
+    if (boss) saveCheckpoint(boss.boss);
+    input.reset();
+    game.state = 'video';
+    game.videoStep = id;
+    videoCine.play(step.video, game.heroId, {
+      onEnd: () => {
+        if (next) { runStep(next); return; }
+        game.state = 'playing';
+        finish(true);
+      },
+      onMenu: () => game.goMenu()
+    });
+    return;
+  }
+  if (step.kind === 'interlude') { openInterlude(step.interlude, life => runStep(next, { hp: life })); return; }
+  if (step.boss === 'chaky') spawnBoss({ retry });
+  else if (step.boss === 'cepi') spawnCepi({ hp, retry });
+  else if (step.boss === 'lale') spawnLale({ hp });
+  else if (step.boss === 'pinky') spawnPinky({ hp });
+  else spawnFacu({ hp });
+}
+game.runStep = runStep;
+// Arranque de la campaña desde la portada
+function startCampaign(heroId) {
+  if (!VIDEO_FLOW) { startRun(heroId, true); return; }
+  startRun(heroId, false, { street: true, deferRender: true });
+  runStep('video:intro');
+}
 let closeMinigame = null;
 function mountMinigame(src, resultType, onResult, onSkip = null) {
   closeMinigame?.();
@@ -613,6 +661,7 @@ game.openInterlude = openInterlude;
 function openCuadraCaja(hp) {
   mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}`, 'cc:result', () => {
     if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
+    if (VIDEO_FLOW) { runStep('video:post_pinky'); return; }
     game.state = 'curtain';
     const poses = Promise.allSettled([assets.ensure('pinky_actions_sheet')]);
     continueTransition(poses, () => playMiniScene('post_pinky', () => spawnFacu()));
@@ -1078,7 +1127,8 @@ const QUICK_TESTS = {
   campo: { run: () => startChaseRun('campo') },
   byd: { run: () => startBydLevel() },
   calle: {},
-  francia: { stage: 'francia' }
+  francia: { stage: 'francia' },
+  ...Object.fromEntries(STEPS.filter(s => s.kind === 'video').map(s => ['video-' + s.video, { run: () => runStep(s.id) }]))
 };
 const URL_PROBAR = (() => { try { const v = (new URLSearchParams(location.search).get('probar') || '').toLowerCase(); return QUICK_TESTS[v] ? v : null; } catch (_) { return null; } })();
 let PROBAR = URL_PROBAR;
@@ -1119,9 +1169,10 @@ function finish(won) {
 game.finish = finish;
 
 // ---------- pausa ----------
-const PAUSABLE = new Set(['playing', 'intro', 'transition', 'curtain', 'chase', 'bonus', 'arena', 'arena-cepi', 'arena-lale', 'arena-pinky', 'arena-facu', 'rescue']);
+const PAUSABLE = new Set(['playing', 'intro', 'video', 'transition', 'curtain', 'chase', 'bonus', 'arena', 'arena-cepi', 'arena-lale', 'arena-pinky', 'arena-facu', 'rescue']);
 function pause() {
   if (!PAUSABLE.has(game.state)) return;
+  if (game.state === 'video') videoCine.stop();
   game.pausedFrom = game.state;
   game.state = 'paused';
   input.reset();
@@ -1149,6 +1200,7 @@ function resume() {
   const transitions = pausedTransitions;
   pausedTransitions = [];
   for (const complete of transitions) complete();
+  if (game.state === 'video') runStep(game.videoStep);
 }
 game.pause = pause;
 game.resume = resume;
@@ -1248,7 +1300,7 @@ function frameStep(now) {
       }
     }
   }
-  if (game.state === 'curtain' || game.state === 'interlude') {
+  if (game.state === 'curtain' || game.state === 'interlude' || game.state === 'video') {
     // Evita que aparezca un destello de la calle (Caminito/París) mientras carga un jefe o minijuego
     renderer.setClearColor(0x100a1e, 1);
     renderer.clear();
@@ -1358,6 +1410,7 @@ async function boot() {
   input = createInput({ canvas, joystick: $('#joystick'), knob: $('#knob'), zone: $('#stick-zone'), buttons: document.querySelectorAll('.act') });
   fx = createFx(scene, camera, $('#labels'), $('#flash'));
   audio = createAudio(assets);
+  videoCine = createVideoCine({ root: document.body, audio });
   const ctx = { scene, assets, world, input, fx, camera, game, audio };
   const ranking = createRanking({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
   game.ranking = ranking;
@@ -1403,6 +1456,7 @@ async function boot() {
       game.chakyDone = true;
       game.state = 'playing'; last = 0;
       if (PROBAR && PROBAR.startsWith('chaky')) { game.onBossDown(); return; }
+      if (VIDEO_FLOW) { runStep('video:post_chaky'); return; }
       playMiniScene('post_chaky', () => startChaseRun());
     },
     onDown() { game.state = 'playing'; finish(false); }
@@ -1414,6 +1468,7 @@ async function boot() {
       game.cepiDone = true;
       game.state = 'playing'; last = 0;
       if (PROBAR && PROBAR.startsWith('cepi')) { finish(true); return; }
+      if (VIDEO_FLOW) { runStep('video:post_cepi'); return; }
       playMiniScene('post_cepi', () => enterAct3Street());
     },
     onDown() { game.state = 'playing'; finish(false); }
@@ -1425,6 +1480,7 @@ async function boot() {
       game.laleDone = true;
       game.state = 'playing'; last = 0;
       if (PROBAR && PROBAR.startsWith('lale')) { finish(true); return; }
+      if (VIDEO_FLOW) { runStep('video:post_lale'); return; }
       playMiniScene('post_lale', () => enterAct4Street());
     },
     onDown() { game.state = 'playing'; finish(false); }
@@ -1436,6 +1492,7 @@ async function boot() {
     onWin() {
       game.state = 'playing'; last = 0;
       if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
+      if (VIDEO_FLOW) { runStep('video:post_pinky'); return; }
       playMiniScene('post_pinky', () => spawnFacu());
     },
     onDown() { game.state = 'playing'; finish(false); }
@@ -1443,7 +1500,7 @@ async function boot() {
   // Jefe final (Acto 5): Facu «el Cerebro» en la galería HENRIS → Rescate y Foto Familiar (con Chaky y Facu)
   game.arenaFacu = createFacuArena({
     game, input, audio, assets, renderer, updateHud, pause, POWER,
-    onWin() { game.state = 'playing'; last = 0; game.onBossDown(); },
+    onWin() { game.state = 'playing'; last = 0; if (VIDEO_FLOW) runStep('video:final'); else game.onBossDown(); },
     onDown() { game.state = 'playing'; finish(false); }
   });
   game.bonus = createBonus({ game, input, audio, assets, renderer, updateHud, pause, POWER, SWINGS,
@@ -1501,10 +1558,11 @@ async function boot() {
     audio.sfx('coin');
     if (probarId && isFacuTest(probarId) && !facuUnlocked) passGate(() => quickTest(hero, probarId));
     else if (probarId) quickTest(hero, probarId);
-    else startRun(hero, true);
+    else startCampaign(hero);
   };
   $('#btn-play').addEventListener('click', (e) => {
     e.stopPropagation();
+    if (VIDEO_FLOW) videoCine.unlock();
     startCover();
     PROBAR = game.probar = URL_PROBAR;
     launchWithHero(selectedHero, PROBAR);
@@ -1559,6 +1617,7 @@ async function boot() {
   for (const card of document.querySelectorAll('.card')) card.addEventListener('click', () => {
     if (picking) return;
     picking = true;
+    if (VIDEO_FLOW && !PROBAR) videoCine.unlock();
     audio.setHero?.(card.dataset.hero);
     if (card.dataset.hero === 'marine') {
       audio.messiGoku();
@@ -1572,7 +1631,7 @@ async function boot() {
       picking = false;
       if (PROBAR && isFacuTest(PROBAR) && !facuUnlocked) passGate(() => quickTest(card.dataset.hero, PROBAR));
       else if (PROBAR) quickTest(card.dataset.hero, PROBAR);
-      else startRun(card.dataset.hero, true);
+      else startCampaign(card.dataset.hero);
     }, 1150);
   });
   $('#btn-pause').addEventListener('click', pause);
@@ -1592,6 +1651,7 @@ async function boot() {
   $('#btn-select-back').addEventListener('click', () => showScreen('screen-menu'));
   $('#btn-continue').addEventListener('click', () => {
     startCover();
+    if (VIDEO_FLOW) videoCine.unlock();
     const cp = storedCheckpoint();
     if (!cp) return paintContinue();
     if (cp.heroId === 'marine') audio.primeSpeech();

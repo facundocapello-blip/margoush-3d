@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { createInput } from '../3d/js/input.js';
 import { LEVELS, LE_CONCEPT_X, GATES, WAVES } from '../3d/js/level.js';
+import { STEPS, nextStep, checkpointStep } from '../3d/js/campaign_flow.js';
 
 const main = readFileSync(new URL('../3d/js/main.js', import.meta.url), 'utf8');
 
@@ -268,5 +269,52 @@ test('cover.js mantiene portada h por defecto y lista los 5 minijuegos en portad
   }
 });
 
+// ---------- historia en video (?historia=video) ----------
+const runStepSrc = () => main.slice(main.indexOf('function runStep('), main.indexOf('game.runStep = runStep;'));
+function videoContext(calls) {
+  const played = [];
+  return {
+    played,
+    game: { heroId: 'douge', state: 'playing', goMenu() {} },
+    VIDEO_FLOW: true, STEPS, nextStep, checkpointStep,
+    input: { reset() {} },
+    saveCheckpoint: id => calls.push('cp:' + id),
+    videoCine: { play: (video, heroId, handlers) => { calls.push('video:' + video); played.push(handlers); } },
+    openInterlude: (boss, done) => { calls.push('interlude:' + boss); done(12); },
+    spawnBoss: () => calls.push('boss:chaky'),
+    spawnCepi: ({ hp }) => calls.push('boss:cepi:' + hp),
+    spawnLale: () => calls.push('boss:lale'), spawnPinky: () => calls.push('boss:pinky'), spawnFacu: () => calls.push('boss:facu'),
+    startChaseRun: () => calls.push('chase'), startBydLevel: () => calls.push('byd'),
+    finish: won => calls.push('finish:' + won)
+  };
+}
 
+test('con videos, después de Chaky: guarda Cepi, pasa el video y abre ¡Otra, Margot! (sin persecución ni BYD)', () => {
+  const calls = [];
+  const ctx = videoContext(calls);
+  runInNewContext(runStepSrc() + "\nrunStep('video:post_chaky');", ctx);
+  assert.deepEqual(calls, ['cp:cepi', 'video:post_chaky']);
+  assert.equal(ctx.game.state, 'video');
+  ctx.played[0].onEnd();
+  assert.deepEqual(calls, ['cp:cepi', 'video:post_chaky', 'interlude:cepi', 'boss:cepi:12']);
+});
 
+test('con videos, el video final termina la partida ganada', () => {
+  const calls = [];
+  const ctx = videoContext(calls);
+  runInNewContext(runStepSrc() + "\nrunStep('video:final');", ctx);
+  ctx.played[0].onEnd();
+  assert.deepEqual(calls, ['video:final', 'finish:true']);
+});
+
+test('con videos, una partida guardada en el BYD entra directo a Cepi sin video', () => {
+  const calls = [];
+  const ctx = videoContext(calls);
+  Object.assign(ctx, {
+    CHECKPOINTS: { byd: {} }, startRun() {},
+    game: { ...ctx.game, score: { restore() {} } }
+  });
+  const resumeSrc = main.slice(main.indexOf('function resumeAt('), main.indexOf('game.resumeAt = resumeAt;'));
+  runInNewContext(runStepSrc() + resumeSrc + "\nresumeAt({ id: 'byd', heroId: 'douge', score: 0 });", ctx);
+  assert.deepEqual(calls, ['boss:cepi:null']);
+});

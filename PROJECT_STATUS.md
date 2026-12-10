@@ -2,6 +2,17 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-09 · La historia en video, detrás de `?historia=video` (plan `2026-12-10-historia-en-video`, tareas 1–4)
+
+- **Solo con `?historia=video`** (o `localStorage['margoush3d_historia'] = 'video'`). Sin eso el juego hace exactamente lo de antes.
+- Campaña con videos: JUGAR → video de la intro → Chaky → video → ¡Otra, Margot! → Cepi → video → Torre → Lale → video → Crayones → Pinky (+ Cuadrá la caja) → video → Shhh → Facu → video final → resultado. Sin persecuciones ni BYD. Orden en `3d/js/campaign_flow.js`, reproductor en `3d/js/video_cine.js`, proyecto Remotion en `cine/` (`cd cine && npm install && node render.mjs`).
+- **Los 7 videos son provisorios** (7 s, un personaje animado y el nombre del lugar, entre 0,65 y 1,2 MB). Los definitivos vienen en las tareas 5–7, empezando por la intro.
+- Cada video guarda el checkpoint del jefe que sigue; CONTINUAR y los checkpoints viejos (`calle`, `acto2`, `byd`, `acto3`, `francia`, `acto4`) entran directo al jefe. Si el video no carga, a los 8 s aparecen Reintentar / Saltar / Volver al menú. Si Safari no deja sonar el video, aparece «▶ VER». Pausar o salir al menú corta el video; SEGUIR lo vuelve a empezar. Links sueltos: `?probar=video-intro`, `video-post_chaky`, … `video-final`.
+- Subtítulos ES/FR fuera del video (`3d/assets/cine/subs/*.json`). Frases FR provisorias para que Marine revise: «Big Chaky enlève Margot !», «Cepi s’enfuit avec Margot dans sa voiture.», «Lale emmène Margot à Paris.», «Maintenant, Margot est avec Pinky.», «Le chèque de Pinky est refusé… et c’est Facu qui l’a signé !», «Margot rentre à la maison !», «▶ VOIR», «Impossible de charger la vidéo.».
+- Pendiente para la Tarea 5: con el celu parado, el video 16:9 se ve en una franja chica en el medio (430×242).
+- QA: `npm test` 234/234. Nuevo `tests/e2e/video_cine.e2e.mjs` en Chromium 1280×720 y 430×932 táctil: intro, SALTAR, video caído con 503, «▶ VER», francés y salida al menú, con 0 errores de consola. Además se jugó intro → Chaky → video → ¡Otra, Margot! → Cepi en las dos vistas. `checkpoint.e2e.mjs` e `interludios_campana.e2e.mjs` ya fallaban antes de esta tanda (buscan la pantalla vieja de selección de héroe). Emulado Chromium, no Safari físico. `3d/assets`: 12 → 18 MB.
+- Rollback: `git revert` de los commits de esta tanda (base `550c2c4`). Para apagarlo sin revertir alcanza con no usar `?historia=video`.
+
 ## 2026-12-08 · Recuperación de interludios, memoria de persecuciones y detalles de portada
 
 - La campaña espera la confirmación del minijuego antes de mostrarlo. Si falla la carga, ofrece reintentar, volver al menú o saltar un interludio sin bonificación. Cuadrá la caja conserva el checkpoint y la ventaja de Margot al reintentar. También se corrigió una llamada a una función inexistente en **Continuar** y **Ranking**.
