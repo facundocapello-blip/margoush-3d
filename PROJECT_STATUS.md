@@ -2,6 +2,13 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-11 · Auditoría de V1–V5 y de los dos finales provisorios
+
+- Base auditada `1ce5839`, alineada con `origin/main` y Pages. Coincidieron los hashes de los siete MP4 y de los módulos de campaña y reproducción. La aprobación en iPhone cubre la intro de Flow. V2–V5 requieren revisión en Safari físico.
+- Conservar V1. Remontar V3 para evitar el jet duplicado y V5 para recortar el cheque. Regenerar solo V2-A y V4-A por saltos en la carga del cochecito. Los finales de Remotion de `c6a93ae` siguen siendo provisorios. Propuesta para V6: rescate en HENRIS, variantes Douge/Marine y foto de la escena en el resultado.
+- Pruebas de la auditoría: Chromium escritorio 1280×720, móvil táctil emulado 430×932 y giro a 932×430. Se verificaron destinos, dos variantes finales, ES/FR, recuperación 503, pausa con Escape y Continuar. El control táctil de pausa queda tapado. `npm test`: 234 aprobadas, 1 omitida, 0 fallos. Ver alcance, timestamps, revisión FR y comparación de modelos en [el informe](docs/AUDITORIA-CINEMATICAS-2026-12-11.md).
+- Cierre documental local. La producción, el gasto de puntos y la publicación quedan pendientes de aprobación. El rollback del registro es revertir el commit documental. La futura tanda de juego deberá anotar su propia base estable antes de publicar.
+
 ## 2026-12-11 · Skill de arte actualizado al flujo de Google Flow
 
 - `.agents/skills/margoush-art/SKILL.md` documenta las tandas de Nano Banana para imágenes, Omni para sprites extraídos de video y Veo para cinemáticas. Incluye preparación de referencias, acuerdo de puntos, edición, QA y los límites que controlan los tests. También se actualizó el estado de publicación en `cine/guiones/videos_flow.md` y el traspaso en `ESTADO.md`.
