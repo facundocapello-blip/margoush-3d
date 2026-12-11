@@ -1,1 +1,5 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "Lale se lleva a Margot a París.", "fr": "Lale emmène Margot à Paris." }] }
+{ "cues": [
+  {"t0": 0.4, "t1": 3.6, "es": "LALE: ¡Chaky me presta su jet!", "fr": "LALE : Chaky me prête son jet !"},
+  {"t0": 8.2, "t1": 11.9, "es": "LALE: ¡Me llevo a Margot a la casa central de Le Blé, en París!", "fr": "LALE : J’emmène Margot au siège du Blé, à Paris !"},
+  {"t0": 12.2, "t1": 15.6, "es": "LALE: ¡Tengo manteca para todos!", "fr": "LALE : J’ai du beurre pour tout le monde !"}
+] }

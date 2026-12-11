@@ -1,1 +1,5 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "Ahora Margot está con Pinky.", "fr": "Maintenant, Margot est avec Pinky." }] }
+{ "cues": [
+  {"t0": 0.3, "t1": 2.7, "es": "PINKY: ¡El cheque de Chaky rebotó!", "fr": "PINKY : Le chèque de Chaky est refusé !"},
+  {"t0": 2.9, "t1": 6.8, "es": "PINKY: ¡Me llevo a Margot al Galpón hasta que me cuadren la caja!", "fr": "PINKY : J’emmène Margot au Galpón jusqu’à ce que ma caisse soit juste !"},
+  {"t0": 8.4, "t1": 12.8, "es": "PINKY: ¡Juntá los billetes y pagá la deuda!", "fr": "PINKY : Ramasse les billets et paie la dette !"}
+] }

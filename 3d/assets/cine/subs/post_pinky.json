@@ -1,1 +1,5 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "El cheque de Pinky rebota… ¡y lo firmó Facu!", "fr": "Le chèque de Pinky est refusé… et c’est Facu qui l’a signé !" }] }
+{ "cues": [
+  {"t0": 3.8, "t1": 7.8, "es": "PINKY: ¡Hoy no se cobra… pero el cheque lo firmó Facu!", "fr": "PINKY : Pas de paiement aujourd’hui… mais c’est Facu qui a signé !"},
+  {"t0": 8.4, "t1": 11.2, "es": "FACU: Pinky nunca pensó solo…", "fr": "FACU : Pinky n’a jamais réfléchi tout seul…"},
+  {"t0": 11.6, "t1": 15.6, "es": "FACU: ¡Los espero en mi galería HENRIS, con Margot!", "fr": "FACU : Je vous attends à ma galerie HENRIS, avec Margot !"}
+] }

@@ -1,1 +1,6 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "Cepi escapa con Margot en su auto.", "fr": "Cepi s’enfuit avec Margot dans sa voiture." }] }
+{ "cues": [
+  {"t0": 0.3, "t1": 2.7, "es": "BIG CHAKY: ¡Cepi! ¡Llevatela en el BYD!", "fr": "BIG CHAKY : Cepi ! Emmène-la dans la BYD !"},
+  {"t0": 2.9, "t1": 5.4, "es": "CEPI: ¡A fondo por la 9 de Julio!", "fr": "CEPI : À fond sur la 9 de Julio !"},
+  {"t0": 7.0, "t1": 9.4, "es": "CEPI: ¡Mi eléctrico en 48 cuotas!", "fr": "CEPI : Mon électrique à crédit sur 48 mois !"},
+  {"t0": 9.8, "t1": 13.2, "es": "CEPI: ¡Si querés a Margot, ganame un Punto de Oro!", "fr": "CEPI : Tu veux Margot ? Gagne-moi un point en or !"}
+] }

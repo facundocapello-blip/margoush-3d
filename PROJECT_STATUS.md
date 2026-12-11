@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-11 · V2 a V5 definitivos con Google Flow (detrás de `?historia=video`)
+
+- Reemplazan los videos provisorios: `post_chaky` (13,4 s, Obelisco y choque en el pádel), `post_cepi` (15,9 s, jet y Le Blé), `post_lale` (13,6 s, campo y Galpón), `post_pinky` (15,9 s, cheque y galería HENRIS). 960×540, entre 0,97 y 1,42 MB, con sonido de Veo. Subtítulos ES/FR según `cine/guiones/videos_flow.md` (**frases FR para que Marine revise** en `3d/assets/cine/subs/`).
+- 8 clips Veo 3.1 Lite (60 puntos nuevos), fuentes en `subir_a_flow_cine/clips/` (local). Recortes: A de V2 hasta 5,5 s; A de V4 0–3,6 s + 6–8 s.
+- Pendiente: en V3 el cartel de fondo dice «Airpopt Disco»; en V4 los papás se ven chicos y distintos a los de las referencias de la intro.
+- QA: `npm test` 234/234 (1 omitida), `video_cine.e2e.mjs` OK, cada video visto en Chromium 1280×720 y 430×932 táctil sin errores. No es Safari físico.
+- Rollback: `git revert` de este commit (vuelven los provisorios).
+
 ## 2026-12-09 · V1 (intro) rehecho con Google Flow (Veo 3.1 Lite)
 
 - Motivo: Facu vio la versión de Remotion con errores (personajes en el aire, fachada quieta, Chaky en 3 tamaños y de espaldas). La intro ahora son 3 clips de Flow generados con referencias del juego (3 imágenes por pedido; Douge + Marine + Margot van juntos en `ref_familia.png`).
