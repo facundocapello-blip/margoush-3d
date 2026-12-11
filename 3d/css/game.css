@@ -504,6 +504,23 @@ body.cine-on #hud, body.cine-on #touch, body.cine-on #boss-bar { opacity: 0; poi
 #video-cine { position: fixed; inset: 0; z-index: 30; background: #0b0712; }
 #video-cine.hidden { display: none; }
 #video-cine video { width: 100%; height: 100%; object-fit: contain; }
+#video-cine .cine-bar.bottom {
+  height: auto; min-height: 56px; padding: 12px max(16px, var(--safe-r)) calc(10px + var(--safe-b)) max(16px, var(--safe-l));
+  background: linear-gradient(transparent, #0b0712e8); animation: none; pointer-events: none;
+}
+#video-cine .cine-sub { font-size: clamp(16px, min(4.4vw, 5vh), 24px); text-wrap: balance; }
+.video-cine-controls {
+  position: absolute; top: calc(8px + var(--safe-t)); left: max(10px, var(--safe-l)); right: max(10px, var(--safe-r));
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+#video-cine .cine-skip, #video-cine .cine-pause {
+  position: static; min-height: 44px; padding: 6px 14px; pointer-events: auto; font: 700 14px Fredoka, sans-serif;
+  color: #fff; background: #0b0712dc; border: 1px solid #fff7; border-radius: 999px;
+}
+@media (max-aspect-ratio: 4/5) {
+  #video-cine .video-cine-controls { top: max(calc(8px + var(--safe-t)), calc(50% - 28.125vw - 52px)); }
+  #video-cine .cine-bar.bottom { top: calc(50% + 28.125vw); bottom: auto; background: none; }
+}
 .video-cine-panel { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 16px; background: #100a1ee6; color: #fff3d7; text-align: center; }
 .video-cine-panel p { margin: 0; font: 700 clamp(20px, 5vw, 28px)/1.15 Fredoka, sans-serif; }
 

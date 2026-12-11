@@ -1,5 +1,5 @@
 { "cues": [
   {"t0": 0.4, "t1": 3.6, "es": "LALE: ¡Chaky me presta su jet!", "fr": "LALE : Chaky me prête son jet !"},
-  {"t0": 8.2, "t1": 11.9, "es": "LALE: ¡Me llevo a Margot a la casa central de Le Blé, en París!", "fr": "LALE : J’emmène Margot au siège du Blé, à Paris !"},
-  {"t0": 12.2, "t1": 15.6, "es": "LALE: ¡Tengo manteca para todos!", "fr": "LALE : J’ai du beurre pour tout le monde !"}
+  {"t0": 6.49, "t1": 10.19, "es": "LALE: ¡Me llevo a Margot a Le Blé, en París!", "fr": "LALE : J’emmène Margot chez Le Blé, à Paris !"},
+  {"t0": 10.49, "t1": 12.6, "es": "LALE: ¡Tengo manteca para todos!", "fr": "LALE : J’ai du beurre pour tout le monde !"}
 ] }

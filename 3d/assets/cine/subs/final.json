@@ -1,1 +1,11 @@
-{ "cues": [{ "t0": 0.5, "t1": 6.5, "es": "¡Margot vuelve a casa!", "fr": "Margot rentre à la maison !" }] }
+{
+  "cues": [
+    { "t0": 0.65, "t1": 2.65, "es": "FACU: Está bien. Me ganaste.", "fr": "FACU : D’accord, tu as gagné." },
+    { "t0": 3.0, "t1": 4.55, "es": "MARGOT: ¡Shhh!", "fr": "MARGOT : Chut !" },
+    { "t0": 4.95, "t1": 7.1, "es": "FACU: Andá con papá, Margot.", "es_marine": "FACU: Andá con mamá, Margot.", "fr": "FACU : Va voir papa, Margot.", "fr_marine": "FACU : Va voir maman, Margot." },
+    { "t0": 8.55, "t1": 11.1, "es": "DOUGE: ¡Vení acá, mi chiquita!", "es_marine": "MARINE: ¡Vení con mamá, mi amor!", "fr": "DOUGE : Viens là, ma puce !", "fr_marine": "MARINE : Viens dans mes bras, mon cœur !" },
+    { "t0": 12.0, "t1": 13.35, "es": "PINKY: La foto va de onda.", "fr": "PINKY : La photo, c’est cadeau." },
+    { "t0": 13.5, "t1": 15.05, "es": "LALE: ¡Digan «manteca»!", "fr": "LALE : Dites « beurre » !" },
+    { "t0": 15.35, "t1": 17.2, "es": "FACU: Bueno… ¡todos juntos!", "fr": "FACU : Allez… Tous ensemble !" }
+  ]
+}

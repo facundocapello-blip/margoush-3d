@@ -550,10 +550,10 @@ function runStep(id, { hp = null, retry = false } = {}) {
     if (boss) saveCheckpoint(boss.boss);
     input.reset();
     game.state = 'video';
-    game.videoStep = id;
     videoCine.play(step.video, game.heroId, {
       onEnd: () => {
         if (next) { runStep(next); return; }
+        game.photo = 'assets/cine/final_' + game.heroId + '.jpg';
         game.state = 'playing';
         finish(true);
       },
@@ -1172,7 +1172,7 @@ game.finish = finish;
 const PAUSABLE = new Set(['playing', 'intro', 'video', 'transition', 'curtain', 'chase', 'bonus', 'arena', 'arena-cepi', 'arena-lale', 'arena-pinky', 'arena-facu', 'rescue']);
 function pause() {
   if (!PAUSABLE.has(game.state)) return;
-  if (game.state === 'video') videoCine.stop();
+  if (game.state === 'video') videoCine.pause();
   game.pausedFrom = game.state;
   game.state = 'paused';
   input.reset();
@@ -1195,12 +1195,12 @@ function resume() {
   showScreen(null);
   game.state = game.pausedFrom;
   game.pausedFrom = null;
-  audio.resumeMusic();
+  if (game.state === 'video') videoCine.resume();
+  else audio.resumeMusic();
   last = 0;
   const transitions = pausedTransitions;
   pausedTransitions = [];
   for (const complete of transitions) complete();
-  if (game.state === 'video') runStep(game.videoStep);
 }
 game.pause = pause;
 game.resume = resume;
@@ -1410,7 +1410,7 @@ async function boot() {
   input = createInput({ canvas, joystick: $('#joystick'), knob: $('#knob'), zone: $('#stick-zone'), buttons: document.querySelectorAll('.act') });
   fx = createFx(scene, camera, $('#labels'), $('#flash'));
   audio = createAudio(assets);
-  videoCine = createVideoCine({ root: document.body, audio });
+  videoCine = createVideoCine({ root: document.body, audio, onPause: pause });
   const ctx = { scene, assets, world, input, fx, camera, game, audio };
   const ranking = createRanking({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
   game.ranking = ranking;
@@ -1534,9 +1534,12 @@ async function boot() {
   $('#screen-menu').addEventListener('click', startCover);
   addEventListener('keydown', (e) => { if (game.state === 'menu' && !game.coverStarted && !e.repeat) startCover(); });
   let selectedHero = (() => { try { return localStorage.getItem('margoush3d_hero') === 'marine' ? 'marine' : 'douge'; } catch (_) { return 'douge'; } })();
-  const syncHeroPick = (hero) => {
+  const previewHero = VIDEO_FLOW && URL_PROBAR === 'video-final' ? new URLSearchParams(location.search).get('hero') : null;
+  const syncHeroPick = (hero, persist = true) => {
     selectedHero = hero === 'marine' ? 'marine' : 'douge';
-    try { localStorage.setItem('margoush3d_hero', selectedHero); } catch (_) {}
+    if (persist) {
+      try { localStorage.setItem('margoush3d_hero', selectedHero); } catch (_) {}
+    }
     document.querySelectorAll('.ph-hero').forEach((b) => {
       const on = b.dataset.hero === selectedHero;
       b.classList.toggle('on', on);
@@ -1544,7 +1547,7 @@ async function boot() {
     });
     audio.setHero?.(selectedHero);
   };
-  syncHeroPick(selectedHero);
+  syncHeroPick(previewHero === 'douge' || previewHero === 'marine' ? previewHero : selectedHero, false);
   for (const hb of document.querySelectorAll('.ph-hero')) hb.addEventListener('click', (e) => {
     e.stopPropagation();
     if (!game.coverStarted) startCover();
@@ -1552,7 +1555,7 @@ async function boot() {
     audio.sfx('coin');
   });
   const launchWithHero = (hero, probarId = null) => {
-    syncHeroPick(hero);
+    syncHeroPick(hero, probarId !== 'video-final' || !previewHero);
     if (hero === 'marine') audio.messiGoku();
     else audio.sfx('diushbag');
     audio.sfx('coin');

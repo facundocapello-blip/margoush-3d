@@ -1,5 +1,5 @@
 { "cues": [
-  {"t0": 3.8, "t1": 7.8, "es": "PINKY: ¡Hoy no se cobra… pero el cheque lo firmó Facu!", "fr": "PINKY : Pas de paiement aujourd’hui… mais c’est Facu qui a signé !"},
-  {"t0": 8.4, "t1": 11.2, "es": "FACU: Pinky nunca pensó solo…", "fr": "FACU : Pinky n’a jamais réfléchi tout seul…"},
-  {"t0": 11.6, "t1": 15.6, "es": "FACU: ¡Los espero en mi galería HENRIS, con Margot!", "fr": "FACU : Je vous attends à ma galerie HENRIS, avec Margot !"}
+  {"t0": 3.3, "t1": 6.05, "es": "PINKY: Pará… ¡el cheque lo firmó Facu!", "fr": "PINKY : Attends… c’est Facu qui a signé !"},
+  {"t0": 6.1, "t1": 8.95, "es": "FACU: Sí, yo firmé. Tengo a Margot.", "fr": "FACU : Oui, c’est moi. Margot est avec moi."},
+  {"t0": 9.3, "t1": 12.7, "es": "FACU: Los espero en mi galería HENRIS.", "fr": "FACU : Je vous attends à la galerie HENRIS."}
 ] }

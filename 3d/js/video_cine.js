@@ -4,6 +4,11 @@ import { tr, getLang } from './i18n.js';
 
 const LOAD_MS = 8000;
 const TAP_GRACE_MS = 600; // el último golpe al jefe no debe saltear el video
+const REVISIONS = {
+  post_cepi: '20261211-v3',
+  post_pinky: '20261211-v5',
+  final: '20261211-v6',
+};
 
 export function subtitleAt(cues, t, lang, heroId) {
   const cue = cues.find(c => c.t0 <= t && t < c.t1);
@@ -11,7 +16,7 @@ export function subtitleAt(cues, t, lang, heroId) {
   return (heroId === 'marine' && cue[lang + '_marine']) || cue[lang] || '';
 }
 
-export function createVideoCine({ root, audio, base = 'assets/' }) {
+export function createVideoCine({ root, audio, onPause, base = 'assets/' }) {
   const doc = root.ownerDocument;
   const make = (tag, className, text) => {
     const el = doc.createElement(tag);
@@ -34,19 +39,27 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
   const bottom = make('div', 'cine-bar bottom');
   const sub = make('p', 'cine-sub');
   bottom.append(sub);
-  const skip = button('cine-skip', 'SALTAR ⏭', () => finish());
-  layer.append(video, make('div', 'cine-bar top'), bottom, skip);
+  const controls = make('div', 'video-cine-controls');
+  const pauseButton = button('cine-pause', 'Pausa', () => onPause?.());
+  const skip = button('cine-skip', 'SALTAR ⏭', () => {
+    if (current && Date.now() - current.since >= TAP_GRACE_MS) finish();
+  });
+  controls.append(pauseButton, skip);
+  layer.append(video, bottom, controls);
   root.append(layer);
 
   let current = null; // { name, heroId, handlers, cues, since }
   let panel = null, timer = null;
+  let suspended = false;
 
   const clearPanel = () => { panel?.remove(); panel = null; };
   const clearTimer = () => { clearTimeout(timer); timer = null; };
+  const source = (file, name) => base + file + (REVISIONS[name] ? '?v=' + REVISIONS[name] : '');
 
   function stop() {
     if (!current) return;
     current = null;
+    suspended = false;
     clearTimer();
     clearPanel();
     video.pause();
@@ -58,13 +71,14 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
   }
 
   function finish() {
-    if (!current) return;
+    if (!current || suspended) return;
     const { onEnd } = current.handlers;
     stop();
     onEnd();
   }
 
   function recover() {
+    if (!current || suspended) return;
     const run = current;
     video.pause();
     clearPanel();
@@ -72,7 +86,10 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
     const status = make('p', '', tr('No se pudo cargar el video.'));
     status.setAttribute('role', 'status');
     const actions = make('div', 'interlude-recovery-actions');
-    const retry = button('big-btn', 'Reintentar', () => load());
+    const retry = button('big-btn', 'Reintentar', () => {
+      run.retries++;
+      load();
+    });
     actions.append(retry,
       button('ghost-btn', 'Saltar', finish),
       button('ghost-btn', 'Volver al menú', () => { stop(); run.handlers.onMenu(); }));
@@ -87,7 +104,7 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
     timer = setTimeout(recover, LOAD_MS);
     video.play()?.catch(err => {
       // 404 o carga cortada: lo resuelve el reloj. Cualquier otro rechazo es el bloqueo de Safari.
-      if (current !== run || err?.name === 'NotSupportedError' || err?.name === 'AbortError') return;
+      if (current !== run || suspended || err?.name === 'NotSupportedError' || err?.name === 'AbortError') return;
       clearTimer();
       clearPanel();
       panel = make('div', 'video-cine-panel');
@@ -99,7 +116,9 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
   function load() {
     clearPanel();
     current.since = Date.now();
-    video.src = base + videoFile(current.name, current.heroId);
+    const url = new URL(source(videoFile(current.name, current.heroId), current.name), doc.baseURI);
+    if (current.retries) url.searchParams.set('retry', current.retries);
+    video.src = url.href;
     video.muted = audio.muted;
     video.load();
     start();
@@ -114,10 +133,6 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
     sub.textContent = text;
     sub.classList.toggle('on', !!text);
   });
-  layer.addEventListener('click', () => {
-    if (current && !panel && Date.now() - current.since >= TAP_GRACE_MS) finish();
-  });
-
   return {
     // Llamar dentro de un toque: deja el elemento habilitado para sonar después en Safari.
     unlock() {
@@ -127,18 +142,34 @@ export function createVideoCine({ root, audio, base = 'assets/' }) {
     },
     play(name, heroId, handlers) {
       stop();
-      const run = current = { name, heroId, handlers, cues: [], since: 0 };
+      const run = current = { name, heroId, handlers, cues: [], since: 0, retries: 0 };
+      pauseButton.textContent = tr('Pausa');
+      skip.textContent = tr('SALTAR ⏭');
       sub.textContent = '';
       sub.classList.remove('on');
       layer.classList.remove('hidden');
       doc.body.classList.add('cine-on');
       audio.pauseMusic();
       Promise.resolve()
-        .then(() => fetch(base + 'cine/subs/' + name + '.json'))
+        .then(() => fetch(source('cine/subs/' + name + '.json', name)))
         .then(res => res.json())
         .then(data => { if (current === run) run.cues = data.cues; })
         .catch(() => {}); // sin subtítulos el video igual se ve
       load();
+    },
+    pause() {
+      if (!current || suspended) return;
+      suspended = true;
+      clearTimer();
+      video.pause();
+      layer.classList.add('hidden');
+    },
+    resume() {
+      if (!current || !suspended) return;
+      suspended = false;
+      layer.classList.remove('hidden');
+      if (video.ended) finish();
+      else if (!panel) start();
     },
     stop,
     get playing() { return !!current; }
