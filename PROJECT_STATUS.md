@@ -1513,3 +1513,8 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - `3d/js/assets.js`, `3d/js/cine.js`, `3d/js/chase.js`: precarga de `cepi_walk_sheet`, `lale_walk_sheet` y `pinky_walk_sheet` para evitar que la banda se deslice como imagen estática en la intro; Chaky corre con su tira de 6 cuadros llevando el cochecito en la intro; animación continua de Chaky en Caminito.
 - QA: `node tools/stamp_versions.mjs`, `npm test` (208 aprobadas, 1 omitida por numpy local, 0 fallos) y E2E `tests/e2e/chaky_margot_3d.e2e.mjs` verde en Chromium escritorio (1280×720) y móvil emulado iPhone 15 Pro Max (430×932 táctil), verificando Chaky 2D Pixar, Margot, Cepi, Lale y Pinky con capturas revisadas y 0 errores de consola. No reemplaza Safari físico.
 - Rollback previo a esta tanda: `3936118`.
+
+## 2026-12-11 · Portada y Desafíos con el arte nuevo de Facu
+- `3d/assets/portada_poster.webp` recortado de la imagen de la portada de Facu (logo, familia, Torre Eiffel; sin los chips de música/idioma dibujados, que son botones reales). Desafíos: encabezado `desafios_cielo.webp`, avatares `desafio_*.webp` y mosaicos de color por desafío (CSS `.ph-item.c-*`).
+- Verificado en Chromium 1280×720 y 430×932 emulado (no Safari físico), consola limpia.
+- Rollback: `git revert <commit de esta tanda>`.

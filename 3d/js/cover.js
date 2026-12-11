@@ -75,7 +75,7 @@ const TEMPLATES = {
     <div class="ph-bg" aria-hidden="true"></div>
     <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
     <div class="ph-layout">
-      <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261129b" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
+      <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261211a" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
       <div class="ph-dock">
         ${CONTINUE}
         <div class="ph-heroes" role="group" aria-label="Elegí tu héroe">
@@ -97,19 +97,19 @@ const TEMPLATES = {
           <button type="button" class="ph-x" aria-label="Cerrar" autofocus>✕</button>
         </header>
         <div id="boss-jump" class="ph-bosslist">
-          <button class="ph-item" data-probar="chaky"><span class="ph-ava" data-who="chaky"><img src="assets/arena_chaky_dance_idle.webp" alt=""></span><span><b>Chaky</b><small>Duelo de baile</small></span></button>
-          <button class="ph-item" data-probar="cepi"><span class="ph-ava" data-who="cepi"><img src="assets/arena_cepi_idle.webp" alt=""></span><span><b>Cepi</b><small>Pádel</small></span></button>
-          <button class="ph-item" data-probar="lale"><span class="ph-ava" data-who="lale"><img src="assets/arena_lale_idle.webp" alt=""></span><span><b>Lale</b><small>Manteca</small></span></button>
-          <button class="ph-item" data-probar="pinky"><span class="ph-ava" data-who="pinky"><img src="assets/arena_pinky_idle.webp" alt=""></span><span><b>Pinky</b><small>Cuadrá la caja</small></span></button>
-          <button class="ph-item" data-probar="facu"><span class="ph-ava" data-who="facu"><img src="assets/arena_facu_idle.webp" alt=""></span><span><b>Facu</b><small>Jefe final</small></span></button>
+          <button class="ph-item c-chaky" data-probar="chaky"><span class="ph-ava ph-face"><img src="assets/desafio_chaky.webp" alt=""></span><span><b>Chaky</b><small>Duelo de baile</small></span></button>
+          <button class="ph-item c-cepi" data-probar="cepi"><span class="ph-ava ph-face"><img src="assets/desafio_cepi.webp" alt=""></span><span><b>Cepi</b><small>Pádel</small></span></button>
+          <button class="ph-item c-lale" data-probar="lale"><span class="ph-ava ph-face"><img src="assets/desafio_lale.webp" alt=""></span><span><b>Lale</b><small>Manteca</small></span></button>
+          <button class="ph-item c-pinky" data-probar="pinky"><span class="ph-ava ph-face"><img src="assets/desafio_pinky.webp" alt=""></span><span><b>Pinky</b><small>Cuadrá la caja</small></span></button>
+          <button class="ph-item c-facu" data-probar="facu"><span class="ph-ava ph-face"><img src="assets/desafio_facu.webp" alt=""></span><span><b>Facu</b><small>Jefe final</small></span></button>
         </div>
         <h3>Mientras tanto, Margot…</h3>
         <div class="ph-bosslist">
-          <a class="ph-item" href="otra-margot.html"><span class="ph-ava ph-mini"><img src="assets/arena_margot_papilla.webp" loading="lazy" alt=""></span><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
-          <a class="ph-item" href="torre-medialunas.html"><span class="ph-ava ph-mini" data-who="lale"><img src="assets/arena_lale_idle.webp" loading="lazy" alt=""></span><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
-          <a class="ph-item" href="crayones.html"><span class="ph-ava ph-mini"><img src="assets/arena_margot_crayons.webp" loading="lazy" alt=""></span><span><b>Crayones en París</b><small>Dibujo · París</small></span></a>
-          <a class="ph-item" href="cuadra-caja.html"><span class="ph-ava ph-mini" data-who="pinky"><img src="assets/arena_pinky_idle.webp" loading="lazy" alt=""></span><span><b>Cuadrá la caja</b><small>Cuentas · Pinky</small></span></a>
-          <a class="ph-item" href="shhh.html"><span class="ph-ava ph-mini"><img src="assets/shhh_fondo.webp" loading="lazy" alt=""></span><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
+          <a class="ph-item c-margot" href="otra-margot.html"><span class="ph-ava ph-face"><img src="assets/desafio_margot.webp" loading="lazy" alt=""></span><span><b>¡Otra, Margot!</b><small>Ritmo · Le Concept</small></span></a>
+          <a class="ph-item c-torre" href="torre-medialunas.html"><span class="ph-ava ph-face"><img src="assets/desafio_torre.webp" loading="lazy" alt=""></span><span><b>Torre de medialunas</b><small>Equilibrio · Le Blé</small></span></a>
+          <a class="ph-item c-crayones" href="crayones.html"><span class="ph-ava ph-face"><img src="assets/desafio_crayones.webp" loading="lazy" alt=""></span><span><b>Crayones en París</b><small>Dibujo · París</small></span></a>
+          <a class="ph-item c-caja" href="cuadra-caja.html"><span class="ph-ava ph-face"><img src="assets/desafio_caja.webp" loading="lazy" alt=""></span><span><b>Cuadrá la caja</b><small>Cuentas · Pinky</small></span></a>
+          <a class="ph-item c-shhh" href="shhh.html"><span class="ph-ava ph-face"><img src="assets/desafio_shhh.webp" loading="lazy" alt=""></span><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
         </div>
       </div>
     </dialog>`,
@@ -119,7 +119,7 @@ const TEMPLATES = {
     <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
     <div class="pg-layout">
       <div class="pg-poster">
-        <img class="pg-art" src="assets/portada_poster.webp?v=20261129b" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
+        <img class="pg-art" src="assets/portada_poster.webp?v=20261211a" alt="MARGOUSH · El rescate de Margot: Douge, Marine y Margot listos para pelear; atrás, BIG CHAKY con cabeza de bola de boliche">
         ${LANG('pg-lang')}
       </div>
       <div class="pg-side">
