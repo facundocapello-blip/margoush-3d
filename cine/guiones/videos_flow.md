@@ -47,4 +47,5 @@ Referencias en `subir_a_flow_cine/refs/` (local). `ref_familia` = Douge + Marine
 | post_pinky | d66f3583 | d1f2c1eb | — |
 
 Para «campo» usar `ref_pinky`, `ref_douge`, `ref_marine` por separado: con `ref_familia` salieron los padres clonados.
-Pendiente: descargar (con OK de Facu), unir a 960×540, subtítulos ES/FR, probar y publicar.
+V2–V5 montados a 960×540 con subtítulos ES/FR y publicados detrás de `?historia=video` en `6e39d8c`.
+Queda la revisión de Facu en iPhone y de Marine para las frases en francés. Consultá `ESTADO.md` para el próximo paso.

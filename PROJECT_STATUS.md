@@ -2,6 +2,12 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-11 · Skill de arte actualizado al flujo de Google Flow
+
+- `.agents/skills/margoush-art/SKILL.md` documenta las tandas de Nano Banana para imágenes, Omni para sprites extraídos de video y Veo para cinemáticas. Incluye preparación de referencias, acuerdo de puntos, edición, QA y los límites que controlan los tests. También se actualizó el estado de publicación en `cine/guiones/videos_flow.md` y el traspaso en `ESTADO.md`.
+- QA: `npm test` 235/235 con NumPy, Pillow y SciPy en un entorno temporal. `node tests/e2e/video_cine.e2e.mjs` pasó en Chromium de escritorio 1280×720 y móvil táctil emulado 430×932, con revisión de capturas y cero errores de consola. Queda la revisión de V2–V5 en Safari físico.
+- Rollback: `git revert` del commit de esta entrada. Base `6e39d8c` (`estable-20261211-pre-skill-flow`).
+
 ## 2026-12-11 · V2 a V5 definitivos con Google Flow (detrás de `?historia=video`)
 
 - Reemplazan los videos provisorios: `post_chaky` (13,4 s, Obelisco y choque en el pádel), `post_cepi` (15,9 s, jet y Le Blé), `post_lale` (13,6 s, campo y Galpón), `post_pinky` (15,9 s, cheque y galería HENRIS). 960×540, entre 0,97 y 1,42 MB, con sonido de Veo. Subtítulos ES/FR según `cine/guiones/videos_flow.md` (**frases FR para que Marine revise** en `3d/assets/cine/subs/`).
