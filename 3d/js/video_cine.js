@@ -116,9 +116,9 @@ export function createVideoCine({ root, audio, onPause, base = 'assets/' }) {
   function load() {
     clearPanel();
     current.since = Date.now();
-    const url = new URL(source(videoFile(current.name, current.heroId), current.name), doc.baseURI);
-    if (current.retries) url.searchParams.set('retry', current.retries);
-    video.src = url.href;
+    const url = source(videoFile(current.name, current.heroId), current.name);
+    const separator = url.includes('?') ? '&' : '?';
+    video.src = current.retries ? url + separator + 'retry=' + current.retries : url;
     video.muted = audio.muted;
     video.load();
     start();
