@@ -55,6 +55,9 @@ test('Caminito has a handcrafted route with room to jump and retry', () => {
   assert.deepEqual(track, buildTrack(49, 'caminito'));
   assert.deepEqual(track.obstacles.map(({ kind }) => kind), ['bombo']);
   assert.equal(track.ramps.length, 0);
+  const finish = CAMINITO.length - 6;
+  assert.ok(finish / CAMINITO.speed <= 8, 'ocho segundos en línea recta');
+  assert.ok(track.pickups.every(({ s }) => s < finish), 'todos los premios quedan antes de la meta');
   assert.ok(CAMINITO.retry < CAMINITO.pit.from && CAMINITO.pit.to < CAMINITO.length);
   assert.ok(track.pickups.some(({ x }) => Math.abs(x) > 2), 'premio del desvío');
   assert.ok(track.pickups.some(({ s, y }) => s > CAMINITO.pit.from && s < CAMINITO.pit.to && y > 2), 'premio por saltar');

@@ -1,6 +1,6 @@
 // «El escenario de BIG CHAKY»: duelo de baile directo en 3 rondas rápidas (sin barriles ni manotazo).
 // Nuestro héroe (a la izquierda) y BIG CHAKY (a la derecha) están los dos DE FRENTE mirando a cámara
-// sobre un escenario disco iluminado. Las flechas bajan por 5 carriles (↙ ↖ ● ↗ ↘) hacia los 5 botones
+// sobre un escenario disco iluminado. Las notas bajan por 4 carriles hacia los 4 botones
 // inferiores. Cada paso acertado lastima a Chaky; si perdés tus corazones, gastás 1 de las 3 vidas extra
 // (⭐⭐⭐) y seguís bailando desde esa misma ronda sin volver a empezar.
 
@@ -14,16 +14,16 @@ export const ARENA = {
   stepDmg: 1.15,       // cada flecha acertada le baja vida a Chaky en tiempo real
   powerDmg: 4,
   hitR: 1.05,
-  // Duelo de baile: 3 rondas ágiles (6, 8 y 10 pasos = 24 notas, ~32 s en total)
+  // Duelo de baile: 3 rondas ágiles (6, 8 y 10 pasos)
   dice: {
     rounds: [6, 8, 10],
-    beats: [0.58, 0.52, 0.46],
-    travels: [1.45, 1.32, 1.2],
-    beat: 0.54,
-    travel: 1.35,
+    beats: [0.65, 0.59, 0.53],
+    travels: [1.95, 1.8, 1.65],
+    beat: 0.59,
+    travel: 1.8,
     perfect: 0.11,
-    good: 0.25,
-    pass: 0.7,
+    good: 0.34,
+    pass: 0.6,
     result: 0.9,
     dmg: 2.0,
     healAt: 2,
@@ -41,7 +41,7 @@ export const ARENA = {
 export const DANCE_LANES = 4; // Sonajero, Chupete, Mamadera, Pato (como ¡Otra, Margot!)
 export const DANCE_MOVES = ['jump', 'attack', 'dodge'];
 
-const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 1.6, spacing: 1.15, good: 0.43, result: 0.55 };
+const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 1.95, spacing: 1.15, good: 0.43, result: 0.55 };
 
 const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_dodge'];
 
@@ -111,6 +111,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
       total: D.rounds.length,
       beatDur: practicing ? PRACTICE.spacing / 2 : roundBeat(idx),
       travel: practicing ? PRACTICE.travel : roundTravel(idx),
+      hitWindow: practicing ? PRACTICE.good : D.good,
       lead,
       notes: practicing ? PRACTICE.lanes.map((lane, i) => ({
         lane, time: lead + PRACTICE.travel + i * PRACTICE.spacing, judged: null, beatDone: false
@@ -231,7 +232,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
             d.stepT = d.t;
             evs.push({ type: 'danceBeat', lane: n.lane });
           }
-          if (!n.judged && d.t > n.time + (d.practice ? PRACTICE.good : D.good)) {
+          if (!n.judged && d.t > n.time + d.hitWindow) {
             judge(d, n, 'miss', evs);
           }
         }
@@ -277,7 +278,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
     if (!d || state.phase === 'ko' || d.stage !== 'play') return evs;
     let best = null;
     for (const n of d.notes) {
-      if (!n.judged && n.lane === lane && Math.abs(n.time - d.t) <= (d.practice ? PRACTICE.good : D.good)) {
+      if (!n.judged && n.lane === lane && Math.abs(n.time - d.t) <= d.hitWindow) {
         if (!best || Math.abs(n.time - d.t) < Math.abs(best.time - d.t)) best = n;
       }
     }

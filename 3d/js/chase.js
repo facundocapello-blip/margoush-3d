@@ -18,8 +18,8 @@ export const CHASE = {
 };
 
 export const CAMINITO = {
-  length: 102, speed: 8.5, jump: 12.2, retry: 48,
-  pit: { from: 54, to: 57.2 }
+  length: 74, speed: 8.5, jump: 12.2, retry: 48,
+  pit: { from: 54, to: 56.6 }
 };
 
 // Obstáculos: low = se salta (jumpH = altura mínima de salto para pasar limpio); smash = puntos
@@ -60,7 +60,7 @@ export const THEMES = {
   }
 };
 
-// El primer percusionista aparece a los 48 m. Las indicaciones comparten un solo lugar.
+// Las indicaciones comparten un solo lugar y desaparecen después del salto.
 export function caminitoGuideAt(distance) {
   if (distance < 18) return 'goal';
   if (distance < 34) return 'steer';
@@ -78,7 +78,7 @@ export function buildTrack(seed = 7, themeId = 'byd') {
         { x: 2.7, y: 1.1, s: 29 }, { x: 3.1, y: 1.1, s: 32 },
         { x: 3.1, y: 1.1, s: 35 }, { x: 2.7, y: 1.1, s: 38 },
         { x: 0, y: 1.1, s: 51 }, { x: 0, y: 2.6, s: 55.5 },
-        { x: 0, y: 1.1, s: 61 }, { x: 0, y: 1.1, s: 76 }
+        { x: 0, y: 1.1, s: 61 }, { x: 0, y: 1.1, s: 64 }
       ],
       ramps: []
     };

@@ -2,6 +2,13 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-11 · Caminito más corto y Big Chaky con más margen
+
+- Caminito termina a 68 m jugables, antes 96 m. A máxima velocidad son 8 s de avance recto, antes unos 11 s. El hueco mide 2,6 m, antes 3,2 m, y todos los premios quedan antes de la meta.
+- Las notas de Big Chaky tardan entre 1,65 y 1,95 s en bajar, según la ronda. Se mantienen en el receptor durante el margen de acierto. Cada ronda pide 4 de 6, 5 de 8 o 6 de 10 aciertos, respectivamente. El margen alrededor del pulso pasa de ±250 a ±340 ms. Practicar también muestra las notas con más anticipación.
+- QA: sintaxis y sellos de versiones correctos, 236 pruebas aprobadas. Chromium de escritorio a 1280×720 y móvil táctil emulado a 430×932 completaron Caminito, el salto y las tres rondas de Big Chaky desde JUGAR. Se verificaron las señales visibles y los toques tardíos, con consola limpia. Pendiente Safari en iPhone físico.
+- Rollback: revertir el commit que integra esta entrada en `main`. La base previa es `62f05cc`.
+
 ## 2026-12-11 · Dos finales en HENRIS
 
 - Douge y Marine tienen rescate, abrazo y foto de grupo propios. Ambos finales duran 18,08 s y pesan menos de 2,2 MB cada uno. El resultado permite guardar la foto correspondiente al héroe incluso después de saltar.

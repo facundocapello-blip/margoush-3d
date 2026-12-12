@@ -355,7 +355,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     } catch (_) {}
 
     let judgeLeft = 0, captionLeft = 0, piuRound = null;
-    let laneHeight = 0, viewportHeight = 0, viewportWidth = 0;
+    let laneHeight = 0, receptorY = 0, viewportHeight = 0, viewportWidth = 0;
     let heroStepLane = -1, heroStepTimer = 0, margotCheerT = 0;
 
     // Intro: primera frase, «¡La prueba de Baile!» y luego se revela el escenario completo
@@ -534,7 +534,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const firstIn = d.notes?.[0] ? Math.max(0, d.notes[0].time - d.t) : 0;
         try { audio.setBeat?.(b); audio.alignBeat?.(firstIn % b); } catch (_) {}
       }
-      if (d.practice && d.stage === 'result') {
+      if (d.stage === 'result') {
         for (const el of noteEls.values()) el.remove();
         noteEls.clear();
         return;
@@ -543,9 +543,10 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         viewportHeight = innerHeight;
         viewportWidth = innerWidth;
         laneHeight = lanesE.clientHeight;
+        receptorY = laneEls[0].querySelector('.rec').offsetTop + 2;
       }
       const H = laneHeight || 110;
-      const startY = 6, recY = Math.max(8, H - 36);
+      const startY = 6, recY = Math.max(8, receptorY);
       const travel = d.travel || ARENA.dice.travel;
       const speed = (recY - startY) / travel;
       d.notes.forEach((n, i) => {
@@ -554,8 +555,10 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
           if (el) { el.remove(); noteEls.delete(i); }
           return;
         }
-        // top crece a medida que d.t se acerca a n.time -> la flecha BAJA hacia recY (abajo)
-        const top = recY - (n.time - d.t) * speed;
+        // La nota queda en el receptor mientras todavía se puede tocar.
+        const elapsed = d.t - n.time;
+        const offset = n.judged === 'miss' ? elapsed - d.hitWindow : Math.min(elapsed, 0);
+        const top = recY + offset * speed;
         if (top < -42 || top > H + 36) {
           if (el && top > H + 36) { el.remove(); noteEls.delete(i); }
           return;

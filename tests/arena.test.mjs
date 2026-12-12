@@ -107,6 +107,14 @@ test('a tap slightly off the beat counts as good, not perfect, and still hurts C
   assert.equal(ofType(evs, 'bossHit').length, 1);
 });
 
+test('Chaky da tiempo para ver la nota y acepta un toque 300 ms tarde', () => {
+  const l = mk(), hero = safeHero();
+  const d = l.state.dice, n = d.notes[0];
+  assert.ok(d.travel >= 1.9);
+  runUntil(l, hero, () => d.t >= n.time + 0.30, 10);
+  assert.equal(ofType(l.tap(n.lane), 'danceStep')[0].grade, 'good');
+});
+
 test('missing an arrow costs a heart; tapping an empty lane does not punish', () => {
   const l = mk(), hero = safeHero();
   const emptyEvs = l.tap(0);
