@@ -6,7 +6,7 @@ Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antigu
 
 - Douge y Marine tienen rescate, abrazo y foto de grupo propios. Ambos finales duran 18,08 s y pesan menos de 2,2 MB cada uno. El resultado permite guardar la foto correspondiente al héroe incluso después de saltar.
 - Quedaron remontados los pasajes del jet de V3 y del cheque de V5. El reproductor incorpora pausa táctil con reanudación desde el mismo punto, subtítulos ES/FR y reproducción con sonido desbloqueado por gesto.
-- Detalle de las tomas, descartes, 90 puntos netos y originales locales en [la ficha de producción](docs/PRODUCCION-V6-2026-12-11.md). Base `4017ff8` (`estable-20261211-pre-v6`). Rollback con `git revert` del commit de esta tanda y push a `main`. Pendientes Safari en iPhone físico y tomas V2-A y V4-A.
+- Detalle de las tomas, descartes, 90 puntos netos y originales locales en [la ficha de producción](docs/PRODUCCION-V6-2026-12-11.md). Base `4017ff8` (`estable-20261211-pre-v6`). Para revertir la tanda, aplicar `git revert 8df1f1a` y luego `git revert 68a131f`, y publicar `main`. Pendientes Safari en iPhone físico y tomas V2-A y V4-A.
 
 ## 2026-12-11 · Auditoría de V1–V5 y de los dos finales provisorios
 

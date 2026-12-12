@@ -32,4 +32,4 @@ Todos los pedidos de Veo se hicieron a 720p, 16:9, 8 s y una variante por genera
 
 - Bases de comparación visual V1 y V5. V1 se conserva byte por byte. Ambos finales tienen pistas H.264/AAC y audio medible. Las pruebas de campaña se realizan en Chrome 1280×720 y Chromium táctil, 430×932 y 932×430. La prueba dirigida parte del tramo final del combate en HENRIS y ejecuta el golpe de Margot con el control del juego. Falta Safari en iPhone físico.
 - `npm test` dio 235 aprobadas. Las pruebas dirigidas cubrieron reproducción completa con Douge en ES y Marine en FR, pausa y reanudación al girar, reintento tras 503 con Douge en FR, y menú y Continuar con Marine en ES. Se guardó la foto también después de saltar. El reintento cambia el URL del recurso para forzar una nueva solicitud tras un error.
-- Base estable `4017ff8`, etiqueta `estable-20261211-pre-v6`. Para restaurar V3, V5, V6 y el reproductor anteriores, revertir el commit de esta tanda y publicar de nuevo `main`.
+- Base estable `4017ff8`, etiqueta `estable-20261211-pre-v6`. Para restaurar V3, V5, V6 y el reproductor anteriores, revertir primero `8df1f1a` y después `68a131f`, y publicar de nuevo `main`.
