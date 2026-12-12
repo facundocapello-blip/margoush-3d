@@ -1,6 +1,9 @@
 # ESTADO — MARGOUSH 3D
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
+- Rama de trabajo: main
+- Commit base: 5047712
+- En curso: Codex en codex/release-chaki, estabilidad, balance y publicación del cumpleaños.
 - 2026-12-11 (Codex, main) · Caminito se acortó de 96 a 68 m jugables y el salto final tiene un hueco más angosto. Big Chaky tiene notas visibles durante más tiempo, una ventana de ±340 ms y umbrales de 4/6, 5/8 y 6/10.
 - QA: `npm test` dio 236 aprobadas. JUGAR → Caminito → las tres rondas de Chaky pasó con teclado en Chromium 1280×720 y con controles táctiles en Chromium 430×932. Toque tardío aceptado y consola limpia en las dos vistas. Pendiente la prueba en Safari físico. Base de rollback `62f05cc` y detalle en `PROJECT_STATUS.md`. Solo las capturas y el recorrido de QA quedaron locales.
 - 2026-12-11 (Codex, revalidación) · `52798d9` coincidía con `origin/main` y con el código y los medios de V6 servidos en Pages. Los dos enlaces directos reprodujeron el final correcto y mostraron su foto después de saltar. V1 coincide byte por byte con la base anterior a V6. `npm test`: 235 aprobadas con el entorno Python local de QA. Sin gasto adicional de Flow. La tanda de producción solicitó los 100 puntos autorizados y Flow devolvió 10 por un intento fallido.
