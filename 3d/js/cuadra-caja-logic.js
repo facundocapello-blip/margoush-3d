@@ -3,8 +3,8 @@
 export const SIZE = 4;
 export const ROUNDS = [
   { goal: 64, secs: 90, blocked: 0 },
-  { goal: 128, secs: 110, blocked: 0, seal: { every: 11, count: 2, secs: 5 } },               // Pinky sella (tapa) billetes un rato
-  { goal: 256, secs: 150, blocked: 1, seal: { every: 9, count: 3, secs: 5 }, inflate: 14 },  // + inflación: mete un billete de más
+  { goal: 128, secs: 120, blocked: 0, seal: { every: 13, count: 2, secs: 4 } },               // Pinky sella (tapa) billetes un rato
+  { goal: 128, secs: 120, blocked: 1, seal: { every: 11, count: 2, secs: 4 }, inflate: 18 }, // + cheque e inflación (antes meta 256 en 150 s)
 ];
 // El premio de Margot baja la primera meta o agrega tiempo a esa ronda.
 export function roundsFor(hp = 30) {

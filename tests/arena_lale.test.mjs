@@ -57,7 +57,7 @@ test('lale arena: phase 2 telegraphs skateWarn then skates across court and phas
   assert.equal(l.state.pose, 'ko');
 });
 
-test('D-3: balance de Lale (casual flojo 70–90 %, >= 1.5 golpes, 30–45 s; machacar < 15 %)', () => {
+test('D-3: balance de Lale (casual flojo 90–100 %, >= 1.5 golpes, 25–40 s; machacar < 15 %)', () => {
   function sim(profile) {
     const TRIALS = 40, DT = 1 / 30;
     let wins = 0, hitsTotal = 0;
@@ -128,9 +128,9 @@ test('D-3: balance de Lale (casual flojo 70–90 %, >= 1.5 golpes, 30–45 s; ma
   const masher = sim('masher');
   const casual = sim('casual');
   assert.ok(masher.winRate < 0.15, `machacar debe ganar < 15 % (ganó ${Math.round(masher.winRate * 100)} %)`);
-  assert.ok(casual.winRate >= 0.7 && casual.winRate <= 0.9, `casual flojo debe ganar 70–90 % (ganó ${Math.round(casual.winRate * 100)} %)`);
+  assert.ok(casual.winRate >= 0.9, `casual flojo debe ganar 90–100 % (ganó ${Math.round(casual.winRate * 100)} %)`);
   assert.ok(casual.avgHits >= 1.5, `casual flojo debe recibir >= 1.5 golpes (recibió ${casual.avgHits.toFixed(2)})`);
-  assert.ok(casual.medDur >= 30 && casual.medDur <= 45, `duración mediana 30–45 s (fue ${casual.medDur.toFixed(1)} s)`);
+  assert.ok(casual.medDur >= 25 && casual.medDur <= 40, `duración mediana 25–40 s (fue ${casual.medDur.toFixed(1)} s)`);
 });
 
 test('Margot (lale): lista en fase 3, el remate saca 6, aturde y es una sola vez', () => {

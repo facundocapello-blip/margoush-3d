@@ -68,7 +68,7 @@ test('péndulo: oscila dentro de la amplitud', () => {
 
 test('fin por tiempo y por tres derrumbes', () => {
   const s = T.createGame();
-  for (let i = 0; i < 44 * 60; i++) T.tick(s, 1 / 60);
+  for (let i = 0; i < (T.DURATION - 1) * 60; i++) T.tick(s, 1 / 60);
   assert.equal(s.over, false);
   for (let i = 0; i < 2 * 60; i++) T.tick(s, 1 / 60);
   assert.equal(s.over, true);

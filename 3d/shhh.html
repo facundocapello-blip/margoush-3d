@@ -92,11 +92,11 @@ const CFG = {
   slipAt: 0.5,       // ángulo desde el que el chupete se resbala
   slipRate: 0.55,    // [velocidad de resbalar]
   slipRecover: 0.35, // [velocidad de recuperar]
-  warn: 0.95,        // segundos de aviso antes del golpe de ruido
-  kick: 2.6,         // [empujón de cada ruido]
+  warn: 1.25,        // segundos de aviso antes del golpe de ruido (antes 0.95)
+  kick: 2.2,         // [empujón de cada ruido] (antes 2.6)
   pointsPerSec: 10
 };
-const GOAL_SECS = 25;
+const GOAL_SECS = 20; // antes 25
 const params = new URLSearchParams(location.search);
 params.forEach((v, k) => { if (k in CFG && isFinite(+v)) CFG[k] = +v; });
 const interlude = params.get('interludio') === 'facu';
@@ -177,9 +177,9 @@ let mode = interlude ? 'card' : 'menu', lastName = '', lastScore = 0, lastRank =
 
 function gradeForTime(secs) {
   if (secs >= GOAL_SECS) return 'S';
-  if (secs >= 18) return 'A';
-  if (secs >= 12) return 'B';
-  if (secs >= 6) return 'C';
+  if (secs >= 15) return 'A'; // antes 18 / 12 / 6 con meta de 25 s
+  if (secs >= 10) return 'B';
+  if (secs >= 5) return 'C';
   return 'D';
 }
 

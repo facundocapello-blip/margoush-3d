@@ -2,6 +2,15 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-12 · Sprint de diversión y dificultad para el cumple de Chaki (rama `claude/sprint-diversion-chaki`, sin publicar)
+
+- Persecuciones BYD, París y campo: 520 → 270 m. En juego pasan de 27,9 / 25,6 / 30,7 s a 16,4 / 16,3 / 16,4 s (−41 % promedio). El primer obstáculo del BYD llega a 112 m (antes 132), hay una rampa ⚡ cada 3 obstáculos y la frenada final es más corta. Un choque frena menos (×0,7) y protege 1,8 s.
+- Big Chaky: las notas tardan 2,3 / 2,15 / 2,0 s en bajar, el pulso es un poco más lento, la ventana es de ±400 ms y alcanzan 3/6, 4/8 y 5/10 aciertos. En la ronda 1 errar no saca corazones y hacen falta 4 toques vacíos en 1 s para perder uno. Simulación con un novato que acierta el 50 %: gana el 85 % (antes 52 %). Palmear todo sigue perdiendo siempre.
+- Cada jefe arranca con los corazones llenos (antes +2, mínimo 3). La ⭐ de Cepi, Lale y Facu devuelve los 5 corazones (antes 3), con 1,6 s de invulnerabilidad (antes 1,3).
+- Cepi, Lale y Facu tienen avisos más largos, y Cepi una zona de devolución más ancha. ¡Rompé el BYD! carga en 19 s (antes 16) y acepta un poco más de tolerancia en el punto que brilla y en Cepi. Cuadrá la caja pide 64 → 128 → 128 (antes 64 → 128 → 256). ¡Otra, Margot! acepta ±190 ms (antes ±140) y muestra las notas 1,8 s. La torre dura 36 s con balanceo más lento, Crayones 20 s por dibujo y Shhh 20 s con avisos de 1,25 s.
+- QA: `npm test` 237/237. El nuevo `tests/e2e/sprint_chaki.e2e.mjs` jugó Caminito llegando con 1 corazón, Big Chaky fallando 7/24 notas y la persecución del BYD, en Chromium 1280×720 con teclado y 430×932 táctil. En los dos perfiles ganó con la consola limpia. Los cinco minijuegos cargaron sin errores en ambas vistas. `chase`, `chaky_dice`, `bonus` y `otra_margot` e2e fallan igual en la base `5047712`, por expectativas viejas. Falta Safari físico.
+- Rollback: `git revert` del commit de esta entrada. Base `5047712`.
+
 ## 2026-12-11 · Caminito más corto y Big Chaky con más margen
 
 - Caminito termina a 68 m jugables, antes 96 m. A máxima velocidad son 8 s de avance recto, antes unos 11 s. El hueco mide 2,6 m, antes 3,2 m, y todos los premios quedan antes de la meta.

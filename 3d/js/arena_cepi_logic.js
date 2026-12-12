@@ -17,9 +17,9 @@ export const CEPI_ARENA = {
   zFar: -8.0,      // frente a la red (la red está en z = -8.6)
   netZ: -8.6,
   bossZ: -12.6,
-  ballSpeed: 8.8,  // ~1.25 s de vuelo: legible en fase 1 para novatos y casuales
+  ballSpeed: 8.0,  // ~1,4 s de vuelo (antes 8.8, ~1,25 s): más tiempo para ubicarse
   ballHitR: 0.72,
-  returnR: 1.35,   // hay que alinearse con la pelota (no devuelve desde media cancha al azar)
+  returnR: 1.55,   // antes 1.35: zona de devolución más ancha, todavía hay que alinearse
   returnZMin: -1.6,
   openingReturnZMin: -3.6,
   returnZMax: 1.1,
@@ -28,7 +28,7 @@ export const CEPI_ARENA = {
   meleeX: 2.2,
   lanes: [-2.65, 0, 2.65],
   windup: 0.55,    // anticipación clara (paleta arriba) antes de cada saque
-  duel: { hide: 1.05, tell: 1.75, tellFast: 1.45, result: 1.05 },
+  duel: { hide: 1.05, tell: 2.0, tellFast: 1.7, result: 1.05 }, // aviso de la flechita +0,25 s
   points: { returned: 300, normalReturn: 120, melee: 180, duel: 250, cardboard: 100, dodge: 100 }
 };
 

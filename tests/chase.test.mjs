@@ -1,22 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrack, CAMINITO, CHASE, OBST } from '../3d/js/chase.js';
+import { buildTrack, BYD_FIRST, CAMINITO, CHASE, OBST } from '../3d/js/chase.js';
 import { WAVES } from '../3d/js/level.js';
 
 test('el BYD abre con un desvío y deja pista libre para ensayar una devolución', () => {
   const { obstacles, ramps } = buildTrack();
   assert.deepEqual(obstacles[0], { kind: 'table', x: 0, s: 42 });
-  assert.ok(obstacles[1].s >= 132);
-  assert.ok(ramps.every(r => r.s > 132));
+  assert.ok(obstacles[1].s >= BYD_FIRST && BYD_FIRST >= 110, 'deja pasar el pelotazo de práctica');
+  assert.ok(ramps.every(r => r.s > BYD_FIRST));
 });
 
 test('the chase track always leaves a free lane, allows jumping tables, and includes turbo ramps', () => {
   const { obstacles, pickups, ramps } = buildTrack();
   assert.equal(OBST.table.low, true, 'las mesas deben poderse saltar');
-  assert.ok(obstacles.length >= 14 && obstacles.length <= 26, `obstacles ${obstacles.length}`);
+  assert.ok(obstacles.length >= 6 && obstacles.length <= 14, `obstacles ${obstacles.length}`);
   assert.ok(pickups.length >= 6 && pickups.length % 3 === 0, `pickups ${pickups.length}`);
-  assert.ok(ramps.length >= 3, `turbo ramps ${ramps.length}`);
+  assert.ok(ramps.length >= 1, `turbo ramps ${ramps.length}`);
   assert.ok(obstacles.every(o => ['table', 'barricade', 'scooter', 'butter', 'pigeons'].includes(o.kind)), 'tipos válidos de obstáculos');
   for (const o of obstacles) {
     assert.ok(o.s > 40 && o.s < CHASE.length - 40, `obstacle at ${o.s}`);
@@ -25,6 +25,13 @@ test('the chase track always leaves a free lane, allows jumping tables, and incl
   }
   const gaps = obstacles.slice(1).map((o, i) => o.s - obstacles[i].s);
   assert.ok(Math.min(...gaps) >= 20, 'there is room to react between obstacles');
+});
+
+test('las persecuciones miden entre 40 y 60 % menos que los 520 m originales y conservan rampas ⚡', () => {
+  assert.ok(CHASE.length >= 520 * 0.4 && CHASE.length <= 520 * 0.6, `largo ${CHASE.length}`);
+  const top = CHASE.speed + CHASE.speedGain;
+  assert.ok(CHASE.length / top <= 11, 'menos de ~11 s a velocidad máxima');
+  for (const th of ['byd', 'paris', 'campo']) assert.ok(buildTrack(7, th).ramps.length >= 1, th);
 });
 
 test('the chase is no longer in the boulevard: it opens level 1 (no wave triggers it)', () => {
