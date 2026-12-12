@@ -8,7 +8,7 @@ import { bydTextureWithMargot } from './byd_margot.js';
 import { placePops } from './pop_layout.js';
 
 export const CHASE = {
-  length: 520,        // metros hasta el cargador (~25 s bien intensos)
+  length: 320,        // tres tramos breves, con un primer desvío y al menos un turbo
   lane: 2.6, xMax: 3.7,
   speed: 19, speedGain: 6,
   steer: 10, jump: 10.8, gravity: 26,

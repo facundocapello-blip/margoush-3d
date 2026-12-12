@@ -559,7 +559,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const elapsed = d.t - n.time;
         const offset = n.judged === 'miss' ? elapsed - d.hitWindow : Math.min(elapsed, 0);
         const top = recY + offset * speed;
-        if (top < -42 || top > H + 36) {
+        if (top < -52 || top > H + 36) {
           if (el && top > H + 36) { el.remove(); noteEls.delete(i); }
           return;
         }

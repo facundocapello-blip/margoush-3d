@@ -925,7 +925,7 @@ body.chaky-dance.has-screen #arena-ui { visibility: hidden; }
 }
 /* Botones receptores circulares ABAJO estilo ¡Otra, Margot! */
 #arena-ui .rec {
-  top: auto; bottom: 6px; width: 46px; height: 46px; margin-left: 0; left: 50%; transform: translateX(-50%);
+  top: auto; bottom: 6px; width: 56px; height: 56px; margin-left: 0; left: 50%; transform: translateX(-50%);
   color: var(--lane-col); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(16, 10, 32, 0.78));
   border: 3px solid var(--lane-col);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.12);
@@ -938,7 +938,7 @@ body.chaky-dance.has-screen #arena-ui { visibility: hidden; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.55); will-change: transform;
 }
 #arena-ui .piu.has-toy .rec::before, #arena-ui .piu.has-toy .note::before { display: none; }
-#arena-ui .piu.has-toy .toy-ico { width: 26px; height: 26px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+#arena-ui .piu.has-toy .toy-ico { width: 34px; height: 34px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
 #arena-ui .piu.has-toy .rec .toy-ico { opacity: 0.92; }
 #arena-ui .piu .lane-kbd {
   position: absolute; bottom: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
@@ -946,7 +946,7 @@ body.chaky-dance.has-screen #arena-ui { visibility: hidden; }
   color: #fff; font: 800 10px/15px Nunito, sans-serif; text-align: center; pointer-events: none;
 }
 @media (pointer: coarse) { #arena-ui .piu .lane-kbd { display: none; } }
-#arena-ui .piu.has-toy .note { width: 42px; height: 42px; margin-left: -21px; }
+#arena-ui .piu.has-toy .note { width: 52px; height: 52px; margin-left: -26px; }
 #arena-ui .rec.beat { animation: rec-beat .24s ease-out; }
 @keyframes rec-beat { from { border-color: #fff; background: rgba(255, 255, 255, 0.35); } }
 #arena-ui .note.missed { opacity: .32; }

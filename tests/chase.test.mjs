@@ -14,9 +14,9 @@ test('el BYD abre con un desvío y deja pista libre para ensayar una devolución
 test('the chase track always leaves a free lane, allows jumping tables, and includes turbo ramps', () => {
   const { obstacles, pickups, ramps } = buildTrack();
   assert.equal(OBST.table.low, true, 'las mesas deben poderse saltar');
-  assert.ok(obstacles.length >= 14 && obstacles.length <= 26, `obstacles ${obstacles.length}`);
+  assert.ok(obstacles.length >= 6 && obstacles.length <= 9, `obstacles ${obstacles.length}`);
   assert.ok(pickups.length >= 6 && pickups.length % 3 === 0, `pickups ${pickups.length}`);
-  assert.ok(ramps.length >= 3, `turbo ramps ${ramps.length}`);
+  assert.ok(ramps.length >= 1, `turbo ramps ${ramps.length}`);
   assert.ok(obstacles.every(o => ['table', 'barricade', 'scooter', 'butter', 'pigeons'].includes(o.kind)), 'tipos válidos de obstáculos');
   for (const o of obstacles) {
     assert.ok(o.s > 40 && o.s < CHASE.length - 40, `obstacle at ${o.s}`);
@@ -25,6 +25,15 @@ test('the chase track always leaves a free lane, allows jumping tables, and incl
   }
   const gaps = obstacles.slice(1).map((o, i) => o.s - obstacles[i].s);
   assert.ok(Math.min(...gaps) >= 20, 'there is room to react between obstacles');
+});
+
+test('las tres persecuciones en auto conservan turbo y espacio para frenar', () => {
+  assert.ok(CHASE.length <= 320);
+  for (const id of ['byd', 'paris', 'campo']) {
+    const { obstacles, pickups, ramps } = buildTrack(7, id);
+    assert.ok(ramps.length >= 1, id);
+    assert.ok([...obstacles, ...pickups, ...ramps].every(o => o.s < CHASE.length - 34));
+  }
 });
 
 test('the chase is no longer in the boulevard: it opens level 1 (no wave triggers it)', () => {

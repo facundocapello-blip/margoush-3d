@@ -17,12 +17,12 @@ export const ARENA = {
   // Duelo de baile: 3 rondas ágiles (6, 8 y 10 pasos)
   dice: {
     rounds: [6, 8, 10],
-    beats: [0.65, 0.59, 0.53],
-    travels: [1.95, 1.8, 1.65],
-    beat: 0.59,
-    travel: 1.8,
+    beats: [0.72, 0.66, 0.60],
+    travels: [2.1, 1.95, 1.8],
+    beat: 0.66,
+    travel: 1.95,
     perfect: 0.11,
-    good: 0.34,
+    good: 0.40,
     pass: 0.6,
     result: 0.9,
     dmg: 2.0,
@@ -41,7 +41,7 @@ export const ARENA = {
 export const DANCE_LANES = 4; // Sonajero, Chupete, Mamadera, Pato (como ¡Otra, Margot!)
 export const DANCE_MOVES = ['jump', 'attack', 'dodge'];
 
-const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 1.95, spacing: 1.15, good: 0.43, result: 0.55 };
+const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 2.1, spacing: 1.15, good: 0.48, result: 0.55 };
 
 const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_dodge'];
 
@@ -84,7 +84,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
         stairLeft--;
       } else {
         lane = Math.floor(rand() * DANCE_LANES) % DANCE_LANES;
-        if (lane === prev) lane = (lane + 1 + i) % DANCE_LANES;
+        if (lane === prev) lane = (lane + 1 + i % (DANCE_LANES - 1)) % DANCE_LANES;
         // En rondas 2 y 3, genera escaleras rítmicas de 2-3 carriles vecinos
         if (r >= 1 && (i === 2 || (r === 2 && i === 6))) {
           stairDir = lane <= 1 ? 1 : -1;
