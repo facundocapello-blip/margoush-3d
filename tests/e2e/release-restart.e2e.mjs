@@ -12,6 +12,12 @@ for (const mobile of [false, true]) {
     await press('.ph-hero[data-hero="marine"]');
     await press('#btn-play');
     await wait(() => window.__game.state === 'intro');
+    const afterRepeat = await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', repeat: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+      return __game.state;
+    });
+    assert.equal(afterRepeat, 'intro', 'la tecla mantenida no descarta la escena');
     await press('.cine-skip:visible');
     await wait(() => window.__game.state === 'chase');
     // Aislar el router de resultados. La derrota por daño se prueba en la partida.

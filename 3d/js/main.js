@@ -232,6 +232,7 @@ function updateHud(dt = 0) {
 let rescueMusicTimer;
 function clearRun() {
   clearTimeout(rescueMusicTimer);
+  skipGestureAfter = 0;
   closeMinigame?.();
   videoCine?.stop();
   clearCurtain();
@@ -676,6 +677,7 @@ function openCuadraCaja(hp) {
 }
 game.openCuadraCaja = openCuadraCaja;
 // Mini-escena cinematográfica entre nivel y jefe o pase de posta (salteable con 1 toque; en ?probar= entra directo)
+let skipGestureAfter = 0;
 function playMiniScene(kind, fallback) {
   if (PROBAR) { fallback(); return; }
   input.reset();
@@ -687,6 +689,8 @@ function playMiniScene(kind, fallback) {
   game.state = 'intro';
   audio.music('intro', { fade: 0.25 });
   game.story.startIntro(game.hero, game.heroId, kind);
+  // El último salto o golpe puede llegar al comenzar la escena. SALTAR siempre responde.
+  skipGestureAfter = performance.now() + 450;
 }
 // Lo rompiste en el Acto 2: mini-escena de Cepi furioso → entra a su Arena de Pádel
 function bydDone() {
@@ -1520,10 +1524,11 @@ async function boot() {
     onCaught(theme) { chaseCaught(theme); },
     onDown() { game.state = 'playing'; finish(false); }
   });
-  for (const el of [canvas, $('#stick-zone')]) el.addEventListener('pointerdown', () => { if (game.state === 'intro') endIntro(); });
+  const canSkipScene = () => game.state === 'intro' && performance.now() >= skipGestureAfter;
+  for (const el of [canvas, $('#stick-zone')]) el.addEventListener('pointerdown', () => { if (canSkipScene()) endIntro(); });
   game.story.cine.ui.skipButton.addEventListener('click', (e) => { e.stopPropagation(); if (game.state === 'intro') endIntro(); });
   addEventListener('keydown', event => {
-    if (game.state === 'intro' && !['Escape', 'KeyP'].includes(event.code)) endIntro();
+    if (canSkipScene() && !event.repeat && !['Escape', 'KeyP'].includes(event.code)) endIntro();
   });
   game.heroScreen = () => { const v = game.hero.actor.position.clone(); v.y += 1; v.project(camera); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 }; };
   // Atajos de pruebas: directo a la calle de Buenos Aires, o desde la persecución
