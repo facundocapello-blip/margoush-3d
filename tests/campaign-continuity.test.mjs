@@ -47,9 +47,11 @@ test('la pausa en la transición a Francia conserva el tramo al volver', () => {
 
 test('un toque al borde del área del joystick no mueve al héroe hasta arrastrar', t => {
   const surface = new EventTarget();
-  const zone = new EventTarget();
+  const zone = Object.assign(new EventTarget(), {
+    getBoundingClientRect: () => ({ left: 0, top: 123, bottom: 898 })
+  });
   const joystick = Object.assign(new EventTarget(), {
-    offsetWidth: 118,
+    offsetWidth: 118, clientLeft: 2,
     style: {},
     classList: { add() {}, remove() {} },
     getBoundingClientRect() { return { left: parseInt(this.style.left), top: parseInt(this.style.top), width: 118 }; }
@@ -62,16 +64,22 @@ test('un toque al borde del área del joystick no mueve al héroe hasta arrastra
     delete globalThis.innerWidth;
     delete globalThis.innerHeight;
   });
-  const input = createInput({ canvas: new EventTarget(), joystick, knob: { style: {} }, zone, buttons: [] });
+  const input = createInput({ canvas: new EventTarget(), joystick, knob: { style: {}, offsetWidth: 50 }, zone, buttons: [] });
   const pointer = (target, type, x, y) => target.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
     pointerId: 17, clientX: x, clientY: y
   }));
   pointer(zone, 'pointerdown', 189, 920);
+  assert.ok(parseFloat(joystick.style.top) + 118 <= 898, 'el aro queda sobre la barra inferior');
   assert.equal(input.moveX, 0);
   assert.equal(input.moveZ, 0);
   pointer(surface, 'pointermove', 217, 920);
   assert.ok(input.moveX > 0);
   pointer(surface, 'pointercancel', 217, 920);
+  pointer(zone, 'pointerdown', 4, 125);
+  assert.ok(parseFloat(joystick.style.left) >= 0);
+  assert.ok(parseFloat(joystick.style.top) >= 123);
+  surface.dispatchEvent(new Event('resize'));
+  assert.equal(joystick.style.left, '');
   assert.equal(input.moveX, 0);
   assert.equal(input.moveZ, 0);
 });

@@ -68,6 +68,31 @@
       #bubble { max-width:30vw; font-size:14px; padding:8px 12px; }
       #done { bottom:calc(118px + env(safe-area-inset-bottom)); } .panel img { height:min(44vh,200px); }
     }
+
+    /* Separar el papel del globo, la paleta y el botón incluso con el navegador abierto. */
+    @media (orientation:portrait) and (max-width:540px) {
+      :root { --mh:min(34vw, 16dvh); --foot:calc(158px + env(safe-area-inset-bottom)); }
+      #top { gap:4px; }
+      #top .pill { padding:4px 6px; font-size:13px; }
+      #lang { min-height:44px; min-width:54px; }
+      #paperwrap { height:min(calc((100vw - 40px) * 1.265), calc(100dvh - 256px - var(--foot) - env(safe-area-inset-top))); }
+      #margot { left:6px; bottom:env(safe-area-inset-bottom); width:36vw; object-fit:contain; object-position:bottom; }
+      #crayons { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px 9px; }
+      .cr { height:50px; width:clamp(44px,13vw,60px); }
+      .cr.sel { transform:translateY(-5px); outline:3px solid white; }
+      #done { bottom:var(--foot); min-height:44px; padding:6px 12px; }
+      #bubble { bottom:var(--foot); max-width:calc(100vw - 138px); padding:7px 10px; font-size:15px; }
+    }
+    @media (orientation:landscape) and (max-height:640px) {
+      #title, #row2 { left:calc(10px + env(safe-area-inset-left)); width:25vw; }
+      #margot, #bubble { left:calc(12px + env(safe-area-inset-left)); }
+      #margot { bottom:env(safe-area-inset-bottom); height:min(26dvh,115px); }
+      #bubble { bottom:calc(28dvh + env(safe-area-inset-bottom)); max-width:25vw; }
+      #crayons { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px 8px; }
+      .cr { height:clamp(44px,14dvh,70px); }
+      .cr.sel { transform:translateY(-6px); outline:3px solid white; }
+      #done { bottom:calc(28dvh + 74px + env(safe-area-inset-bottom)); }
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;900&display=swap">
@@ -118,15 +143,19 @@ import { BOSS_LINES, interludeReward } from './js/interlude.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
 const params = new URLSearchParams(location.search), interlude = params.get('interludio') === 'pinky';
-let lang = (params.get('lang') || localStorage.getItem('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
+function stored(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+const hero = params.get('hero') || stored('margoush3d_hero');
+let lang = (params.get('lang') || stored('margoush3d_lang')) === 'fr' ? 'fr' : 'es';
 const TX = {
   es: { round: 'Dibujo', draw: n => '¡DIBUJALE ' + n.toUpperCase() + '!', same: 'QUE SE PAREZCA', done: '¡LISTO!', pts: 'PTS', how: 'Seguí la línea punteada con el dedo sin salirte.', kicker: 'Margot con crayones', go: 'Jugar', back: '‹ Volver', menu: '‹ Menú', backMenu: 'Volver al menú', again: 'Otra vez', rescue: 'Volver al rescate',
     pauseTitle: 'Pausa', pauseResume: 'Seguir jugando', pauseSkip: 'Saltar interludio', pauseExit: 'Salir al menú',
-    cheer: ['¡Más, papá!', '¡Qué lindo!', '¡Otro, otro!'], start: n => '¡Dibujame ' + n + '!', oops: ['¡Uy, se salió!', '¡Más despacito!'], perfect: '¡PERFECTO!', good: '¡BIEN!', meh: 'MMM…', miss: 'UY…',
+    cheer: [hero === 'marine' ? '¡Más, mamá!' : '¡Más, papá!', '¡Qué lindo!', '¡Otro, otro!'], start: n => '¡Dibujame ' + n + '!', oops: ['¡Uy, se salió!', '¡Más despacito!'], perfect: '¡PERFECTO!', good: '¡BIEN!', meh: 'MMM…', miss: 'UY…',
     total: p => p + ' puntos', grades: { S: '¡Una artista!', A: '¡Qué buenos dibujos!', B: 'Bastante bien…', C: 'Garabatos con onda', D: 'Más bien un garabato' }, lang: 'Idioma' },
   fr: { round: 'Dessin', draw: n => 'DESSINE ' + n.toUpperCase() + ' !', same: 'RESSEMBLANCE', done: 'FINI !', pts: 'PTS', how: 'Suis la ligne pointillée avec le doigt sans dépasser.', kicker: 'Margot et ses crayons', go: 'Jouer', back: '‹ Retour', menu: '‹ Menu', backMenu: 'Retour au menu', again: 'Encore', rescue: 'Retour au sauvetage',
     pauseTitle: 'Pause', pauseResume: 'Continuer', pauseSkip: 'Passer l’interlude', pauseExit: 'Quitter au menu',
-    cheer: ['Encore, papa !', 'Que c’est beau !', 'Un autre, un autre !'], start: n => 'Dessine-moi ' + n + ' !', oops: ['Oups, ça dépasse !', 'Plus doucement !'], perfect: 'PARFAIT !', good: 'BIEN !', meh: 'MOUAIS…', miss: 'OUPS…',
+    cheer: [hero === 'marine' ? 'Encore, maman !' : 'Encore, papa !', 'Que c’est beau !', 'Un autre, un autre !'], start: n => 'Dessine-moi ' + n + ' !', oops: ['Oups, ça dépasse !', 'Plus doucement !'], perfect: 'PARFAIT !', good: 'BIEN !', meh: 'MOUAIS…', miss: 'OUPS…',
     total: p => p + ' points', grades: { S: 'Une vraie artiste !', A: 'Quels beaux dessins !', B: 'Plutôt bien…', C: 'Des gribouillis stylés', D: 'Plutôt un gribouillis' }, lang: 'Langue' }
 };
 const T = () => TX[lang];

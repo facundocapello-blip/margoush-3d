@@ -11,8 +11,8 @@ import {
 
 const NICK_KEY = 'margoush3d_nick';
 const HERO_NAME = { douge: 'Douge', marine: 'Marine' };
-const OFFLINE_SAVE = 'Puntaje guardado en este dispositivo';
-const OFFLINE_LIST = 'Ranking de este dispositivo';
+const OFFLINE = 'Guardado solo en este navegador';
+const rankingRule = () => el('p', { class: 'ranking-rule', text: 'Cuenta tu mejor partida individual por apodo y período. Prácticas y reintentos no suman.' });
 
 const el = (tag, props = {}, children = []) => {
   const n = document.createElement(tag);
@@ -192,8 +192,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     });
     syncAiControls();
     if (hasGeminiAccess({ proxyUrl: geminiProxy })) runCommentary();
-    const nick = el('input', { id: 'nick', type: 'text', maxlength: '24', placeholder: 'Tu apodo', autocomplete: 'off', enterkeyhint: 'done' });
-    nick.value = readNick();
+    const nick = el('input', { id: 'nick', type: 'text', maxlength: '16', 'aria-label': 'Tu apodo', placeholder: 'Tu apodo', autocomplete: 'off', enterkeyhint: 'done' });
+    nick.value = sanitizeNickname(readNick());
     const save = el('button', { id: 'btn-save', class: 'big-btn', text: 'Guardar puntaje' });
     const status = el('p', { id: 'save-status', class: 'status', role: 'status' });
     const again = el('button', { id: 'btn-again', class: retry ? 'ghost-btn' : 'big-btn alt', text: retry ? 'Empezar de cero' : 'Jugar de nuevo' });
@@ -220,8 +220,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
         return;
       }
       lastSaved = { nickname: clean, score: result.total };
-      save.textContent = tr(res.online ? '¡Guardado!' : 'Guardado en el celular');
-      status.textContent = tr(res.online ? '¡Listo! Ya estás en el ranking de la familia.' : OFFLINE_SAVE);
+      save.textContent = tr('¡Guardado!');
+      status.textContent = tr(res.online ? '¡Listo! Ya estás en el ranking de la familia.' : OFFLINE);
     });
     nick.addEventListener('keydown', (e) => { if (e.key === 'Enter') save.click(); e.stopPropagation(); });
     again.addEventListener('click', onPlayAgain);
@@ -264,18 +264,22 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       photoRow = el('div', { class: 'photo-row' }, [el('img', { id: 'result-photo', src: winPhoto, alt: 'Foto familiar del rescate' }), shareBtn]);
     }
 
-    const card = el('div', { class: 'result-card' }, [
+    const summary = el('div', { class: 'result-summary' }, [
       title,
       photoRow,
       el('div', { class: 'score-row' }, [rank, el('div', {}, [el('small', { text: 'PUNTAJE' }), total])]),
       comparison,
       rows,
-      aiBox,
+      aiBox
+    ]);
+    const actions = el('div', { class: 'result-actions' }, [
       trackRecord ? el('div', { class: 'save-row' }, [nick, save]) : null,
       trackRecord ? status : null,
+      trackRecord ? rankingRule() : null,
       retryBtn,
       el('div', { class: 'btn-row' }, [again, toRank, menu])
     ]);
+    const card = el('div', { class: 'result-card' }, [summary, actions]);
     resultEl.append(el('div', { class: 'result-wrap' }, host ? [host, card] : [card]));
     showScreen('screen-result');
 
@@ -307,7 +311,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     ]);
     const back = el('button', { id: 'btn-rank-back', class: 'big-btn', text: 'Volver' });
     back.addEventListener('click', () => showScreen(backTo));
-    rankEl.append(el('div', { class: 'rank-card' }, [title, tabs, status, el('div', { class: 'table-wrap' }, table), back]));
+    rankEl.append(el('div', { class: 'rank-card' }, [title, tabs, status, rankingRule(), el('div', { class: 'table-wrap' }, table), back]));
     showScreen('screen-ranking');
 
     let loadSeq = 0;
@@ -325,7 +329,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
         const date = new Date(r.created_at);
         const tr = el('tr', {}, [
           el('td', { text: String(i + 1) }),
-          el('td', { class: 'nick', text: r.nickname }),
+          Object.assign(el('td', { class: 'nick' }), { textContent: r.nickname }),
           el('td', { text: HERO_NAME[r.hero] || r.hero }),
           el('td', { class: 'pts', text: fmt(r.score) }),
           el('td', { text: isNaN(date) ? '' : date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }) })
@@ -335,7 +339,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       });
       if (!res.rows.length) body.append(el('tr', {}, el('td', { colspan: '5', class: 'empty', text: 'Todavía no hay puntajes. ¡El primer lugar te espera!' })));
       title.textContent = tr(res.online ? '🏆 Ranking de la familia' : '🏆 Ranking');
-      status.textContent = tr(res.online ? 'Ranking en línea' : OFFLINE_LIST);
+      status.textContent = tr(res.online ? 'Ranking en línea' : OFFLINE);
       status.classList.toggle('off', !res.online);
     };
     tabs.querySelector('#tab-week').addEventListener('click', () => load('week'));

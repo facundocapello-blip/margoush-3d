@@ -12,6 +12,20 @@ try { lang = localStorage.getItem(KEY) === 'fr' ? 'fr' : 'es'; } catch (_) {}
 const listeners = new Set();
 
 export const TEXTOS = {
+  '¡Otra, Margot!': 'Encore, Margot !',
+  'Torre de medialunas': 'Tour de croissants',
+  'Sonajero': 'Hochet', 'Chupete': 'Tétine', 'Mamadera': 'Biberon', 'Pato': 'Canard',
+  'Guardado solo en este navegador': 'Enregistré uniquement dans ce navigateur',
+  'Cuenta tu mejor partida individual por apodo y período. Prácticas y reintentos no suman.': 'Compte ta meilleure partie individuelle par pseudo et période. Les entraînements et essais ne s’additionnent pas.',
+  '¿Creían que el cerebro era Pinky? ¡El cheque lo firmé yo!': "Vous croyiez que le cerveau, c'était Pinky ? C'est moi qui ai signé le chèque !",
+  '¡Bienvenidos a mi galería! Hoy pinto en vivo… ¡y ustedes son el lienzo!': "Bienvenue dans ma galerie ! Aujourd'hui je peins en direct… et vous êtes la toile !",
+  'Tocá cada juguete cuando llegue al aro': 'Appuie quand chaque jouet atteint le cercle',
+  '{n} vidas extra': '{n} vies supplémentaires',
+  'Cuentas · Pinky': 'Comptes · Pinky',
+  'Crayones en París': 'Crayons à Paris',
+  'Dibujo · París': 'Dessin · Paris',
+  'Shhh… Margot duerme': 'Chut… Margot dort',
+  'Equilibrio · HENRIS': 'Équilibre · HENRIS',
   '♫ ¡Otra, Margot!': '♫ Encore, Margot !',
   // ---------- Menús ----------
   'TOCÁ PARA EMPEZAR': 'TOUCHE POUR COMMENCER',
@@ -723,10 +737,8 @@ export const DICHOS = {
   '¡Ahora sí me enojé, che!': 'Là, je suis vraiment en colère !',
   '¡Se acabó la paciencia!': "J'ai perdu patience !",
   'Bueno… está bien. ¡Les devuelvo a Margot!': "Bon… d'accord. Je vous rends Margot !",
-  '¿Creían que el cerebro era Pinky? ¡El cheque lo firmé yo!': "Vous croyiez que le cerveau, c'était Pinky ? C'est moi qui ai signé le chèque !",
   '¡Bienvenidos a mi galería: acá se mira, no se toca!': 'Bienvenue dans ma galerie : ici on regarde, on ne touche pas !',
   // Etapa C: Facu galerista + remates de Margot sin llanto
-  '¡Bienvenidos a mi galería! Hoy pinto en vivo… ¡y ustedes son el lienzo!': "Bienvenue dans ma galerie ! Aujourd'hui je peins en direct… et vous êtes la toile !",
   '👶🖍️ ¡GARABATOS!': '👶🖍️ GRIBOUILLIS !',
   '😍 ¡ES UNA OBRA MAESTRA!': "😍 C'EST UN CHEF-D'ŒUVRE !",
   '👶 ¡AHÍ VA LA PAPILLA! 🥣': '👶 ET VOILÀ LA PURÉE ! 🥣',
@@ -755,13 +767,6 @@ export const DICHOS = {
   'Pinky nunca pensó solo… ¡Los espero en mi galería HENRIS, con Margot!': "Pinky n'a jamais pensé tout seul… Je vous attends dans ma galerie HENRIS, avec Margot !",
   '¡Bueno… ya que estamos, me sumo a la foto!': "Bon… tant qu'on y est, je me joins à la photo !",
   '¡Perdón, perdón! ¡Les debía una foto!': 'Pardon, pardon ! Je vous devais une photo !',
-  'Tocá cada juguete cuando llegue al aro': 'Appuie quand chaque jouet atteint le cercle',
-  '{n} vidas extra': '{n} vies supplémentaires',
-  'Cuentas · Pinky': 'Comptes · Pinky',
-  'Crayones en París': 'Crayons à Paris',
-  'Dibujo · París': 'Dessin · Paris',
-  'Shhh… Margot duerme': 'Chut… Margot dort',
-  'Equilibrio · HENRIS': 'Équilibre · HENRIS'
 };
 
 // Plantillas ({x}, {n}) armadas una sola vez

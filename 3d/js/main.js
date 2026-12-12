@@ -661,13 +661,16 @@ function openInterlude(boss, done) {
     audio.resumeMusic();
     done(hp);
   };
-  mountMinigame(`${page}.html?interludio=${boss}&lang=${getLang()}`, 'om:result', finishInterlude,
+  const params = new URLSearchParams({ interludio: boss, lang: getLang(), hero: game.heroId });
+  mountMinigame(`${page}.html?${params}`, 'om:result', finishInterlude,
     () => finishInterlude({ skipped: true }));
 }
 game.openInterlude = openInterlude;
 // Al ganar el tablero de Pinky, sigue el pase de posta a Facu.
 function openCuadraCaja(hp) {
-  mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}&camp=${PROBAR ? 0 : 1}`, 'cc:result', () => {
+  mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}&camp=${PROBAR ? 0 : 1}`, 'cc:result', ({ score }) => {
+    // mountMinigame ya cerró el iframe y su listener. El tablero entrega el total de las tres rondas.
+    if (!PROBAR && Number.isFinite(score) && score > 0) game.score.addFlat(Math.round(score));
     if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
     if (VIDEO_FLOW) { runStep('video:post_pinky'); return; }
     game.state = 'curtain';

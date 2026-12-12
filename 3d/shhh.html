@@ -135,8 +135,11 @@ let muted = false, paused = false;
 
 const KEY = 'shhh_scores';
 const cv = $('c'), g = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+let W = 0, H = 0, DPR = 1, hudY = 0;
+const topBar = document.getElementById('top');
+function measureTop() { hudY = Math.ceil(topBar.getBoundingClientRect().bottom) + 8; }
+if (window.ResizeObserver) new ResizeObserver(measureTop).observe(topBar);
+function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); measureTop(); }
 addEventListener('resize', resize); resize();
 
 const img = {};
@@ -280,7 +283,13 @@ function saveScore(name) {
 
 const PLANTS = ['🪴', '🌿', '🌱', '🍃', '🌵', '🪴'];
 function drawBg() {
-  if (img.bg) { g.drawImage(img.bg, 0, 0, W, H); return; }
+  if (img.bg) {
+    const { naturalWidth: w, naturalHeight: h } = img.bg;
+    const scale = Math.max(W / w, H / h);
+    const sw = W / scale, sh = H / scale;
+    g.drawImage(img.bg, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+    return;
+  }
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1b1442'); gr.addColorStop(1, '#3b2440');
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = '#12123a'; g.fillRect(W * 0.62, H * 0.1, W * 0.28, H * 0.2);
@@ -347,7 +356,7 @@ function drawBoard(x, y) {
 function frame() {
   drawBg();
   const land = W > H * 1.15;
-  const cx = W / 2, floor = land ? H * 0.78 : H * 0.72, mh = Math.min(H * (land ? 0.38 : 0.42), W * 0.72);
+  const cx = W / 2, floor = land ? H * 0.78 : H * 0.72, mh = Math.min(H * (land ? 0.38 : 0.42), W * 0.72, floor - hudY - 90);
   if (mode === 'play' || mode === 'over' || mode === 'result') {
     const th = S.th, a = Math.abs(th);
     const sx = S.shake > 0 ? (Math.random() - 0.5) * 8 : 0;
@@ -358,9 +367,9 @@ function frame() {
     const slipV = S.slip;
     if (mode === 'play' || S.why !== 'se cayó el chupete') { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; g.fillText('🍼', cx + sx + th * mh * 0.18 + th * 30, floor - mh * (0.45 - slipV * 0.2)); }
     else { g.font = mh * 0.16 + 'px serif'; g.textAlign = 'center'; const dt = (performance.now() - endAt) / 1000; g.fillText('🍼', cx + 20, floor - mh * 0.25 + dt * dt * mh * 1.5); }
-    const bw = Math.min(W * (land ? 0.46 : 0.8), 380), bx = (W - bw) / 2, by = land ? 14 : (H * 0.08 + 16);
+    const bw = Math.min(W * (land ? 0.46 : 0.8), 380), bx = (W - bw) / 2, by = hudY;
     const topLabel = interlude ? T().left(Math.max(0, Math.ceil(GOAL_SECS - S.t))) : T().pts(Math.round(S.score));
-    text(topLabel, W / 2, by + 22, Math.min(land ? 24 : 34, W * 0.078), interlude ? '#ffd24a' : '#fff');
+    text(topLabel, W / 2, by + 22, Math.min(land ? 24 : 28, W * 0.078), interlude ? '#ffd24a' : '#fff');
     bar(bx, by + 32, bw, land ? 16 : 20, 1 - Math.min(1, a / CFG.wake), a > 0.7 ? '#ff5a5a' : (a > 0.4 ? '#ffd23f' : '#7dffb0'), T().sleep);
     bar(bx, by + (land ? 52 : 58), bw, land ? 16 : 20, 1 - S.slip, S.slip > 0.6 ? '#ff5a5a' : '#8bd3ff', T().paci);
     const noiseY = land ? Math.max(by + 98, H * 0.34) : H * 0.34;
