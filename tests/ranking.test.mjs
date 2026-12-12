@@ -154,3 +154,22 @@ test('a manual practice score does not become the campaign record', async () => 
   await ranking.submit({ nickname: 'Faca', hero: 'marine', score: 900 });
   assert.equal(createRanking({ storage }).bestLocal(), 0);
 });
+
+test('si los mejores intentos son del mismo apodo, sigue buscando jugadores distintos', async () => {
+  const all = [['Ana', 300], [' ANA ', 290], ['Duque', 200], ['Ana', 100]];
+  const r = createRanking({ url: 'https://x.supabase.co', anonKey: 'k', storage: memStorage(),
+    fetchImpl: async url => {
+      const q = new URL(url).searchParams, i = Number(q.get('offset'));
+      const items = all.slice(i, i + Number(q.get('limit')));
+      return { ok: true, json: async () => items.map(([nickname, score]) => ({ nickname, score, hero: 'marine' })) };
+    }
+  });
+  const top = await r.top({ period: 'all', limit: 2 });
+  assert.equal(top.online, true);
+  assert.deepEqual(top.rows.map(r => r.score), [300, 200]);
+});
+
+test('si el dispositivo impide guardar, no anuncia un éxito local', async () => {
+  const r = createRanking({ storage: { setItem() { throw Error('quota'); }, getItem() { return null; } } });
+  assert.equal((await r.submit({ nickname: 'Chaki', hero: 'douge', score: 20 })).ok, false);
+});

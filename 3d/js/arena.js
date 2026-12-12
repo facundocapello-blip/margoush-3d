@@ -546,7 +546,9 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         receptorY = laneEls[0].querySelector('.rec').offsetTop + 2;
       }
       const H = laneHeight || 110;
-      const startY = 6, recY = Math.max(8, receptorY);
+      // La nota entra desde el borde. Dos notas del mismo carril no se tapan.
+      const startY = -24, recY = Math.max(8, receptorY);
+      const previousY = [Infinity, Infinity, Infinity, Infinity];
       const travel = d.travel || ARENA.dice.travel;
       const speed = (recY - startY) / travel;
       d.notes.forEach((n, i) => {
@@ -558,9 +560,10 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         // La nota queda en el receptor mientras todavía se puede tocar.
         const elapsed = d.t - n.time;
         const offset = n.judged === 'miss' ? elapsed - d.hitWindow : Math.min(elapsed, 0);
-        const top = recY + offset * speed;
+        const top = Math.min(recY + offset * speed, previousY[n.lane] - 54);
+        previousY[n.lane] = top;
         if (top < -52 || top > H + 36) {
-          if (el && top > H + 36) { el.remove(); noteEls.delete(i); }
+          if (el) { el.remove(); noteEls.delete(i); }
           return;
         }
         if (!el) {

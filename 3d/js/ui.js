@@ -271,8 +271,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       comparison,
       rows,
       aiBox,
-      el('div', { class: 'save-row' }, [nick, save]),
-      status,
+      trackRecord ? el('div', { class: 'save-row' }, [nick, save]) : null,
+      trackRecord ? status : null,
       retryBtn,
       el('div', { class: 'btn-row' }, [again, toRank, menu])
     ]);
@@ -310,12 +310,15 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     rankEl.append(el('div', { class: 'rank-card' }, [title, tabs, status, el('div', { class: 'table-wrap' }, table), back]));
     showScreen('screen-ranking');
 
+    let loadSeq = 0;
     const load = async (p) => {
+      const seq = ++loadSeq;
       period = p;
       tabs.querySelector('#tab-week').classList.toggle('on', p === 'week');
       tabs.querySelector('#tab-all').classList.toggle('on', p === 'all');
       status.textContent = tr('Cargando…');
       const res = await ranking.top({ period: p, limit: 20 });
+      if (seq !== loadSeq || !table.isConnected) return;
       const body = table.querySelector('tbody');
       body.replaceChildren();
       res.rows.forEach((r, i) => {

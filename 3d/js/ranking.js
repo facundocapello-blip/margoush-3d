@@ -12,6 +12,10 @@ export function sanitizeNickname(raw) {
   return nick ? nick : null;
 }
 
+function browserStorage() {
+  try { return globalThis.localStorage; } catch (_) { return null; }
+}
+
 function bestByNickname(rows, limit) {
   const records = new Map();
   for (const row of rows) {
@@ -23,7 +27,7 @@ function bestByNickname(rows, limit) {
   return [...records.values()].sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
-export function createRanking({ url, anonKey, fetchImpl = globalThis.fetch, storage = globalThis.localStorage, timeoutMs = 6000 }) {
+export function createRanking({ url, anonKey, fetchImpl = globalThis.fetch, storage = browserStorage(), timeoutMs = 6000 }) {
   const configured = Boolean(url && anonKey);
 
   function readLocal(key) {
@@ -31,7 +35,7 @@ export function createRanking({ url, anonKey, fetchImpl = globalThis.fetch, stor
   }
 
   function writeLocal(key, value) {
-    try { storage.setItem(key, JSON.stringify(value)); } catch (_) { /* sin almacenamiento */ }
+    try { storage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
 
   function localRows(key) {
@@ -95,14 +99,16 @@ export function createRanking({ url, anonKey, fetchImpl = globalThis.fetch, stor
 
       const row = { nickname: nick, hero, score };
       const recent = [{ ...row, created_at: new Date().toISOString() }, ...localRows(LOCAL_KEY)];
-      writeLocal(BEST_SCORES_KEY, bestByNickname([...localRows(BEST_SCORES_KEY), ...recent], LOCAL_LIMIT));
-      writeLocal(LOCAL_KEY, recent.slice(0, LOCAL_LIMIT));
-      if (!configured) return { ok: true, online: false };
+      const recorded = writeLocal(BEST_SCORES_KEY, bestByNickname([...localRows(BEST_SCORES_KEY), ...recent], LOCAL_LIMIT));
+      const saved = writeLocal(LOCAL_KEY, recent.slice(0, LOCAL_LIMIT));
+      const offline = saved || recorded ? { ok: true, online: false }
+        : { ok: false, online: false, error: 'No se pudo guardar.' };
+      if (!configured) return offline;
       try {
         await request('/rest/v1/scores', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
         return { ok: true, online: true };
       } catch (_) {
-        return { ok: true, online: false };
+        return offline;
       }
     },
 
@@ -111,7 +117,16 @@ export function createRanking({ url, anonKey, fetchImpl = globalThis.fetch, stor
       const q = new URLSearchParams({ select: 'nickname,hero,score,created_at', order: 'score.desc', limit: String(limit) });
       if (period === 'week') q.set('created_at', 'gte.' + new Date(Date.now() - WEEK_MS).toISOString());
       try {
-        const rows = await request('/rest/v1/scores?' + q.toString(), { method: 'GET' }, true);
+        // Supabase guarda intentos. Completar el podio con apodos distintos
+        // aunque las primeras posiciones sean todas de la misma persona.
+        const started = Date.now();
+        let rows = [];
+        for (let page = 0; page < 10; page++) {
+          if (page) q.set('offset', String(page * limit));
+          const batch = await request('/rest/v1/scores?' + q.toString(), { method: 'GET' }, true);
+          rows = bestByNickname([...rows, ...batch], limit);
+          if (rows.length >= limit || batch.length < limit || Date.now() - started >= timeoutMs) break;
+        }
         return { online: true, rows };
       } catch (_) {
         return { online: false, rows: localTop(period, limit) };
