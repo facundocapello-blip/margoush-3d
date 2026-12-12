@@ -7,9 +7,10 @@ export const ROUNDS = [
   { goal: 256, secs: 150, blocked: 1, seal: { every: 9, count: 3, secs: 5 }, inflate: 14 },  // + inflación: mete un billete de más
 ];
 // El premio de Margot baja la primera meta o agrega tiempo a esa ronda.
-export function roundsFor(hp = 30) {
+export function roundsFor(hp = 30, campaign = false) {
   return ROUNDS.map((r, i) => {
-    if (i !== 0) return { ...r };
+    // En la campaña la dificultad sube con los sellos, el cheque y la inflación.
+    if (i !== 0) return { ...r, goal: campaign ? 64 : r.goal };
     if (hp <= 26) return { ...r, goal: 32 };
     return { ...r, secs: r.secs + (hp === 28 ? 8 : 0) };
   });

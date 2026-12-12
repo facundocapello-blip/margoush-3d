@@ -4,6 +4,16 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { slide, newBoard, makeRng, canMove, maxTile, roundsFor, BLOCK, debtLeft, slideTiles, ladderFor, findBestMergeHint } from '../3d/js/cuadra-caja-logic.js';
 
+test('Pinky en campaña conserva las trampas y la ventaja de Margot sin pedir billetes de 128 o 256', () => {
+  const standalone = roundsFor(30);
+  const campaign = roundsFor(30, true);
+  assert.deepEqual(campaign.map(r => r.goal), [64, 64, 64]);
+  assert.deepEqual(roundsFor(24, true).map(r => r.goal), [32, 64, 64]);
+  assert.equal(roundsFor(28, true)[0].secs, 98);
+  assert.deepEqual(campaign, standalone.map(r => ({ ...r, goal: 64 })));
+  assert.deepEqual(roundsFor(30).map(r => r.goal), [64, 128, 256]);
+});
+
 test('junta billetes iguales una sola vez por movimiento', () => {
   const r = slide([[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 'left');
   assert.deepEqual(r.board[0], [4, 4, 0, 0]); assert.equal(r.gained, 8); assert.ok(r.moved);

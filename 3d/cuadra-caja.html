@@ -182,7 +182,7 @@
   </div>
 </div>
 <script type="module">
-import { SIZE, BLOCK, roundsFor, makeRng, newBoard, spawn, slide, slideTiles, maxTile, canMove, ladderFor, findBestMergeHint } from './js/cuadra-caja-logic.js';
+import { SIZE, BLOCK, roundsFor, makeRng, newBoard, spawn, slide, slideTiles, maxTile, canMove, ladderFor, findBestMergeHint } from './js/cuadra-caja-logic.js?v=9cf58d39ec';
 const $ = id => document.getElementById(id);
 const inFrame = window.parent !== window;
 if (inFrame) { $('back-link').hidden = true; $('btn-menu').hidden = false; }
@@ -247,7 +247,7 @@ const TX = {
   }
 };
 const T = () => TX[lang];
-const rounds = roundsFor(hp), rng = makeRng(seed);
+const rounds = roundsFor(hp, inFrame && params.get('camp') === '1'), rng = makeRng(seed);
 let ri = Math.min(rounds.length, Math.max(1, Number(params.get('ronda')) || 1)) - 1;
 let board, tiles = [], nextId = 1, tLeft = 0, points = 0, state = 'card', prevState = 'play', cardAction = null;
 let pointsAtRoundStart = 0, movesInRound = 0, toastT = 0, nextRoundTimer = 0;

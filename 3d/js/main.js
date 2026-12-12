@@ -667,7 +667,7 @@ function openInterlude(boss, done) {
 game.openInterlude = openInterlude;
 // Al ganar el tablero de Pinky, sigue el pase de posta a Facu.
 function openCuadraCaja(hp) {
-  mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}`, 'cc:result', () => {
+  mountMinigame(`cuadra-caja.html?hp=${hp}&lang=${getLang()}&camp=${PROBAR ? 0 : 1}`, 'cc:result', () => {
     if (PROBAR && PROBAR.startsWith('pinky')) { game.onBossDown(); return; }
     if (VIDEO_FLOW) { runStep('video:post_pinky'); return; }
     game.state = 'curtain';

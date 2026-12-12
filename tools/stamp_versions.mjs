@@ -58,6 +58,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const p = path.join(DIR, name);
     const src = fs.readFileSync(p, 'utf8');
     let out = src.replace(/href="css\/minigames\.css(?:\?v=[a-f0-9]+)?"/g, `href="css/minigames.css?v=${mgCssHash}"`);
+    if (name === 'cuadra-caja.html') {
+      const logicHash = hash(path.join(DIR, 'js', 'cuadra-caja-logic.js'));
+      out = out.replace(/cuadra-caja-logic\.js(?:\?v=[a-f0-9]+)?/, `cuadra-caja-logic.js?v=${logicHash}`);
+    }
     if (name === 'torre-medialunas.html') {
       out = out.replace(/src="js\/torre-medialunas\.js(?:\?v=[a-f0-9]+)?"/g, `src="js/torre-medialunas.js?v=${torreJsHash}"`);
     }
