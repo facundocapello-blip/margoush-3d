@@ -59,7 +59,7 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
         let f = 0;
         const urls = [assets.url('arena_cepi_smash'), assets.url('arena_cepi_windup')];
         cepiAnimTimer = setInterval(() => {
-          if (!cepiSpriteEl.isConnected) { clearInterval(cepiAnimTimer); cepiAnimTimer = 0; return; }
+          if (!cepiSpriteEl.isConnected || (resultEl.classList.contains('hidden') && rankEl.classList.contains('hidden'))) { clearInterval(cepiAnimTimer); cepiAnimTimer = 0; return; }
           f = 1 - f;
           cepiSpriteEl.style.backgroundImage = `url("${urls[f]}")`;
         }, 280);
@@ -283,10 +283,11 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     const start = performance.now();
     const dur = 1100;
     const tick = (now) => {
+      if (!total.isConnected) return;
       const k = Math.min(1, (now - start) / dur);
       total.textContent = fmt(result.total * (1 - Math.pow(1 - k, 3)));
       if (k < 1) requestAnimationFrame(tick);
-      else { rank.classList.add('stamp'); audio?.sfx('clear'); }
+      else { rank.classList.add('stamp'); if (!resultEl.classList.contains('hidden')) audio?.sfx('clear'); }
     };
     requestAnimationFrame(tick);
   }

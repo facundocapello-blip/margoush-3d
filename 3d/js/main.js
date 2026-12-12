@@ -229,7 +229,9 @@ function updateHud(dt = 0) {
   if (charging !== hudPrev.charging) { hudPrev.charging = charging; hudDom.atk.classList.toggle('charging', charging); }
 }
 
+let rescueMusicTimer;
 function clearRun() {
+  clearTimeout(rescueMusicTimer);
   closeMinigame?.();
   videoCine?.stop();
   clearCurtain();
@@ -362,7 +364,7 @@ function clearWavesBefore(firstIdx) {
 
 // Arranca una partida directamente en un checkpoint, con vida llena y el puntaje que había ahí
 function resumeAt(cp, { retry = false } = {}) {
-  if (!cp || !CHECKPOINTS[cp.id]) return startRun(game.heroId, false);
+  if (!cp || !CHECKPOINTS[cp.id]) return restartRun();
   startRun(cp.heroId, false, { keepCheckpoint: true, street: true });
   game.checkpoint = cp;
   game.score.restore(cp.score);
@@ -570,6 +572,11 @@ function runStep(id, { hp = null, retry = false } = {}) {
 }
 game.runStep = runStep;
 // Arranque de la campaña desde la portada
+function restartRun() {
+  if (VIDEO_FLOW) videoCine.unlock();
+  if (PROBAR) quickTest(game.heroId, PROBAR);
+  else startCampaign(game.heroId);
+}
 function startCampaign(heroId) {
   if (!VIDEO_FLOW) { startRun(heroId, true); return; }
   startRun(heroId, false, { street: true, deferRender: true });
@@ -952,7 +959,7 @@ function spawnCepi({ instant = false, hp = null, retry = false } = {}) {
     if (hp != null) { game.arenaCepi.logic._setHp(hp); game.arenaCepi.syncBar?.(); }
     showMargotAdvantage(hp);
   };
-  if (game.checkpoint?.id !== 'cepi') saveCheckpoint('cepi', hp);
+  if (game.checkpoint?.id !== 'cepi' || hp != null) saveCheckpoint('cepi', hp);
   if (instant || retry) { game.state = 'curtain'; continueTransition(wait, go); return; }
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.cepi.label, wait });
@@ -971,7 +978,7 @@ function spawnLale({ instant = false, hp = null } = {}) {
     showMargotAdvantage(hp);
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'lale') saveCheckpoint('lale', hp);
+  if (game.checkpoint?.id !== 'lale' || hp != null) saveCheckpoint('lale', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.lale.label, wait });
 }
@@ -985,7 +992,7 @@ function spawnPinky({ instant = false, hp = null } = {}) {
   // Pinky es contador: su pelea es «Cuadrá la caja» (tablero de billetes, en un iframe). El premio del interludio baja la meta.
   const go = () => openCuadraCaja(hp ?? FULL_HP);
   if (instant) { go(); return; }
-  if (game.checkpoint?.id !== 'pinky') saveCheckpoint('pinky', hp);
+  if (game.checkpoint?.id !== 'pinky' || hp != null) saveCheckpoint('pinky', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.pinky.label });
 }
@@ -1004,7 +1011,7 @@ function spawnFacu({ instant = false, hp = null } = {}) {
     if (hp != null) { game.arenaFacu.logic._setHp(hp); game.arenaFacu.syncBar?.(); }
   };
   if (instant) { game.state = 'curtain'; continueTransition(wait, go); return; }
-  if (game.checkpoint?.id !== 'facu') saveCheckpoint('facu', hp);
+  if (game.checkpoint?.id !== 'facu' || hp != null) saveCheckpoint('facu', hp);
   game.state = 'curtain';
   curtain(go, { label: CHECKPOINTS.facu.label, wait });
 }
@@ -1160,7 +1167,7 @@ function finish(won) {
   $('#touch').classList.add('hidden');
   $('#boss-bar').classList.add('hidden');
   if (!(won && audio.current === 'rescate')) audio.music(null);
-  if (won) { audio.sfx('fanfare'); clearCheckpoint(); setTimeout(() => { if (game.state === 'result') audio.music('rescate', { fade: 0 }); }, 2200); }
+  if (won) { audio.sfx('fanfare'); clearCheckpoint(); rescueMusicTimer = setTimeout(() => { if (game.state === 'result') audio.music('rescate', { fade: 0 }); }, 2200); }
   const cp = !won && game.checkpoint;
   ui.showResult(game.lastResult, game.heroId,
     cp ? { label: CHECKPOINTS[cp.id].short, onRetry: () => resumeAt(cp, { retry: true }) } : null,
@@ -1417,6 +1424,7 @@ async function boot() {
   const goMenu = () => {
     input.reset();
     clearRun();
+    PROBAR = game.probar = URL_PROBAR;
     clearBanners();
     game.state = 'menu';
     paintContinue();
@@ -1431,7 +1439,7 @@ async function boot() {
     showScreen,
     audio,
     gemini: { proxyUrl: GEMINI_PROXY_URL, model: GEMINI_MODEL },
-    onPlayAgain: () => startRun(game.heroId, false),
+    onPlayAgain: restartRun,
     onMenu: goMenu
   });
   game.goMenu = goMenu;
@@ -1642,7 +1650,7 @@ async function boot() {
   $('#btn-restart').addEventListener('click', () => {
     const cp = game.checkpoint;
     pauseConfirm(cp ? `¿Volver a arrancar desde ${CHECKPOINTS[cp.id].short}?` : '¿Empezar todo de nuevo? Perdés lo que llevás.',
-      () => { showScreen(null); if (cp) resumeAt(cp, { retry: true }); else startRun(game.heroId, false); });
+      () => { showScreen(null); if (cp) resumeAt(cp, { retry: true }); else restartRun(); });
   });
   $('#btn-home').addEventListener('click', () => {
     const cp = game.checkpoint;
