@@ -8,14 +8,18 @@ import { bydTextureWithMargot } from './byd_margot.js';
 import { placePops } from './pop_layout.js';
 
 export const CHASE = {
-  length: 320,        // tres tramos breves, con un primer desvío y al menos un turbo
+  length: 270,        // metros hasta el cargador (~19 s de juego con arranque y frenada; antes 520 m, ~28 s)
   lane: 2.6, xMax: 3.7,
   speed: 19, speedGain: 6,
   steer: 10, jump: 10.8, gravity: 26,
   dash: { t: 0.36, cd: 1.05, speed: 15 },
-  throwEvery: [2.2, 3.4], windup: 0.9, ballTime: 1.05,
-  pickup: 50, catchBonus: 500, turboBonus: 200
+  throwEvery: [2.4, 3.6], windup: 1.05, ballTime: 1.25, // aviso y vuelo más largos: DEVOLVER queda encendido más tiempo
+  pickup: 50, catchBonus: 500, turboBonus: 200,
+  brake: 2.6          // frenada final hacia el cargador (antes 1.7): menos tiempo muerto al llegar
 };
+
+// Primer obstáculo del BYD después del pelotazo de práctica (antes 132 m) y frecuencia de rampas ⚡ (antes cada 4)
+export const BYD_FIRST = 112, RAMP_EVERY = 3, RAMP_TAIL = 85; // RAMP_TAIL: sin rampas en los últimos metros (antes 90)
 
 export const CAMINITO = {
   length: 74, speed: 8.5, jump: 12.2, retry: 48,
@@ -89,7 +93,7 @@ export function buildTrack(seed = 7, themeId = 'byd') {
   const obstacles = [], pickups = [], ramps = [];
   if (themeId === 'byd') obstacles.push({ kind: 'table', x: 0, s: 42 });
   let idx = 0;
-  for (let at = themeId === 'byd' ? 132 : 48; at < CHASE.length - 55; at += 20 + rnd() * 7) {
+  for (let at = themeId === 'byd' ? BYD_FIRST : 48; at < CHASE.length - 55; at += 20 + rnd() * 7) {
     const r = rnd();
     let kind = r < 0.32 ? 'table' : r < 0.56 ? 'scooter' : r < 0.74 ? 'barricade' : r < 0.88 ? 'butter' : 'pigeons';
     if (kinds) { let acc = 0; kind = kinds[kinds.length - 1][0]; for (const [k, w] of kinds) { acc += w; if (r < acc) { kind = k; break; } } }
@@ -103,8 +107,8 @@ export function buildTrack(seed = 7, themeId = 'byd') {
       const freeLane = x > 0 ? -1 : 1;
       for (let j = -1; j <= 1; j++) pickups.push({ x: freeLane * CHASE.lane, y: 0.9, s: at + j * 2.4 });
     }
-    // Cada 4 tramos aparece una rampa ⚡ Turbo en un carril libre para chocar al BYD y bajarle batería
-    if (idx > 0 && idx % 4 === 0 && at < CHASE.length - 90) {
+    // Cada 3 tramos aparece una rampa ⚡ Turbo en un carril libre para chocar al BYD y bajarle batería
+    if (idx > 0 && idx % RAMP_EVERY === 0 && at < CHASE.length - RAMP_TAIL) {
       const rampLane = OBST[kind].wide ? (x > 0 ? -1 : 1) : ((lane + 2) % 3) - 1;
       ramps.push({ x: rampLane * CHASE.lane, s: at + 10 });
     }
@@ -544,7 +548,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     function hurt(txt) {
       if (inv > 0 || dashT > 0 || powT > 0) return;
       hero.hp = Math.max(0, hero.hp - 1); game.score.takeDamage(); game.combo?.reset?.();
-      hurtT = 0.75; inv = 1.6; v *= 0.55; setTex(P, hk('hit')); sfx('hurt');
+      hurtT = 0.75; inv = 1.8; v *= 0.7; setTex(P, hk('hit')); sfx('hurt'); // frena menos y protege más (antes inv 1.6, v×0.55)
       pop(x, 2.8, -dist, txt, '#ff7c8f', 24);
       flash.style.opacity = '.45'; setTimeout(() => { flash.style.opacity = '0'; }, 120);
       juice(0.07, 0.4, 0.5); burst(x, 1.2 + y, -dist, 14, '#ff9aa6', 1); sq = -0.25;
@@ -639,7 +643,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       if (foot) moveCaminito(dt);
       else if (phase === 'intro') { v = Math.min(v + dt * 13, 9); if (phaseT > 1.0) phase = 'run'; }
       else if (phase === 'run') { const top = CHASE.speed + prog * CHASE.speedGain + (turboT > 0 ? 14 : 0); v += (top - v) * Math.min(1, dt * (hurtT > 0 ? 0.8 : turboT > 0 ? 4.5 : 2.2)); }
-      else if (phase === 'battery') v = Math.max(2.5, Math.min(v, (LEN - 6 - dist) * 1.7));
+      else if (phase === 'battery') v = Math.max(2.5, Math.min(v, (LEN - 6 - dist) * CHASE.brake));
       else if (phase === 'down') v = Math.max(0, v - dt * 20);
       if (playing && !foot) {
         if ((input.consume('jump') || tapJump) && y <= 0) { vy = CHASE.jump; sfx('jump'); sq = 0.2; }

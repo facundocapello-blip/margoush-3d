@@ -20,7 +20,7 @@ const MOVE = 6.4;
 const DASH_SPEED = 11.5;
 const COMBO_WINDOW = 0.45;
 const HURT_POSE = 0.5;
-const INV = 1.3;
+const INV = 1.6; // invulnerable tras un golpe (antes 1,3 s): evita golpes encadenados
 const END_DELAY = 1.5;
 const ENTRANCE = 1.3;
 const HERO_H = 2.4, BOSS_H = 5.0;
@@ -465,7 +465,7 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
             sfx('hurt'); flash('#ff3b52', 0.45); shake(0.38, 0.3);
             if (hero.hp <= 0 && !extraLifeUsed && phase === 'fight') {
               extraLifeUsed = true;
-              hero.hp = Math.max(2, Math.ceil((hero.hpMax || 5) * 0.6));
+              hero.hp = hero.hpMax || 5; // ⭐ devuelve todos los corazones (antes el 60 %)
               inv = 1.8; hurtT = 0.15;
               logic.state.cars.length = 0; logic.state.blobs.length = 0;
               renderLife();

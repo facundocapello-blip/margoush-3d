@@ -34,12 +34,12 @@ test('facu arena: arranca en revelación y después apunta al héroe y tira pint
 test('facu arena: si te quedás quieto la pintura te mancha; si te corrés, no', () => {
   const l = createFacuArenaLogic({ rand: () => 0.3 });
   const still = { x: 1, z: -1, y: 0, dodging: false, inv: false };
-  const evs = step(l, 3.2, still);
+  const evs = step(l, 3.6, still); // el aviso de puntería dura más (aim 0.9 s)
   assert.ok(evs.some(e => e.type === 'hurt' && e.source === 'paint'));
   const l2 = createFacuArenaLogic({ rand: () => 0.3 });
   const h = { x: 1, z: -1, y: 0, dodging: false, inv: false };
   const evs2 = [];
-  for (let t = 0; t < 3.2; t += 0.05) {
+  for (let t = 0; t < 3.6; t += 0.05) {
     if (l2.state.blobs.some(b => b.stage === 'fly')) h.x = -3.5; // se corre cuando ve venir la pintura
     else h.x = 1;
     evs2.push(...l2.update(0.05, h));

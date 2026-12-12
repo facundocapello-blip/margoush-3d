@@ -19,11 +19,11 @@ export const FACU_ARENA = {
   bossZ: -11.8,
   lanes: [-2.9, 0, 2.9],
   laneHalfW: 1.15,
-  warnTime: 0.95,
+  warnTime: 1.2,       // antes 0.95: aviso del cuadro revoleado
   carSpeed: 14.5,      // velocidad de los cuadros revoleados (fase 3)
   frameWindup: 0.55,   // levanta el cuadro antes de revolearlo
-  aim: 0.75,           // cuánto marca el piso antes de tirar la pintura
-  aimFast: 0.6,
+  aim: 0.9,            // antes 0.75: cuánto marca el piso antes de tirar la pintura
+  aimFast: 0.72,       // antes 0.6
   blobFly: 0.72,       // vuelo de la pintura
   splashR: 1.25,       // radio de la mancha al caer
   puddleR: 1.2,
@@ -33,7 +33,7 @@ export const FACU_ARENA = {
   meleeX: 2.3,
   pickZ: -8.6,         // dónde cuelgan los tres cuadros del minijuego
   pickReach: 1.5,
-  pick: { show: 1.1, swap: 0.42, swaps: 5, choose: 6, result: 0.9, dmg: 4 }, // 3 aciertos pasan la fase; mezclas 3/4/5 según la ronda
+  pick: { show: 1.4, swap: 0.5, swaps: 4, choose: 6, result: 0.9, dmg: 4 }, // 3 aciertos pasan la fase; mezclas 3/4/4 (antes show 1.1, swap 0.42, hasta 5)
   points: { melee: 220, dodge: 120, margot: 500, pick: 300, paintPenalty: 100 }
 };
 

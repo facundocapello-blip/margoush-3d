@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrack, CAMINITO, CHASE, OBST } from '../3d/js/chase.js';
+import { buildTrack, BYD_FIRST, CAMINITO, CHASE, OBST } from '../3d/js/chase.js';
 import { WAVES } from '../3d/js/level.js';
 
 test('el BYD abre con un desvío y deja pista libre para ensayar una devolución', () => {
   const { obstacles, ramps } = buildTrack();
   assert.deepEqual(obstacles[0], { kind: 'table', x: 0, s: 42 });
-  assert.ok(obstacles[1].s >= 132);
-  assert.ok(ramps.every(r => r.s > 132));
+  assert.ok(obstacles[1].s >= BYD_FIRST && BYD_FIRST >= 110, 'deja pasar el pelotazo de práctica');
+  assert.ok(ramps.every(r => r.s > BYD_FIRST));
 });
 
 test('the chase track always leaves a free lane, allows jumping tables, and includes turbo ramps', () => {
@@ -34,6 +34,13 @@ test('las tres persecuciones en auto conservan turbo y espacio para frenar', () 
     assert.ok(ramps.length >= 1, id);
     assert.ok([...obstacles, ...pickups, ...ramps].every(o => o.s < CHASE.length - 34));
   }
+});
+
+test('las persecuciones miden entre 40 y 60 % menos que los 520 m originales y conservan rampas ⚡', () => {
+  assert.ok(CHASE.length >= 520 * 0.4 && CHASE.length <= 520 * 0.6, `largo ${CHASE.length}`);
+  const top = CHASE.speed + CHASE.speedGain;
+  assert.ok(CHASE.length / top <= 11, 'menos de ~11 s a velocidad máxima');
+  for (const th of ['byd', 'paris', 'campo']) assert.ok(buildTrack(7, th).ramps.length >= 1, th);
 });
 
 test('the chase is no longer in the boulevard: it opens level 1 (no wave triggers it)', () => {

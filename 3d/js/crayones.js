@@ -26,7 +26,7 @@ export const SHAPES = {
 // De fácil a difícil: pelota (un círculo), sol, casa. La flor quedó afuera: era demasiado difícil para el dedo.
 export const ORDER = ['pelota', 'sol', 'casa'];
 export const TOLERANCE = 0.13;   // qué tan cerca de la línea cuenta como «sobre la línea»
-export const ROUND_SECONDS = 26;
+export const ROUND_SECONDS = 20; // antes 26: tres dibujos en 1 min en vez de 1 min 18 s
 
 // Parte un recorrido en puntos separados por `step` (para comparar sin importar la velocidad del dedo).
 export function sample(strokes, step = 0.05) {

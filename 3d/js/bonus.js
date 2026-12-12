@@ -12,11 +12,11 @@ import { createShake, flashAlpha } from './feedback.js';
 import { placePops } from './pop_layout.js';
 
 export const BONUS = {
-  charge: 16,          // s que tarda en cargarse del todo si nadie lo molesta
+  charge: 19,          // s que tarda en cargarse del todo si nadie lo molesta (antes 16)
   hp: 54,
   spotMult: 3,         // golpe frente al punto que brilla
-  spotR: 0.75,         // m de tolerancia para estar «frente al punto»
-  cepiR: 0.9,          // m de tolerancia para pegarle a Cepi en el cargador
+  spotR: 0.85,         // m de tolerancia para estar «frente al punto» (antes 0.75)
+  cepiR: 1.0,          // m de tolerancia para pegarle a Cepi en el cargador (antes 0.9)
   stun: 2.4,           // s que Cepi queda desenchufado después de un golpe
   unplug: 6,           // % de carga que se pierde con cada golpe a Cepi
   powerDmg: 14,

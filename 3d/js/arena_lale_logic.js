@@ -14,20 +14,20 @@ export const LALE_ARENA = {
   zNear: 2.0,
   zFar: -8.5,
   bossZ: -11.5,
-  butterSpeed: 14.3,
+  butterSpeed: 13.4,  // antes 14.3
   butterHitR: 0.96,
   puddleR: 1.4,
   puddleLife: 7.0,
   bagHitR: 1.45,
-  bagCd: 3.0,      // pausa entre bolsas para que Lale alcance a tirar manteca y patinar
-  flouredDur: 2.0, // ventana enharinado: ~2 golpes por bolsa (duración mediana 30–45 s)
+  bagCd: 2.8,      // antes 3.0: menos espera hasta la próxima bolsa de harina
+  flouredDur: 2.4, // antes 2.0: la ventana para pegarle enharinado dura más
   meleeCd: 0.58,
   meleeZ: -6.5,
   meleeX: 2.35,
   skateZ: -3.2,
   skateSpeed: 10.8,
-  skateWarn: 0.44,
-  windup: 0.36,    // anticipación antes de cada barra de manteca
+  skateWarn: 0.55, // antes 0.44: aviso de patinada más visible
+  windup: 0.42,    // antes 0.36: anticipación antes de cada barra de manteca
   points: { flour: 250, melee: 180, dodge: 100, power: 300 }
 };
 

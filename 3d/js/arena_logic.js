@@ -17,13 +17,14 @@ export const ARENA = {
   // Duelo de baile: 3 rondas ágiles (6, 8 y 10 pasos)
   dice: {
     rounds: [6, 8, 10],
-    beats: [0.72, 0.66, 0.60],
-    travels: [2.1, 1.95, 1.8],
-    beat: 0.66,
-    travel: 1.95,
-    perfect: 0.11,
-    good: 0.40,
-    pass: 0.6,
+    beats: [0.7, 0.64, 0.58],     // antes 0.65 / 0.59 / 0.53: un poco más de aire entre pasos
+    travels: [2.3, 2.15, 2.0],    // antes 1.95 / 1.8 / 1.65: cada nota se ve ~0,35 s más
+    beat: 0.64,
+    travel: 2.15,
+    perfect: 0.12,
+    good: 0.4,                    // antes ±0,34 s
+    pass: 0.5,                    // 3/6, 4/8 y 5/10 (antes 4/6, 5/8 y 6/10)
+    freeMissRounds: 1,            // en la ronda 1 errar una nota no saca corazones (se aprende sin castigo)
     result: 0.9,
     dmg: 2.0,
     healAt: 2,
@@ -32,7 +33,7 @@ export const ARENA = {
     feverAt: 4,
     feverMult: 1.35,
     emptyWindow: 1.0,
-    emptyLimit: 3
+    emptyLimit: 4                 // antes 3: un doble toque nervioso no lastima; palmear todo sigue castigado
   },
   transition: 0.9,
   points: { stepPerfect: 120, stepGood: 70, dice: 250, returned: 300, returnedWhite: 120, hand: 50, dodge: 100 }
@@ -41,7 +42,7 @@ export const ARENA = {
 export const DANCE_LANES = 4; // Sonajero, Chupete, Mamadera, Pato (como ¡Otra, Margot!)
 export const DANCE_MOVES = ['jump', 'attack', 'dodge'];
 
-const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 2.1, spacing: 1.15, good: 0.48, result: 0.55 };
+const PRACTICE = { lanes: [1, 2], lead: 0.16, travel: 2.3, spacing: 1.15, good: 0.48, result: 0.55 }; // antes travel 1.95 y good 0.43: la práctica sigue siendo más generosa que la ronda 1
 
 const STEP_POSE = ['dance_dodge', 'dance_attack', 'dance_jump', 'dance_dodge'];
 
@@ -171,7 +172,7 @@ export function createArenaLogic({ rand = Math.random, practice = false } = {}) 
       d.combo = 0;
       d.fever = false;
       evs.push({ type: 'danceStep', ok: false, grade: 'miss', lane: note.lane, combo: 0, fever: false });
-      evs.push({ type: 'hurt', by: 'dice' });
+      if (d.round >= (D.freeMissRounds ?? 0)) evs.push({ type: 'hurt', by: 'dice' });
     } else {
       d.hits++;
       d.combo++;

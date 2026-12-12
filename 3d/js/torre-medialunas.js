@@ -7,13 +7,13 @@ export const W0 = 220;            // ancho de la base
 export const BH = 34;             // alto de cada medialuna
 export const AMP = 170;           // amplitud del balanceo (unidades de mundo)
 export const ROPE = 320;          // largo de la soga
-export const PERFECT_TOL = 10;    // tolerancia de «PERFECTA» (unidades)
+export const PERFECT_TOL = 12;    // tolerancia de «PERFECTA» (unidades; antes 10)
 export const MIN_W = 34;          // por debajo de este solape, derrumbe
-export const DURATION = 45;       // segundos de partida
+export const DURATION = 36;       // segundos de partida (antes 45)
 export const MAX_COLLAPSES = 3;
 export const FALL_T = 0.3;        // segundos de caída (solo visual)
-export const BASE_SPEED = 2.1;    // rad/s del balanceo
-export const SPEED_STEP = 1.16;   // multiplicador cada 5 pisos
+export const BASE_SPEED = 1.8;    // rad/s del balanceo (antes 2.1)
+export const SPEED_STEP = 1.12;   // multiplicador cada 5 pisos (antes 1.16)
 export const REGROW = 8;          // ancho que se recupera con perfectas encadenadas
 const CR_H = BH * 1.32;            // alto dibujado de cada medialuna (solo visual)
 
@@ -22,7 +22,7 @@ export function gradeOf(accuracy) {
 }
 
 // Vida de Lale (la meta del juego): cada piso le saca un poco, cada PERFECTA más; el derrumbe no se la devuelve.
-export const LALE_HP = 90, DMG_FLOOR = 3, DMG_PERFECT = 3;
+export const LALE_HP = 72, DMG_FLOOR = 3, DMG_PERFECT = 3; // LALE_HP antes 90: proporcional a la partida de 36 s para que el KO siga siendo posible
 export function laleDamage(ev) {
   if (ev.type === 'perfect') return DMG_FLOOR + DMG_PERFECT;
   if (ev.type === 'cut') return Math.round(DMG_FLOOR * ev.accuracy);

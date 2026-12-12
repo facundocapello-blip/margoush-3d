@@ -898,7 +898,8 @@ game.startTransition = startTransition;
 // Curación familiar antes de cada jefe: +2 corazones (mínimo 3)
 function healBeforeBoss(instant = false) {
   if (!game.hero || instant) return;
-  game.hero.hp = Math.min(game.hero.hpMax, Math.max(3, game.hero.hp + 2));
+  // Cada jefe arranca con los corazones llenos (antes +2, mínimo 3): un mal tramo previo no condena la pelea
+  game.hero.hp = game.hero.hpMax;
 }
 
 // ---------- Jefes de los 4 Actos (con carga diferida por arena) ----------

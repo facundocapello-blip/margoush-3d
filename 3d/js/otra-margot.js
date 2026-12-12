@@ -6,10 +6,10 @@
 
 import { BOSS_LINES, interludeReward } from './interlude.js';
 
-export const PERFECT = 0.07;
-export const GOOD = 0.14;
+export const PERFECT = 0.085; // antes 0.07
+export const GOOD = 0.19;     // antes 0.14: ±140 ms era muy exigente con el dedo en el celular
 export const FEVER_AT = 12;
-export const TRAVEL = 1.5; // segundos que tarda una nota en bajar hasta el receptor
+export const TRAVEL = 1.8; // segundos que tarda una nota en bajar hasta el receptor (antes 1.5)
 const EPS = 1e-9;
 
 // ---------------------------------------------------------------- objetos (arte provisorio en SVG)

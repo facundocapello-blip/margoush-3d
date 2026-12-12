@@ -115,7 +115,7 @@ test('Chaky da tiempo para ver la nota y acepta un toque 380 ms tarde', () => {
   assert.equal(ofType(l.tap(n.lane), 'danceStep')[0].grade, 'good');
 });
 
-test('missing an arrow costs a heart; tapping an empty lane does not punish', () => {
+test('en la ronda 1 errar no saca corazones; desde la ronda 2 cada nota perdida cuesta un corazón', () => {
   const l = mk(), hero = safeHero();
   const emptyEvs = l.tap(0);
   assert.equal(ofType(emptyEvs, 'danceStep')[0].grade, 'empty');
@@ -124,7 +124,13 @@ test('missing an arrow costs a heart; tapping an empty lane does not punish', ()
   const n = l.state.dice.notes[0];
   const evs = runUntil(l, hero, () => n.judged !== null, 10);
   assert.equal(n.judged, 'miss');
-  assert.ok(evs.some(e => e.type === 'hurt' && e.by === 'dice'));
+  assert.equal(ofType(evs, 'hurt').length, 0, 'ronda 1 sin castigo');
+
+  l._setHp(ARENA.diceAt);
+  const n2 = l.state.dice.notes[0];
+  const evs2 = runUntil(l, hero, () => n2.judged !== null, 10);
+  assert.equal(n2.judged, 'miss');
+  assert.ok(evs2.some(e => e.type === 'hurt' && e.by === 'dice'));
 });
 
 test('3 extra lives allow continuing from the same round without restarting from round 1', () => {
@@ -188,7 +194,7 @@ test('4 aciertos seguidos activan Modo Disco (fever) con daño extra y un fallo 
   assert.equal(l.state.dice.combo, 0);
 });
 
-test('D-1: un toque vacío corta combo; 3 vacíos en 1 s cuentan como fallo; palmear los 5 carriles pierde y un casual bueno gana', () => {
+test('D-1: un toque vacío corta combo; 4 vacíos en 1 s cuentan como fallo; palmear los 5 carriles pierde y un casual bueno gana', () => {
   // 1) Toque vacío corta combo/fever sin dañar de inmediato; al 3.º en 1 s daña
   const l = mk(), hero = safeHero();
   for (let i = 0; i < 4; i++) {
@@ -205,6 +211,7 @@ test('D-1: un toque vacío corta combo; 3 vacíos en 1 s cuentan como fallo; pal
   assert.equal(l.state.dice.fever, false);
   const e2 = l.tap(wrongLane);
   assert.equal(ofType(e2, 'hurt').length, 0);
+  for (let i = 3; i < ARENA.dice.emptyLimit; i++) assert.equal(ofType(l.tap(wrongLane), 'hurt').length, 0);
   const e3 = l.tap(wrongLane);
   assert.equal(ofType(e3, 'danceStep')[0].grade, 'miss');
   assert.equal(ofType(e3, 'hurt').length, 1);
