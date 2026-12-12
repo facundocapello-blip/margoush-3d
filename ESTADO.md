@@ -3,7 +3,7 @@
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
 - Commit base: 2577b03
-- En curso:
+- En curso: Codex · Corte 1 · main · 12/12/2026 · base b6924e1, respaldo estable-20261212-pre-corte1
 - 2026-12-12 · Codex · Cumple de Chaki. Base pública `5047712`. Punto de restauración remoto `estable-20261212-pre-chaki`. El commit de cierre de esta entrega agrega solo documentación. Campaña animada en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/).
 - Se integró el balance de Claude (`37e5a11`) en `11f37c0`, con metas separadas para Pinky en campaña y práctica. Ajustes de reinicio, guardado, carteles y controles. Detalle y reversión en PROJECT_STATUS.md y distribución en RELEASE-CHAKI.md.
 - QA: 241 pruebas aprobadas. Victoria en Chrome de escritorio con Douge, derrota y reintento táctil con Marine, giro, recuperación, mejores marcas locales. Ver alcance de cada prueba en el registro. Pendiente Safari físico y ranking entre teléfonos. No hay conexión a Supabase configurada.
