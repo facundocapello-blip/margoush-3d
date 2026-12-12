@@ -562,7 +562,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
         const offset = n.judged === 'miss' ? elapsed - d.hitWindow : Math.min(elapsed, 0);
         const top = Math.min(recY + offset * speed, previousY[n.lane] - 54);
         previousY[n.lane] = top;
-        if (top < -52 || top > H + 36) {
+        if ((startY === 0 && elapsed < -travel) || top < -52 || top > H + 36) {
           if (el) { el.remove(); noteEls.delete(i); }
           return;
         }
