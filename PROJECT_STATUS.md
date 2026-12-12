@@ -4,7 +4,7 @@ Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antigu
 
 ## 2026-12-12 · Cumple de Chaki
 
-[Campaña animada](https://facundocapello-blip.github.io/margoush-3d/3d/) · [Coordinación](RELEASE-CHAKI.md) · GitHub Pages publica la raíz de `main` de `facundocapello-blip/margoush-3d`. La base servida al iniciar fue `5047712`. El último cambio de código es `cd75bff`. El commit de cierre de documentación se identifica por `git log -1 --format=%H -- RELEASE-CHAKI.md` en esta entrega. El identificador del despliegue y los hashes públicos quedan en el registro local de Pages.
+[Campaña animada](https://facundocapello-blip.github.io/margoush-3d/3d/) · [Coordinación](RELEASE-CHAKI.md) · GitHub Pages publica la raíz de `main` de `facundocapello-blip/margoush-3d`. La base servida al iniciar fue `5047712`. El último cambio de jugabilidad e interfaz es `cd75bff`. El HTML incorpora el ícono en `2577b03`. El commit de cierre de documentación se identifica por `git log -1 --format=%H -- RELEASE-CHAKI.md` en esta entrega. El identificador del despliegue y los hashes públicos quedan en el registro local de Pages.
 
 ### Cambios
 

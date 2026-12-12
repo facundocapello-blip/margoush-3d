@@ -22,3 +22,7 @@ El cambio de Claude en `origin/claude/sprint-diversion-chaki` llegó en `37e5a11
 En Pinky se mantuvo una excepción deliberada. En 150 simulaciones por escenario con una decisión por segundo y prioridad a la fusión de mayor valor, 8 llegaron a 256 con bloqueo, 80 a 128 y 140 a 64. El simulador incluye inflación y omite la dificultad visual de los sellos. No mide jugadores humanos. En campaña las tres metas son 64, con una primera meta de 32 si Margot ayuda. El desafío independiente conserva 64, 128 y 256.
 
 No llegó un dictamen nuevo de Gemini para este corte. Codex revisó capturas de escritorio, móvil vertical y horizontal. El modo de video sigue siendo opcional. Los registros de QA, limitaciones y reversión quedan en PROJECT_STATUS.md. No hay credenciales operativas de Supabase. No se crearon servicios, migraciones ni gastos.
+
+## Verificación pública
+
+GitHub Pages publicó `b32fea1` en la [ejecución 49004183121](https://github.com/facundocapello-blip/margoush-3d/actions/runs/49004183121). Se comprobaron los 372 archivos de ejecución con hashes de Git. Marine en móvil emulado y Douge en escritorio pasaron la prueba de inicio, salto, menú y Continuar en la URL pública. Chrome buscó un ícono inexistente en la raíz del dominio. La corrección `2577b03` declara el retrato existente de Margot en el HTML. No modifica JavaScript ni CSS. El registro de verificación posterior queda en pages.json y smoke.log junto a las capturas locales.
