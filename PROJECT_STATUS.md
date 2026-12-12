@@ -2,6 +2,40 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-12 · Cumple de Chaki
+
+[Campaña animada](https://facundocapello-blip.github.io/margoush-3d/3d/) · [Coordinación](RELEASE-CHAKI.md) · GitHub Pages publica la raíz de `main` de `facundocapello-blip/margoush-3d`. La base servida al iniciar fue `5047712`. El último cambio de código es `cd75bff`. El commit de cierre de documentación se identifica por `git log -1 --format=%H -- RELEASE-CHAKI.md` en esta entrega. El identificador del despliegue y los hashes públicos quedan en el registro local de Pages.
+
+### Cambios
+
+- Empezar de cero y Jugar de nuevo vuelven al flujo elegido. Al salir de una práctica se recupera la campaña. El reintento mantiene la ventaja de Margot del punto de control. Se cancela la música diferida del final al salir. Una tecla mantenida ya no salta automáticamente la escena siguiente. Saltar sigue disponible de inmediato.
+- Claude aportó `37e5a11`. Integración revisada en `11f37c0`. Las tres persecuciones pasaron de 520 a 270. Caminito ya medía 68 en la base. Chaky da 2,3 / 2,15 / 2 segundos de aviso y acepta ±400 ms. Se necesitan 3/6, 4/8 y 5/10 aciertos. Se ampliaron las zonas táctiles y las notas. Hay vida completa al llegar a los jefes y más margen para recuperarse. Pinky pide 64 en campaña, con primera meta de 32 si ayuda Margot. La práctica conserva 64, 128 y 256.
+- Se separaron los avisos del baile y se ocultaron controles de fondo en pausa. Último ajuste visual tras la victoria de QA en `11f37c0`: los diálogos flotantes de Cepi, Lale y Facu ceden espacio a la consigna. La dirección para esquivar tiene prioridad en el duelo de Cepi.
+- Ranking local por período y apodo tras ganar o perder. Se guarda con Guardar puntaje. Las prácticas quedan fuera y un fallo de escritura se informa. Verificados mejor marca sin suma, orden, persistencia sin conexión y separación entre perfiles. El cliente para Supabase tiene pruebas simuladas. Sin URL ni clave en config.js, no hay resultados compartidos entre dispositivos.
+
+### Pruebas y límites
+
+- `npm test` final con 241 aprobadas. Regeneración con `node tools/stamp_versions.mjs`. Pruebas específicas en `tests/e2e/release-restart.e2e.mjs` y `release-ranking.e2e.mjs` con resultados preparados para reproducir estados límite.
+- Chrome 1280×720 en `11f37c0`, Douge, cinco actos, victoria con 31.069 y rango S, foto, guardado y nueva partida. Automatización asistida por lectura de estados, teclado y clics, con renderizado 3D espaciado para aliviar la GPU, sin alterar vidas ni puntos. Se usó Saltar para las escenas y los cuatro interludios opcionales. Se jugaron los tres tableros de Pinky. Cepi es el rival de pádel. Douge es seleccionable como héroe, sin enfrentamiento propio.
+- Chromium táctil 430×932 en la integración, Marine, joystick y salto, giro a 932×430 en pausa y en Chaky, tres rondas y llegada al BYD. Antes del balance final se agotaron las vidas a propósito en Chaky, se guardaron 830 puntos y se volvió a pasar el baile desde el control sin recargar. Prueba adicional de WebKit para Windows en Caminito. Sin Safari ni mediciones en iPhone físico.
+- Durante la preparación se verificaron recuperación ante 503, salida de minijuegos y ciclos de carga y liberación de recursos. La prueba general de video opcional agotó dos esperas. En pruebas dirigidas pasaron introducción, subtítulos, pausa y salto, y ambos finales por separado con Marine en FR y Douge en ES. No se completó una campaña seguida en modo video. Sin auditoría nueva de Gemini. Continúan pendientes las tomas V4-A y V2-A de la auditoría anterior.
+- Tras el ajuste final de carteles se revisaron las fases de Cepi en escritorio y Lale en táctil con capturas y estilos calculados. Evidencias en `scratch/release-chaki-20261212/index.html` de la carpeta oficial. El recorrido completo se hizo antes de ese último ajuste de visibilidad.
+
+### Reversión
+
+Solo desde un checkout limpio de main en el commit de esta entrega. Si main avanzó, revisar primero los cambios posteriores para preservarlos. El tag remoto apunta a la versión anterior de Pages.
+
+```sh
+git fetch origin --tags
+git restore --source=estable-20261212-pre-chaki --staged --worktree -- 3d tests tools/stamp_versions.mjs
+git diff --cached --stat
+npm test
+git commit -m "Recupera el juego anterior al cumpleaños desde 5047712"
+git push origin main
+```
+
+Comprobar el workflow de Pages, la URL y el inicio en ambos tamaños después de revertir. No forzar la rama. Actualizar ESTADO.md para registrar la reversión.
+
 ## 2026-12-11 · Caminito más corto y Big Chaky con más margen
 
 - Caminito termina a 68 m jugables, antes 96 m. A máxima velocidad son 8 s de avance recto, antes unos 11 s. El hueco mide 2,6 m, antes 3,2 m, y todos los premios quedan antes de la meta.

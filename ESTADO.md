@@ -2,8 +2,18 @@
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
-- Commit base: 5047712
-- En curso: Codex en codex/release-chaki, estabilidad, balance y publicación del cumpleaños.
+- Commit base: cd75bff
+- En curso:
+- 2026-12-12 · Codex · Cumple de Chaki. Base pública `5047712`. Punto de restauración remoto `estable-20261212-pre-chaki`. El commit de cierre de esta entrega agrega solo documentación. Campaña animada en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/).
+- Se integró el balance de Claude (`37e5a11`) en `11f37c0`, con metas separadas para Pinky en campaña y práctica. Ajustes de reinicio, guardado, carteles y controles. Detalle y reversión en PROJECT_STATUS.md y distribución en RELEASE-CHAKI.md.
+- QA: 241 pruebas aprobadas. Victoria en Chrome de escritorio con Douge, derrota y reintento táctil con Marine, giro, recuperación, mejores marcas locales. Ver alcance de cada prueba en el registro. Pendiente Safari físico y ranking entre teléfonos. No hay conexión a Supabase configurada.
+- Sin commitear de la entrega: nada de código. Las evidencias son locales en scratch/release-chaki-20261212. Se respetaron los archivos anteriores del usuario, incluida la configuración de VS Code y el material sin seguimiento.
+- Próxima tarea: verificar en un iPhone real una partida con giro, reintento y Continuar. Para retomar los videos opcionales ver la auditoría de V4-A y V2-A del 11/12. No reactivar feat-3d ni los barriles.
+
+## Historial
+
+### Traspaso anterior al cumpleaños
+
 - 2026-12-11 (Codex, main) · Caminito se acortó de 96 a 68 m jugables y el salto final tiene un hueco más angosto. Big Chaky tiene notas visibles durante más tiempo, una ventana de ±340 ms y umbrales de 4/6, 5/8 y 6/10.
 - QA: `npm test` dio 236 aprobadas. JUGAR → Caminito → las tres rondas de Chaky pasó con teclado en Chromium 1280×720 y con controles táctiles en Chromium 430×932. Toque tardío aceptado y consola limpia en las dos vistas. Pendiente la prueba en Safari físico. Base de rollback `62f05cc` y detalle en `PROJECT_STATUS.md`. Solo las capturas y el recorrido de QA quedaron locales.
 - 2026-12-11 (Codex, revalidación) · `52798d9` coincidía con `origin/main` y con el código y los medios de V6 servidos en Pages. Los dos enlaces directos reprodujeron el final correcto y mostraron su foto después de saltar. V1 coincide byte por byte con la base anterior a V6. `npm test`: 235 aprobadas con el entorno Python local de QA. Sin gasto adicional de Flow. La tanda de producción solicitó los 100 puntos autorizados y Flow devolvió 10 por un intento fallido.
@@ -23,5 +33,4 @@
 - Pendiente de la tanda del 8/12: jugar una campaña completa en Safari físico (iPhone 15 Pro Max), con un reintento y una vuelta al menú seguida de Continuar. Después se retoma Supabase para revisar la exclusión de prácticas, el criterio del bono de tiempo y el mejor puntaje por apodo.
 - Decisiones vigentes: tope 25 MB (carga inicial `< 5,5 MB`), 5/5 jefes en HD, 5/5 remates de Margot animados, Chaky 2D Pixar + 4 carriles por defecto, Margot sin cochecito en arenas/minijuegos, 4 interludios completos con salida `mg:exit`, Pinky con paso automático entre rondas y escalera visual, `🔑 Gemini` solo con `?gemini=1`, ES/FR y audio tras gesto. Supabase pendiente para lo último. Rama `feat-3d` archivada.
 
-## Historial
 Historial detallado de cada tanda: `PROJECT_STATUS.md`.

@@ -14,3 +14,11 @@ Base común y versión pública al iniciar — facundocapello-blip/margoush-3d, 
 2. Revisar capturas y dificultad. Probar pistas y baile con controles reales. Verificar diff por cambio, sintaxis, node tools/stamp_versions.mjs y npm test.
 3. Auditar configuración, persistencia y mejores marcas de campaña con y sin conexión. Evitar cambios de infraestructura.
 4. Verificar campaña completa, errores, evidencias y versión. Publicar una única integración de main por avance rápido y verificar HTTPS, hash y recursos. Registrar resultados y reversión en PROJECT_STATUS.md.
+
+## Resultado de integración
+
+El cambio de Claude en `origin/claude/sprint-diversion-chaki` llegó en `37e5a11` sobre la base común. Codex revisó el parche y lo integró en `11f37c0`. Las distancias y tiempos definitivos son los del sprint. Se resolvieron los conflictos de Chaky conservando los objetivos táctiles más grandes, la separación de las notas, los umbrales de Claude y la prueba de toque tardío. Los sellos de versión se regeneraron localmente.
+
+En Pinky se mantuvo una excepción deliberada. En 150 simulaciones por escenario con una decisión por segundo y prioridad a la fusión de mayor valor, 8 llegaron a 256 con bloqueo, 80 a 128 y 140 a 64. El simulador incluye inflación y omite la dificultad visual de los sellos. No mide jugadores humanos. En campaña las tres metas son 64, con una primera meta de 32 si Margot ayuda. El desafío independiente conserva 64, 128 y 256.
+
+No llegó un dictamen nuevo de Gemini para este corte. Codex revisó capturas de escritorio, móvil vertical y horizontal. El modo de video sigue siendo opcional. Los registros de QA, limitaciones y reversión quedan en PROJECT_STATUS.md. No hay credenciales operativas de Supabase. No se crearon servicios, migraciones ni gastos.
