@@ -61,17 +61,17 @@ function bounds() {
     hudBottom = nb;
     // Mientras haya cartel de fase, banner o título de cine a la vista, los textos van debajo de él
     popTop = nb;
-    for (const sel of ['.phase-card.on', '#banner', '.cine-cap.on', '#chase-hint', '#byd-coach', '#caminito-guide', '#bonus-ui .bonus-goal']) {
+    for (const sel of ['.cepi-tell:not(.hidden)', '.pinky-margot-cue:not(.hidden)', '.phase-card.on', '#banner', '.cine-cap.on', '#chase-hint', '#byd-coach', '#caminito-guide', '#bonus-ui .bonus-goal']) {
       for (const c of document.querySelectorAll(sel)) {
         const r = visibleRect(c);
-        if (r && r.top < innerHeight * 0.48) popTop = Math.max(popTop, Math.round(r.bottom + 8));
+        if (r && (r.top < innerHeight * 0.48 || c.matches('.cepi-tell, .pinky-margot-cue'))) popTop = Math.max(popTop, Math.round(r.bottom + 8));
       }
     }
     // Límite inferior: no pisar la franja inferior de cine, carril de baile ni barra inferior de persecución
     let limB = innerHeight - 8;
-    for (const sel of ['.cine-bar.bottom', '#arena-ui .piu', '#chase-bat']) {
+    for (const sel of ['.cine-bar.bottom', '#arena-ui .piu', '.cepi-duel:not(.hidden) .cepi-btns', '#chase-bat']) {
       const r = visibleRect(document.querySelector(sel));
-      if (r && r.top > innerHeight * 0.55) limB = Math.min(limB, Math.round(r.top - 8));
+      if (r && (r.top > innerHeight * 0.55 || sel === '#arena-ui .piu')) limB = Math.min(limB, Math.round(r.top - 8));
     }
     popBottom = Math.max(popTop + 40, limB);
   }
@@ -101,6 +101,7 @@ export function placePops(list, dt = 1 / 60) {
     const half = Math.min(it.o._w / 2, innerWidth * 0.46);
     const lx = Math.max(half + 6, Math.min(innerWidth - half - 6, it.x));
     it.el.style.left = lx + 'px';
-    it.el.style.top = (it.y + it.o._dy) + 'px';
+    const halfH = it.o._h / 2;
+    it.el.style.top = Math.max(top + halfH, Math.min(bottom - halfH, it.y + it.o._dy)) + 'px';
   }
 }

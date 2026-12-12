@@ -253,7 +253,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
           '<div class="piu-judge"></div>' +
         '</div>' +
         '<div class="lanes">' +
-          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><i class="beam"></i><b class="rec" aria-label="' + l + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""><kbd class="lane-kbd">' + ['D', 'F', 'J', 'K'][i] + '</kbd></b></div>').join('') +
+          PIU_LANES.map((l, i) => '<div class="lane l' + i + '" data-lane="' + i + '"><i class="beam"></i><b class="rec" aria-label="' + tr(l) + '"><img class="toy-ico" src="' + MARGOT_LANE_ART[i] + '" alt=""><kbd class="lane-kbd">' + ['D', 'F', 'J', 'K'][i] + '</kbd></b></div>').join('') +
         '</div>' +
       '</div>' +
       '<div class="fever-pill hidden"></div>' +
@@ -547,7 +547,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       }
       const H = laneHeight || 110;
       // La nota entra desde el borde. Dos notas del mismo carril no se tapan.
-      const startY = -24, recY = Math.max(8, receptorY);
+      const startY = innerWidth > innerHeight && innerHeight <= 500 ? 0 : -24, recY = Math.max(8, receptorY);
       const previousY = [Infinity, Infinity, Infinity, Infinity];
       const travel = d.travel || ARENA.dice.travel;
       const speed = (recY - startY) / travel;
@@ -753,6 +753,15 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       updateHud(dt);
     }
 
+    // Reencuadrar sólo al girar o cambiar el área disponible del escenario.
+    let stageDirty = true, stageTop = 0, stageBottom = 0;
+    const markStage = () => { stageDirty = true; };
+    const hud = document.getElementById('hud');
+    const observer = window.ResizeObserver && new ResizeObserver(markStage);
+    observer?.observe(piuE);
+    observer?.observe(hud);
+    addEventListener('resize', markStage);
+
     function draw(dt) {
       const S = logic.state;
       setBar();
@@ -776,7 +785,24 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       cam.lookAt(focusX, STAGE_CAM.lookY + e * 0.2, STAGE_Z);
       cam.aspect = innerWidth / innerHeight;
       cam.fov = isPortrait ? STAGE_CAM.fovPortrait : STAGE_CAM.fov;
-      cam.updateProjectionMatrix();
+      const compact = innerWidth > innerHeight && innerHeight <= 500;
+      if (stageDirty) {
+        stageTop = hud.getBoundingClientRect().bottom;
+        stageBottom = piuE.getBoundingClientRect().top;
+        stageDirty = false;
+      }
+      if (compact) {
+        // Proyección frontal centrada en el espacio libre. La introducción usa todo el escenario.
+        const top = stageTop + e * 94;
+        const bottom = stageBottom + e * (innerHeight - 56 - stageBottom);
+        cam.zoom = Math.max(.35, Math.min(1, (bottom - top - 12) * 1.88 / innerHeight));
+        const centerY = (top + bottom) / 2 + 12 * cam.zoom;
+        cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight / 2 - centerY, innerWidth, innerHeight);
+      } else {
+        cam.zoom = 1;
+        if (cam.view?.enabled) cam.clearViewOffset();
+        else cam.updateProjectionMatrix();
+      }
 
       // Pulso de luces disco y baldosas LED al ritmo de la música (más intenso en Modo Disco)
       const feverOn = phase === 'fight' && !!S.dice?.fever;
@@ -838,7 +864,7 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
       poseT += dt;
       bossKey = bossTexFor(pose);
       setTex(B, bossKey);
-      const xScale = isPortrait ? 0.78 : 0.88;
+      const xScale = isPortrait ? 0.78 : compact ? 1.22 : 0.88;
       let bx = S.bossX * xScale, by = 0, rz = beatSway * 0.045, sx = 1 + (1 - beatBounce) * 0.025, sy = 1 - (1 - beatBounce) * 0.035;
       if (pose === 'dance_jump') {
         by = Math.sin(Math.min(1, poseT / 0.35) * Math.PI) * 0.32;
@@ -971,6 +997,8 @@ export function createArena({ game, input, audio, assets, renderer, updateHud, p
     function dispose() {
       if (disposed) return;
       disposed = true;
+      observer?.disconnect();
+      removeEventListener('resize', markStage);
       if (bar) { bar.style.removeProperty('--p2'); bar.style.removeProperty('--p3'); }
       clearTimeout(flashTimer);
       removeEventListener('keydown', onKey);

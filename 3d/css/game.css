@@ -967,8 +967,9 @@ body.chaky-dance #arena-ui .phase-card.p2 em { font-size: 13px; margin: 2px 0 0;
 #arena-ui .dance-caption { color: #f6f0ff; text-align: center; font: 700 13px/1.1 Nunito, sans-serif; }
 #arena-ui .dance-caption .sub { display: block; font-size: 12px; }
 @media (orientation: landscape) and (max-height: 500px) {
-  body.chaky-dance { --deck-height: clamp(116px, 32%, 142px); }
-  #arena-ui .piu { grid-template-rows: 20px 1fr; }
+  body.chaky-dance { --deck-height: clamp(182px, 48%, 214px); }
+  #arena-ui .piu { grid-template-rows: 20px 1fr; padding-block: 1px 5px; }
+  #arena-ui .lanes { transform: none; }
   #arena-ui .rec { width: 48px; height: 48px; bottom: 3px; }
   #arena-ui .piu.has-toy .note { width: 44px; height: 44px; margin-left: -22px; }
   #arena-ui .piu.has-toy .toy-ico { width: 28px; height: 28px; }
@@ -1120,8 +1121,6 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
   #arena-ui .cepi-btns { bottom: calc(12px + var(--safe-b)); max-width: 440px; }
   #arena-ui .cepi-btns button { min-height: 54px; font-size: 20px; border-radius: 16px; }
   #arena-ui .pinky-margot-cue { top: calc(138px + var(--safe-t)); padding: 5px 12px 5px 7px; font-size: 14px; }
-  body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .cepi-tell,
-  body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .pinky-margot-cue { top: calc(160px + var(--safe-t)); }
   #arena-ui .margot-btn { padding: 7px 16px 7px 8px; font-size: 16px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -1558,3 +1557,35 @@ body.portrait #chase-ui[data-theme="caminito"] #chase-bat { bottom: auto; top: c
 .ph-item.c-crayones { background: linear-gradient(135deg, #6e84dc, #8a5cc6); }
 .ph-item.c-caja { background: linear-gradient(135deg, #9a46d0, #6b2aa8); }
 .ph-item.c-shhh { grid-column: 1 / -1; background: linear-gradient(135deg, #1f2a66, #3a2a7a); border-color: #c9a45a; }
+
+/* El límite medido ya reserva 6px. El pulso crece hacia abajo. */
+body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui :is(.cepi-tell, .pinky-margot-cue) {
+  top: calc(var(--hud-b, 154px) + 2px);
+  transform-origin: top center;
+}
+@media (max-width: 460px) {
+  body.chaky-dance #hud { grid-template-columns: auto minmax(124px, 1fr) auto; gap: 4px; }
+  body.chaky-dance .hud-left { padding-inline: 4px; gap: 4px; }
+  body.chaky-dance .chaky-lives { display: block; margin: 0; }
+  body.chaky-dance #hud #boss-bar { padding-inline: 5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body.chaky-dance { --wing: calc((100vw - 460px - var(--safe-l) - var(--safe-r)) / 2 - 24px); }
+  body.chaky-dance #arena-ui .phase-card.p2 {
+    left: calc(var(--safe-l) + 10px); right: auto; bottom: calc(var(--safe-b) + 18px);
+    width: max(112px, var(--wing)); padding: 8px 5px; overflow-wrap: anywhere;
+  }
+  body.chaky-dance #arena-ui .margot-btn {
+    left: auto; right: calc(12px + var(--safe-r)); bottom: calc(32px + var(--safe-b));
+    width: max(108px, var(--wing)); padding: 8px; font-size: 14px; flex-direction: column;
+    transform: none; transform-origin: right center; animation-name: pulse-side;
+  }
+  body.chaky-dance #arena-ui .margot-btn:active { transform: scale(.95); }
+  body.chaky-dance #arena-ui .fever-pill {
+    left: calc(10px + var(--safe-l)); bottom: calc(var(--deck-height) + var(--safe-b) - 12px);
+    transform: none; padding-inline: 6px; font-size: 12px;
+  }
+  body.chaky-dance #arena-ui .dance-count { top: 23%; }
+  body.chaky-intro-on #arena-ui .piu { opacity: 0; }
+  body.chaky-dance #arena-ui .chaky-intro .skip { bottom: calc(var(--safe-b) + 12px); }
+}
