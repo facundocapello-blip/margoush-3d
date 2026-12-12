@@ -370,6 +370,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
       if (!text) return;
       if (lastSpeech) { lastSpeech.e.remove(); const i = pops.indexOf(lastSpeech); if (i >= 0) pops.splice(i, 1); }
       lastSpeech = pop(logic.state.bossX, BOSS_H + 0.6, CEPI_ARENA.bossZ, text, '#9fe4ff', 17, 2.3);
+      lastSpeech.e.classList.add('boss-speech');
     };
 
     function pickDuelSide(side) {
@@ -435,6 +436,7 @@ export function createCepiArena({ game, input, audio, assets, renderer, updateHu
             pop(logic.state.bossX, BOSS_H + 0.2, CEPI_ARENA.bossZ, '¡CANSADO! ¡PEGALE!', '#9bf7c4', 20, 1.3);
             break;
           case 'duelTell':
+            cardE.classList.remove('on'); // La dirección para esquivar tiene prioridad.
             sfx('roar');
             for (const b of duelBtns) b.classList.remove('picked');
             break;

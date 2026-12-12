@@ -385,6 +385,7 @@ export function createFacuArena({ game, input, audio, assets, renderer, updateHu
       if (!text) return;
       if (lastSpeech) { lastSpeech.e.remove(); const i = pops.indexOf(lastSpeech); if (i >= 0) pops.splice(i, 1); }
       lastSpeech = pop(logic.state.bossX, BOSS_H + 0.6, FACU_ARENA.bossZ, text, '#ffe066', 17, 2.4);
+      lastSpeech.e.classList.add('boss-speech');
     };
 
     const billG = keep(new T.BoxGeometry(0.32, 0.04, 0.18));

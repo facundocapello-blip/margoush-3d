@@ -358,6 +358,7 @@ export function createLaleArena({ game, input, audio, assets, renderer, updateHu
       if (!text) return;
       if (lastSpeech) { lastSpeech.e.remove(); const i = pops.indexOf(lastSpeech); if (i >= 0) pops.splice(i, 1); }
       lastSpeech = pop(logic.state.bossX, BOSS_H + 0.6, logic.state.bossZ, text, '#ffe9a8', 17, 2.3);
+      lastSpeech.e.classList.add('boss-speech');
     };
     function spawnFlourCloud(fx0, fz0) {
       const g = new T.Group();
