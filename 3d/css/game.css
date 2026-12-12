@@ -795,6 +795,7 @@ body.cine-on #hud, body.cine-on #touch, body.cine-on #boss-bar { opacity: 0; poi
 
 /* Persecución: solo volante y salto (sin piña, esquive ni barra de poder) */
 body.chasing:not(.caminito-platform) #touch, body.chasing #hud-power { display: none !important; }
+body.caminito-platform #act-jump { right: 0; bottom: 0; width: 98px; height: 98px; }
 body.caminito-platform #act-attack,
 body.caminito-platform #act-dodge,
 body.caminito-platform #chase-help { display: none; }
@@ -1333,7 +1334,7 @@ body.chaky-dance #arena-ui .margot-btn:active { transform: translateX(-50%) scal
 body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .phase-card { margin-top: 24px; }
 
 /* Devolver lo que te tiran: botón grande a la derecha, con un aro que se achica hasta que llega el golpe */
-#chase-ret { position: absolute; right: 14px; bottom: calc(92px + var(--safe-b)); width: 98px; height: 98px; border-radius: 50%; border: 3px solid var(--gold); background: radial-gradient(circle at 35% 30%, #ffe9a8, #ff9a3c 70%); color: #3a1a00; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; pointer-events: auto; touch-action: none; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 190, 80, 0.7); font-family: Fredoka, sans-serif; animation: ret-pop 0.16s ease-out; --k: 0; }
+#chase-ret { position: absolute; right: calc(14px + var(--safe-r)); bottom: calc(92px + var(--safe-b)); width: 98px; height: 98px; border-radius: 50%; border: 3px solid var(--gold); background: radial-gradient(circle at 35% 30%, #ffe9a8, #ff9a3c 70%); color: #3a1a00; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; pointer-events: auto; touch-action: none; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 190, 80, 0.7); font-family: Fredoka, sans-serif; animation: ret-pop 0.16s ease-out; --k: 0; }
 #chase-ret.hidden { display: none; }
 #chase-ret b { font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)); }
 #chase-ret em { font-style: normal; font-weight: 900; font-size: 12px; letter-spacing: 0.5px; margin-top: 2px; }
@@ -1343,7 +1344,7 @@ body:has(#boss-bar .margot-advantage:not([hidden])) #arena-ui .phase-card { marg
 @media (prefers-reduced-motion: reduce) { #chase-ret { animation: none; } }
 
 /* Margot ayudante (tramos hacia el fondo): botón con aro que se llena y Margot que sale al usarlo */
-#chase-help { position: absolute; left: 18px; bottom: calc(100px + var(--safe-b)); width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: conic-gradient(#ff9ccf calc(var(--h, 0) * 360deg), rgba(40, 24, 70, 0.78) 0); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); font-family: Fredoka, sans-serif; opacity: 0.85; }
+#chase-help { position: absolute; left: calc(18px + var(--safe-l)); bottom: calc(100px + var(--safe-b)); width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: conic-gradient(#ff9ccf calc(var(--h, 0) * 360deg), rgba(40, 24, 70, 0.78) 0); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); font-family: Fredoka, sans-serif; opacity: 0.85; }
 #chase-help::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #2c2350; }
 #chase-help .face { position: absolute; inset: 9px 9px 15px; border-radius: 50%; background: url(../assets/margot_faces.webp) no-repeat 0% 50% / 300% 100%; filter: grayscale(0.7) brightness(0.8); }
 #chase-help em { position: relative; font-style: normal; font-weight: 900; font-size: 10px; letter-spacing: 0.5px; color: #ffd6ec; margin-bottom: 7px; text-shadow: 0 1px 2px #000a; }

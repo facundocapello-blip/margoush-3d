@@ -33,8 +33,9 @@ export function createInput(dom) {
 
   // Joystick flotante: aparece donde apoyás el pulgar en la mitad izquierda (no hay que apuntarle a un círculo)
   const joy = dom.joystick, knob = dom.knob, zone = dom.zone;
+  let radius = 0;
   const moveStick = (cx, cy) => {
-    const rad = joy.getBoundingClientRect().width * 0.38;
+    const rad = radius;
     let dx = cx - stick.originX, dy = cy - stick.originY;
     const len = Math.hypot(dx, dy);
     if (len > rad) { dx *= rad / len; dy *= rad / len; }
@@ -51,20 +52,29 @@ export function createInput(dom) {
     knob.style.transform = 'translate(0px, 0px)';
     homeStick();
   };
+  // La zona ya descuenta los insets y la cabecera. Medir sólo al tomar el control.
+  addEventListener('resize', () => {
+    if (stick.id !== null) endStick({ pointerId: stick.id });
+  });
   const grab = (e, el, center) => {
     if (stick.id !== null) return;
     stick.id = e.pointerId;
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const rect = joy.getBoundingClientRect();
+    const half = rect.width / 2;
+    radius = Math.max(1, rect.width * 0.38);
     if (center) {
-      // el joystick se muda adonde tocaste (sin salirse de la pantalla)
-      const size = joy.offsetWidth || 118;
-      const x = Math.max(4, Math.min(innerWidth / 2 - size, e.clientX - size / 2));
-      const y = Math.max(70, Math.min(innerHeight - size - 4, e.clientY - size / 2));
-      joy.style.left = x + 'px'; joy.style.top = y + 'px'; joy.style.bottom = 'auto';
+      const safe = zone.getBoundingClientRect();
+      // El pomo sobresale del aro al empujarlo hasta el tope.
+      const reach = Math.max(half, radius + knob.offsetWidth / 2 + joy.clientLeft);
+      const x = Math.max(safe.left + reach, Math.min(innerWidth / 2 - half, e.clientX));
+      const y = Math.max(safe.top + reach, Math.min(safe.bottom - reach, e.clientY));
+      joy.style.left = (x - half) + 'px';
+      joy.style.top = (y - half) + 'px';
+      joy.style.bottom = 'auto';
       joy.classList.add('floating');
     }
-    const rect = joy.getBoundingClientRect();
-    stick.originX = center ? e.clientX : rect.left + rect.width / 2;
+    stick.originX = center ? e.clientX : rect.left + half;
     stick.originY = center ? e.clientY : rect.top + rect.height / 2;
     moveStick(e.clientX, e.clientY);
     e.preventDefault();

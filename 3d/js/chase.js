@@ -76,7 +76,7 @@ export function caminitoGuideAt(distance) {
 export function buildTrack(seed = 7, themeId = 'byd') {
   if (themeId === 'caminito') {
     return {
-      obstacles: [{ kind: 'bombo', x: -4.1, s: 36 }],
+      obstacles: [{ kind: 'bombo', x: -2.6, s: 36 }],
       pickups: [
         { x: 0, y: 1.1, s: 10 }, { x: 0, y: 1.1, s: 16 },
         { x: 2.7, y: 1.1, s: 29 }, { x: 3.1, y: 1.1, s: 32 },
@@ -215,8 +215,8 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
     // Árboles y faroles
     const trunkG = keep(new T.CylinderGeometry(0.16, 0.24, 2.6, 7)), leafG = keep(new T.IcosahedronGeometry(1.25, 1));
     const poleG = keep(new T.CylinderGeometry(0.09, 0.14, 6.4, 6)), bulbG = keep(new T.BoxGeometry(0.9, 0.14, 0.38)), armG = keep(new T.BoxGeometry(1.6, 0.09, 0.09));
-    const trunkM = keep(new T.MeshLambertMaterial({ color: L('#6b4a33') })), leafM = keep(new T.MeshLambertMaterial({ color: L('#4f8f3a'), flatShading: true }));
-    const leafM2 = keep(new T.MeshLambertMaterial({ color: L('#78b04f'), flatShading: true })), poleM = keep(new T.MeshLambertMaterial({ color: L('#4a5551') }));
+    const trunkM = keep(new T.MeshLambertMaterial({ color: L('#6b4a33') })), leafM = keep(new T.MeshLambertMaterial({ color: L('#4f8f3a') }));
+    const leafM2 = keep(new T.MeshLambertMaterial({ color: L('#78b04f') })), poleM = keep(new T.MeshLambertMaterial({ color: L('#4a5551') }));
     const bulbM = keep(new T.MeshBasicMaterial({ color: L('#fff4d6') }));
     // Árbol pintado del kit (el mismo de Buenos Aires), si está
     const treeArt = assets.has('prop_arbol');
@@ -879,9 +879,12 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       const lat = dt > 0 ? (cx - cxPrev) / dt : 0; cxPrev = cx;
       carTilt += (Math.max(-0.12, Math.min(0.12, -lat * 0.05)) - carTilt) * Math.min(1, dt * 6);
       const parked = cepiPose === 'dead', k = turnT / 0.2;
-      const bob = parked ? 0 : Math.abs(Math.sin(t * 9)) * 0.07 + Math.sin(t * 23) * 0.015 + (ramT > 0 ? Math.abs(Math.sin(t * 36)) * 0.22 : 0);
+      const waiting = foot && v < 0.05;
+      const bob = waiting ? Math.sin(t * 3) * 0.035 : parked ? 0 : Math.abs(Math.sin(t * 9)) * 0.07 + Math.sin(t * 23) * 0.015 + (ramT > 0 ? Math.abs(Math.sin(t * 36)) * 0.22 : 0);
       if (TH.chaserFrames && !parked) {
-        const frame = Math.floor(foot ? (v > 0.5 ? dist * 0.58 : t * 8) : t * 12) % TH.chaserFrames;
+        // En espera alterna tres poses contiguas sin completar una zancada.
+        const frame = waiting ? 1 + Math.round(Math.sin(t * 3))
+          : Math.floor(foot ? dist * 0.58 : t * 12) % TH.chaserFrames;
         if (frame !== chF) { chF = frame; setTex(C, 'cust_chaser' + frame); }
       } else if (themeId === 'byd' && cepiPose === 'drive' && !parked && assets.has('chase_cepi_drive0')) {
         const frame = Math.floor(t * 7) % 6;
@@ -968,7 +971,7 @@ export function createChase({ game, input, audio, assets, renderer, banner, upda
       render() { renderer.render(scene, cam); },
       redraw() { draw(0, phase === 'battery' || phase === 'end' ? -LEN : -(dist + gap)); },
       dispose,
-      get state() { return { theme: themeId, phase, dist, x, y, gap, cepi: cepiPose, hp: hero.hp, power: hero.power, obstacles: obs.length, pickups: picks.length, length: LEN }; }
+      get state() { return { theme: themeId, phase, dist, x, y, gap, chaserFrame: chF, cepi: cepiPose, hp: hero.hp, power: hero.power, obstacles: obs.length, pickups: picks.length, length: LEN }; }
     };
     draw(0);
   }
