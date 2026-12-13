@@ -2,6 +2,48 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-12 · Corte 1 · Estabilización móvil, HUD, minijuegos y ES/FR
+
+Codex en main. Base b6924e1a17a4604270624d7379ab1d51fab76f20. Respaldo local y remoto estable-20261212-pre-corte1. [Abrir el juego](https://facundocapello-blip.github.io/margoush-3d/3d/). Se conservan los cinco actos actuales, historia de video opcional, gráficos, música tras gesto, vidas, tiempos y dificultad. Sin generación, consumo de créditos, cambios en credenciales ni activación de Supabase. No se tocaron los archivos locales ajenos ni las ramas de otras IA.
+
+### Alcance verificado
+
+Las coordenadas y distancias son píxeles CSS. Un signo negativo indica solape. Base y final en scratch/corte1-20261212/{before,final}/checks.json. Las medidas de sprites animados oscilan ligeramente según la pose.
+
+| Incidencia | Causa y cambio en 3d/ | Comprobación |
+|---|---|---|
+| H-01 | Márgenes fijos en css/game.css y límites del joystick en js/input.js. Se usan los insets de cada lado y el rectángulo resuelto de la zona al tocar, incluido el alcance del pomo. El giro libera el joystick. | BYD y toques junto al borde en 390, 430 y 932. Con 59 a la izquierda, Margot pasa de x=18 a 77. |
+| H-02 | En shhh.html el fondo se deformaba y las barras usaban una altura fija. Recorte proporcional centrado y medición del borde de la cabecera + 8 al cambiar su tamaño. | Capturas en ambas orientaciones, giro de vuelta, selector FR y mute. |
+| H-03 | La altura fija ignoraba la ventaja. css/game.css usa --hud-b y js/pop_layout.js reserva aviso, fase y botones. | Duelo con ventaja simulada. Aplicando los estilos anteriores sobre la misma barra, vertical −25,59 y horizontal +12,41. Ahora +8,41 en ambas con botones libres. Descartar la primera lectura de ux.log que apuntaba al nodo oculto. |
+| H-04 | Poco carril tras perspectiva, cabecera y receptor. js/arena.js y css/game.css ajustan trayectoria y cámara, separan ayuda y avisos, reordenan estrellas, traducen aria-label y liberan el observador. | 932×430, pista 138 → 206,39, hueco útil entre borde interior y receptor 50,36 → 121,39. En juego los pies terminan en y=205 y la pista arranca en 223,61. Barra vertical de Marine 125,97 → 174,75. Cuatro carriles, dos ensayos, 6/8/10 notas, 3/4/5 aciertos, ±400 ms en competencia. arena_logic.js intacto. |
+| H-05 | js/ui.js admitía 24 caracteres. Máximo 16, explica mejor partida por apodo y período, avisa guardado local y conserva apodos literales. js/i18n.js contiene las dos versiones. | Guardado y lectura en navegador aislado, apodo Pato en francés. HTML cuenta unidades UTF-16, el saneamiento cuenta puntos Unicode. Un emoji puede ocupar dos posiciones en el campo. |
+| H-08 | SALTO heredaba el arco completo. En Caminito ocupa la esquina primaria. En js/chase.js se mueve el bombo de x=−4,1 a −2,6 y Chaky espera alternando tres cuadros reales. | 430×932, 76×76 en (226,836) → 98×98 en (314,818). Dos dedos, giro y pausa. Espera 1/2/0. Contacto en carril izquierdo con HP 5 → 4. Por el centro se pasa sin daño. |
+| H-10 | Cabecera rígida de Desafíos y tarjetas sin traducción. css/game.css e i18n.js permiten desplazamiento y separan idioma de acciones. | 190 → 104 en horizontal. Acceso a la última de las diez tarjetas y cierre en ES y FR. |
+| H-11 técnico | cuadra-caja.html separa personajes, escalera y tiempo del tablero. js/main.js procesa el total positivo finito redondeado una vez al cerrar el iframe en campaña. | Ronda 3 a 430×760 con 59/34, −23,98 → +12. También +12 a alturas 720, 780, 932 y 390×844. Duplicado, remitente ajeno, valores inválidos, práctica y transiciones clásica y video probados. |
+| H-12 técnico | js/main.js pasa hero y lang. crayones.html prioriza URL válida y reserva espacio para Margot y los seis colores. | En 430 y 390 vertical el margen pasa de −60,26 y −80,20 a +73,53 y +63,55. Selección, trazo táctil, terminar y cuatro saludos. |
+| H-13 | js/i18n.js separa interfaz y parlamentos. Se corrigieron vidas, juguetes, tarjetas e introducción de Facu. | Las dos frases de arena_facu.js ya usaban fillText. Se corrigió el catálogo, sin cambiar esa arena. Pruebas de textos y duplicados. |
+| H-17 | js/ui.js y css/game.css agrupan resumen y acciones en horizontal. Campo de Gemini de 13 → 16. | Victoria y derrota preparadas, crónica, desglose, reintento y jugar de nuevo. Panel abierto sin clave ni petición real. |
+| H-18 | js/chase.js pasaba flatShading a dos materiales incompatibles. Se quitaron solo esos parámetros. | Cuatro advertencias acumuladas en la matriz inicial → cero. Persisten avisos del controlador gráfico de Chromium sobre ReadPixels al capturar. |
+
+También se actualizó 3d/index.html con el sello de archivos. Se agregaron tests/corte1.test.mjs y tests/e2e/corte1.e2e.mjs. El doble de la zona táctil en tests/campaign-continuity.test.mjs ahora ofrece geometría y comprueba la posición. La primera suite tras cambiar el joystick detectó que el doble carecía de ese método.
+
+### Pruebas y límites
+
+- npm test en Windows con scratch/v6/qa-python/Scripts al inicio del PATH. Base 241/241. Cierre 250 aprobadas, 0 fallidas, 0 omitidas en 11,173 s. Python comprobó alineación con NumPy, Pillow y SciPy disponibles. Dos pasadas de node tools/stamp_versions.mjs dejaron el mismo HTML.
+- 290 archivos de recursos, 23.446.788 B sobre 25.000.000. Precarga de 54 WebP, 4.531.974 B sobre 5.500.000. Sin cambios de assets.
+- Chrome de escritorio 1280×720, Douge con teclado desde portada por Caminito y las tres rondas hasta la persecución BYD. Chromium móvil táctil emulado con Marine FR, salto y movimiento simultáneos, giros, derrota y reintento. En estos dos recorridos largos se espació el renderizado de Three.js para limitar carga local, sin alterar la lógica. La corrida móvil larga se detuvo tras cinco derrotas con dos errores de AudioContext. No se contabiliza como victoria ni prueba de audio físico.
+- Matriz visual sin ese espaciado, 15/15 y cero errores. Playwright con 430×932, 932×430, 390×844 y 430×720/760/780. Insets simulados de 59 arriba, 34 abajo y laterales de 59. Capturas, logs y scripts locales en scratch/corte1-20261212/index.html. El arnés local sirve Three.js desde disco y habilita autoplay. El rendimiento y el audio de Safari físico quedan abiertos.
+- Se detuvo la tanda por pedido de Facu para empezar a jugar. Retomar con su devolución. Quedaron sin cerrar la prueba completa de Pinky en iframe (corregido el guion local tras pasar mal la meta), 26 aciertos de Marine, pegado y recarga en campaña, reinicio y apertura individual de enlaces públicos. El modo práctica no ofrece guardado. No contar focused.log como aprobado completo. Pasaron recuperación de minijuegos en ambos tamaños y control WebGL (12 a 12 geometrías, 33 a 36 texturas, dentro del 110 %).
+
+### Despliegue y reversión
+
+- Código publicado en 006d74b93f2ac42929e7de76d55ac7e1b27c1260. [Workflow de Pages](https://github.com/facundocapello-blip/margoush-3d/actions/runs/49043131796) exitoso. Portada canónica HTTP 200. 372/372 archivos del juego idénticos al objeto de Git, incluidos los 66 JS y CSS consultados con sus versiones. Ver pages.json. El cierre posterior actualiza documentación. Para consultar su SHA usar git log -1 --format=%H -- ESTADO.md en este corte.
+- Para revertir, partir de main sincronizada y sin cambios propios en los archivos afectados. Comparar git log --oneline estable-20261212-pre-corte1..006d74b y los cambios posteriores. Aplicar git revert --no-commit 006d74b 7004672 3222a6b 4391ee7 en orden inverso, revisar conflictos preservando trabajo posterior y abortar con git revert --abort si no se pueden resolver. Esos cuatro commits revierten el código y sus pruebas. Conservar el historial de documentación y registrar la reversión en ambos documentos. Ejecutar node tools/stamp_versions.mjs, npm test y las pruebas de escritorio y móvil. Revisar git diff --cached --check, confirmar en un nuevo commit, publicar en main con autorización y verificar Pages. Sin reset ni push forzado. No se ejecutó la reversión.
+
+### Siguiente trabajo
+
+**Corte 2 — Auditoría de hipótesis, balance, devolución de Opus y validación física.** Reproducir en iPhone 15 Pro Max con Safari, giro y barras del navegador, audio e interrupciones. Revisar derrota pasiva, freeMissRounds, economía de vidas, jugabilidad y ritmo con Opus. Auditar sprites y persecuciones cuadro a cuadro, Margot en el auto de Pinky y la luneta del BYD y finales V6. Ranking entre dispositivos sin configurar. Se difieren al Corte 3 los activos nuevos, arte parisino, texto de fachada, audio, subtítulos y cambios de historia o videos.
+
 ## 2026-12-12 · Cumple de Chaki
 
 [Campaña animada](https://facundocapello-blip.github.io/margoush-3d/3d/) · [Coordinación](RELEASE-CHAKI.md) · GitHub Pages publica la raíz de `main` de `facundocapello-blip/margoush-3d`. La base servida al iniciar fue `5047712`. El último cambio de jugabilidad e interfaz es `cd75bff`. El HTML incorpora el ícono en `2577b03`. El commit de cierre de documentación se identifica por `git log -1 --format=%H -- RELEASE-CHAKI.md` en esta entrega. El identificador del despliegue y los hashes públicos quedan en el registro local de Pages.
