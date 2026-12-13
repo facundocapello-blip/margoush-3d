@@ -2,15 +2,22 @@
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
-- Commit base: 2577b03
-- En curso: Codex · Corte 1 · main · 12/12/2026 · base b6924e1, respaldo estable-20261212-pre-corte1
+- Commit base: 8a3b172
+- En curso: ninguno
+- 2026-12-12 · Codex · Corte 1 publicado en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Base b6924e1, respaldo estable-20261212-pre-corte1. Cambio posterior solo documental. Ver PROJECT_STATUS.md.
+- Sin commitear del corte: nada de código. Se conservan archivos ajenos y scratch/corte1-20261212/index.html local. Unitarias 250/250 con Python, Chrome escritorio 1280×720 y Chromium táctil emulado con insets simulados, matriz visual 15/15. Safari físico pendiente. Ranking local.
+- Se detuvo la tanda por pedido de Facu para empezar a jugar. Retomar con su devolución. Quedaron sin cerrar la prueba completa de Pinky en iframe (corregido el guion local tras pasar mal la meta), 26 aciertos de Marine, pegado y recarga en campaña, reinicio y apertura individual de enlaces públicos. El modo práctica no ofrece guardado. No contar focused.log como aprobado completo. Pasaron recuperación de minijuegos en ambos tamaños y control WebGL (12 a 12 geometrías, 33 a 36 texturas, dentro del 110 %). Revisar también los dos errores AudioContext de la partida larga emulada.
+- Próxima tarea: Corte 2 — Auditoría de hipótesis, balance, devolución de Opus y validación física. Primero confirmar con Facu qué observó al jugar y completar las verificaciones pendientes del Corte 1.
+
+## Historial
+
+### Antes del Corte 1
+
 - 2026-12-12 · Codex · Cumple de Chaki. Base pública `5047712`. Punto de restauración remoto `estable-20261212-pre-chaki`. El commit de cierre de esta entrega agrega solo documentación. Campaña animada en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/).
 - Se integró el balance de Claude (`37e5a11`) en `11f37c0`, con metas separadas para Pinky en campaña y práctica. Ajustes de reinicio, guardado, carteles y controles. Detalle y reversión en PROJECT_STATUS.md y distribución en RELEASE-CHAKI.md.
 - QA: 241 pruebas aprobadas. Victoria en Chrome de escritorio con Douge, derrota y reintento táctil con Marine, giro, recuperación, mejores marcas locales. Ver alcance de cada prueba en el registro. Pendiente Safari físico y ranking entre teléfonos. No hay conexión a Supabase configurada.
 - Sin commitear de la entrega: nada de código. Las evidencias son locales en scratch/release-chaki-20261212. Se respetaron los archivos anteriores del usuario, incluida la configuración de VS Code y el material sin seguimiento.
 - Próxima tarea: verificar en un iPhone real una partida con giro, reintento y Continuar. Para retomar los videos opcionales ver la auditoría de V4-A y V2-A del 11/12. No reactivar feat-3d ni los barriles.
-
-## Historial
 
 ### Traspaso anterior al cumpleaños
 
