@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-13 · Pausa destrabada y sin persecución en auto a Pinky
+
+Claude en main, base ca88a67. Bug: las capas táctiles de persecuciones y peleas (`#chase-pad`, `#chase-ui`, `#arena-ui`, `#bonus-ui`) cuelgan de `<body>` y quedaban encima de la pausa: «SEGUIR» no respondía. Ahora se ocultan mientras hay una pantalla abierta. A pedido de Facu (repetitiva), el Acto 4 entra directo a la escena del Galpón; el tramo en auto queda en `?probar=campo`.
+
+QA: `npm test` 249 aprobadas y 1 omitida (entorno Python). `tests/e2e/pausa.e2e.mjs` (nuevo) en Chromium táctil emulado 430×932 y Chrome de escritorio 1280×720: pausa y SEGUIR en persecuciones, BYD, Cepi y Lale, y Continuar Acto 4 entra al Galpón, sin errores de consola. `corte1` y `release-restart` aprobadas. No reemplaza Safari en un iPhone físico.
+
+Rollback: `git revert` del commit de esta entrega.
+
 ## 2026-12-12 · Portada I «el póster elige»
 
 Claude en main, base c88e9d7. Facu eligió la opción C entre tres maquetas. Portada por defecto: póster como selector (reflector y etiqueta sobre la cara elegida), selector con bustos animados de la tira de baile, ¡JUGAR! dice con quién, Continuar al lado y Desafíos/Ranking arriba (a los costados en escritorio). La H queda en `?portada=h`.

@@ -2,12 +2,12 @@
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
-- Commit base: c88e9d7
+- Commit base: ca88a67
 - En curso: ninguno
-- 2026-12-12 · Claude · Portada I (opción C, «el póster elige») publicada en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Anterior en `?portada=h`. Detalle y rollback en PROJECT_STATUS.md.
-- Sin commitear: nada de código. Maquetas A/B/C en `scratch/portada-abc/` (local) y archivos previos de Facu.
-- Pendiente: probar la portada en Safari de iPhone físico. Del Corte 1 siguen la prueba completa de Pinky en iframe, los 26 aciertos de Marine, pegado y recarga en campaña, y los dos errores AudioContext de la partida larga emulada.
-- Próxima tarea: devolución de Facu sobre la portada; después Corte 2 (balance y validación física).
+- 2026-12-13 · Claude · Arreglada la pausa que dejaba trabadas las persecuciones y sacada la persecución en auto a Pinky. Publicado en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Detalle y rollback en PROJECT_STATUS.md.
+- Sin commitear: nada de código. Archivos previos de Facu y `scratch/` quedan locales.
+- Pendiente: probar pausa y portada en Safari de iPhone físico. Del Corte 1 siguen la prueba completa de Pinky en iframe, los 26 aciertos de Marine, pegado y recarga en campaña, y los dos errores AudioContext de la partida larga emulada.
+- Próxima tarea: devolución de Facu; después Corte 2 (balance y validación física).
 
 ## Historial
 

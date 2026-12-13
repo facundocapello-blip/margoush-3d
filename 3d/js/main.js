@@ -423,7 +423,7 @@ function resumeAt(cp, { retry = false } = {}) {
     clearWavesBefore(WAVES.findIndex(w => w.id === 'boulevard-2'));
     p.set(228, 0, 0);
     updateCamera(0, true);
-    startChaseRun('campo');
+    enterGalpon();
     return;
   }
   if (id === 'facu') {
@@ -1052,7 +1052,13 @@ function enterAct4Street() {
   h.actor.setFacing(1); h.actor.setPose('idle');
   updateCamera(0, true);
   saveCheckpoint('acto4');
-  startChaseRun('campo'); // Acto 4: perseguís a Pinky por el campo hasta el Galpón
+  enterGalpon();
+}
+// El Acto 4 entra directo a la escena del Galpón: la persecución en auto a Pinky se sacó por repetitiva (Facu, 12/12).
+// El tramo sigue disponible con ?probar=campo.
+function enterGalpon() {
+  game.state = 'curtain';
+  curtain(() => chaseCaught('campo'), { label: CHECKPOINTS.acto4.label });
 }
 
 game.onBossDown = () => {
