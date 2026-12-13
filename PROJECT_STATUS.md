@@ -2,6 +2,24 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-13 · Recuperación de arranque y de historia en video
+
+Base: main, 563f762 (local y remoto). El HTML de Pages previo coincidía con el del proyecto. Pruebas locales en copia aislada, sin incorporar las ramas ni los cambios ajenos del equipo.
+
+- **Arranque.** Con Three.js ausente el código fallaba antes de llegar a boot() y dejaba la barra sin salida. El HTML ahora ofrece Reintentar / Réessayer si falla un script o la barra no avanza durante 20 s. El botón no fuerza una recarga ni borra la partida; se retira si sigue la carga. El observador y el listener se liberan al terminar.
+- **Historia opcional** (`?historia=video`). Con canplay sin reproducción o una interrupción después de arrancar, se cancelaba el único temporizador. Pasaban más de 14 s sin panel de recuperación. Ahora se renueva solo con avance real; después de 8 s sin avanzar ofrece reintentar, saltar o volver al menú. La pausa explícita detiene ese reloj.
+- **Sin cambios** en dificultad, historia, ranking, credenciales ni orden de actos. El Acto 4 sigue en el Galpón; no se recuperan los barriles.
+
+### Evidencia y alcance
+
+- Dos nuevas pruebas unitarias del video fallaron antes del arreglo y pasaron después. `node --check 3d/js/video_cine.js`, `node tools/stamp_versions.mjs`, `npm test`: 252 aprobadas, sin omisiones. 261 entradas de manifest.json con archivo presente y no vacío.
+- `tests/e2e/boot_recovery.e2e.mjs`: 503 simulado para Three.js en escritorio (ES) y para el módulo principal en móvil táctil (FR). Recarga manual con guardado sintético intacto y Continuar disponible. `tests/e2e/video_stall.e2e.mjs`: video real con detención externa inducida. Douge salta a Chaky; Marine gira, reintenta, pausa, sigue y salta a Chaky. Pruebas de regresión nuevas fallidas antes y aprobadas tras el cambio. Revisadas las cuatro capturas de recuperación. Chrome 1280×720 y Chromium táctil 430×932 con giro a 932×430; no es Safari físico.
+- Antes del parche, campaña clásica de Douge en navegador local desde la portada hasta el rescate de Margot, 32.122 puntos, ranking local, limpieza de guardado y nueva partida. Teclado y clics automatizados guiados por el estado, render con cuadros espaciados, escenas salteadas y cuatro interludios opcionales omitidos con el control del juego. Sí se jugaron las tres rondas de Pinky en iframe: 20.330 → 21.382 al cerrar el tablero. Sin errores del juego en ese recorrido. Los recursos de fuentes externas fueron bloqueados por el entorno de prueba. No es una medición de rendimiento.
+- La miniatura de la foto salió negra con el render espaciado del recorrido automatizado. Control aparte en `?probar=final` sin espaciar cuadros: JPEG decodificado y visto, sin errores. En esa imagen un festejante tapa parte de la cara de Douge junto a Margot.
+- Sin prueba en Safari físico ni demostración de ranking compartido: la configuración remota sigue vacía. No se atribuyen a estas correcciones los dos errores históricos de AudioContext de la prueba larga con Marine. Quedan por comprobar los 26 aciertos de Marine, pegado y recarga durante la campaña.
+
+Reversión: revertir el commit de esta corrección en main. La referencia anterior es 563f762.
+
 ## 2026-12-13 · Pausa destrabada y sin persecución en auto a Pinky
 
 Claude en main, base ca88a67. Bug: las capas táctiles de persecuciones y peleas (`#chase-pad`, `#chase-ui`, `#arena-ui`, `#bonus-ui`) cuelgan de `<body>` y quedaban encima de la pausa: «SEGUIR» no respondía. Ahora se ocultan mientras hay una pantalla abierta. A pedido de Facu (repetitiva), el Acto 4 entra directo a la escena del Galpón; el tramo en auto queda en `?probar=campo`.

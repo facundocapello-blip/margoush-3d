@@ -2,12 +2,13 @@
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
-- Commit base: ca88a67
+- Commit base: 563f762
 - En curso: ninguno
-- 2026-12-13 · Claude · Arreglada la pausa que dejaba trabadas las persecuciones y sacada la persecución en auto a Pinky. Publicado en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Detalle y rollback en PROJECT_STATUS.md.
-- Sin commitear: nada de código. Archivos previos de Facu y `scratch/` quedan locales.
-- Pendiente: probar pausa y portada en Safari de iPhone físico. Del Corte 1 siguen la prueba completa de Pinky en iframe, los 26 aciertos de Marine, pegado y recarga en campaña, y los dos errores AudioContext de la partida larga emulada.
-- Próxima tarea: devolución de Facu; después Corte 2 (balance y validación física).
+- 2026-12-13 · Arranque recuperable si falla un script o deja de avanzar la carga. Historia en video: recuperación a los 8 s sin progreso, sin interferir con la pausa. Ver PROJECT_STATUS.md para evidencia, límites y reversión. El enlace de referencia sigue siendo [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/); verificar el despliegue después de integrar.
+- Comprobado: 252 tests, arranque con reintento ES/FR y recuperación de video en escritorio y táctil emulado. Recorrido clásico previo con Douge hasta el rescate, incluido el tablero de Pinky en iframe.
+- Sin commitear: archivos previos del usuario y pruebas locales de scratch quedan fuera.
+- Pendiente: Safari físico, 26 aciertos con Marine, pegado y recarga durante campaña, errores históricos de AudioContext de la partida larga. Ranking compartido sigue sin configuración.
+- Próxima tarea: revisar encuadre de la foto final y probar en iPhone físico.
 
 ## Historial
 

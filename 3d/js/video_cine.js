@@ -98,13 +98,20 @@ export function createVideoCine({ root, audio, onPause, base = 'assets/' }) {
     retry.focus();
   }
 
+  // canplay y playing pueden llegar aunque la imagen quede congelada.
+  // Renovar el plazo solo al avanzar, incluso si el corte ocurre a mitad del video.
+  function watchProgress() {
+    clearTimer();
+    current.lastTime = video.currentTime;
+    timer = setTimeout(recover, LOAD_MS);
+  }
+
   function start() {
     const run = current;
-    clearTimer();
-    timer = setTimeout(recover, LOAD_MS);
+    watchProgress();
     video.play()?.catch(err => {
       // 404 o carga cortada: lo resuelve el reloj. Cualquier otro rechazo es el bloqueo de Safari.
-      if (current !== run || suspended || err?.name === 'NotSupportedError' || err?.name === 'AbortError') return;
+      if (current !== run || suspended || panel || err?.name === 'NotSupportedError' || err?.name === 'AbortError') return;
       clearTimer();
       clearPanel();
       panel = make('div', 'video-cine-panel');
@@ -124,11 +131,10 @@ export function createVideoCine({ root, audio, onPause, base = 'assets/' }) {
     start();
   }
 
-  video.addEventListener('canplay', clearTimer);
-  video.addEventListener('playing', () => { clearTimer(); clearPanel(); });
   video.addEventListener('ended', finish);
   video.addEventListener('timeupdate', () => {
-    if (!current) return;
+    if (!current || suspended || panel) return;
+    if (video.currentTime > current.lastTime) watchProgress();
     const text = subtitleAt(current.cues, video.currentTime, getLang(), current.heroId);
     sub.textContent = text;
     sub.classList.toggle('on', !!text);

@@ -140,6 +140,41 @@
   </div>
 
   <script>
+    // Si no llega Three.js o un módulo, el propio boot() no puede ofrecer ayuda.
+    // Ante una demora dejamos que siga cargando; solo el jugador decide recargar.
+    (function () {
+      const loading = document.getElementById('screen-loading');
+      const fill = document.getElementById('load-fill');
+      const retry = document.createElement('button');
+      retry.id = 'boot-retry';
+      retry.type = 'button';
+      retry.className = 'big-btn';
+      retry.textContent = 'Reintentar';
+      try { if (localStorage.getItem('margoush3d_lang') === 'fr') retry.textContent = 'Réessayer'; } catch (_) {}
+      retry.addEventListener('click', () => location.reload());
+      let timer;
+      function offerRetry() {
+        if (fill.isConnected && !loading.classList.contains('hidden') && !retry.isConnected) loading.append(retry);
+      }
+      function onError(ev) {
+        if (ev.target instanceof HTMLScriptElement) offerRetry();
+      }
+      function monitor() {
+        clearTimeout(timer);
+        retry.remove();
+        if (loading.classList.contains('hidden') || !fill.isConnected) {
+          watcher.disconnect();
+          window.removeEventListener('error', onError, true);
+        } else timer = setTimeout(offerRetry, 20000);
+      }
+      const watcher = new MutationObserver(records => {
+        if (!fill.isConnected || records.some(r => r.type === 'attributes')) monitor();
+      });
+      watcher.observe(loading, { attributes: true, attributeFilter: ['class'], childList: true });
+      watcher.observe(fill, { attributes: true, attributeFilter: ['style'] });
+      window.addEventListener('error', onError, true);
+      monitor();
+    })();
     // iPhone: sin zoom por doble toque ni por pellizco (Safari ignora user-scalable=no).
     // Si igual quedó con zoom, se vuelve al tamaño normal solo.
     (function () {
@@ -225,7 +260,7 @@
     "./js/torre-medialunas.js": "./js/torre-medialunas.js?v=4eeca1742d",
     "./js/traps.js": "./js/traps.js?v=2686614cf7",
     "./js/ui.js": "./js/ui.js?v=443aecda5a",
-    "./js/video_cine.js": "./js/video_cine.js?v=b69fc8f618",
+    "./js/video_cine.js": "./js/video_cine.js?v=efbd78bee5",
     "./js/voice.js": "./js/voice.js?v=cb140aea40",
     "./js/world.js": "./js/world.js?v=3708a5f488"
   }

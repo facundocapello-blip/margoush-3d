@@ -101,3 +101,55 @@ test('el final del video avanza una sola vez y un toque apurado no lo saltea', (
     assert.equal(s.calls.end, 1);
   } finally { mock.timers.reset(); }
 });
+
+test('canplay no basta: si el video no arranca hay salida a los 8 s', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const s = setup({ play: () => new Promise(() => {}) });
+    s.cine.play('intro', 'douge', s.handlers);
+    s.video().emit('canplay');
+    mock.timers.tick(8000);
+    assert.ok(s.button('Reintentar'));
+    s.button('Reintentar').emit('click');
+    assert.match(s.video().src, /retry=1/);
+    s.video().emit('ended');
+    mock.timers.tick(8000);
+    assert.equal(s.calls.end, 1);
+    assert.equal(s.button('Reintentar'), undefined);
+  } finally { mock.timers.reset(); }
+});
+
+test('si se corta a mitad de escena solo el avance real reinicia los 8 s; ni pausa ni salida dejan relojes', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const s = setup({ play: () => Promise.resolve() });
+    s.cine.play('intro', 'marine', s.handlers);
+    const v = s.video();
+    v.emit('playing');
+    for (let i = 1; i <= 3; i++) {
+      mock.timers.tick(6500);
+      assert.equal(s.button('Reintentar'), undefined);
+      v.currentTime = i * 6.5;
+      v.emit('timeupdate');
+    }
+    s.cine.pause();
+    mock.timers.tick(9000);
+    assert.equal(s.button('Reintentar'), undefined);
+    s.cine.resume();
+    v.emit('playing');
+    v.emit('waiting');
+    mock.timers.tick(4500);
+    v.emit('timeupdate');
+    v.emit('canplay');
+    mock.timers.tick(3499);
+    assert.equal(s.button('Reintentar'), undefined);
+    mock.timers.tick(1);
+    assert.ok(s.button('Reintentar'));
+    v.emit('playing');
+    assert.ok(s.button('Volver al menú'));
+    s.button('Volver al menú').emit('click');
+    mock.timers.tick(9000);
+    assert.equal(s.button('Reintentar'), undefined);
+    assert.deepEqual([s.calls.end, s.calls.menu, s.calls.resume], [0, 1, 1]);
+  } finally { mock.timers.reset(); }
+});
