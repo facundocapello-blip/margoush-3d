@@ -1005,6 +1005,13 @@ function spawnPinky({ instant = false, hp = null } = {}) {
   curtain(go, { label: CHECKPOINTS.pinky.label });
 }
 
+// En Continuar y ?probar=final se pueden haber omitido los actos de la banda.
+// ensure reutiliza texturas ya cargadas y pendientes. Una ausencia no bloquea la escena.
+function loadPhotoCast() {
+  return Promise.allSettled(['cepi_actions_sheet', 'lale_actions_sheet', 'pinky_actions_sheet']
+    .map(name => assets.ensure(name)));
+}
+
 function spawnFacu({ instant = false, hp = null } = {}) {
   game.bossStarted = true;
   input.reset();
@@ -1012,7 +1019,10 @@ function spawnFacu({ instant = false, hp = null } = {}) {
   const heroBack = 'arena_' + (game.heroId === 'marine' ? 'marine' : 'douge') + '_back_';
   // Facu y la banda de la foto final (Chaky) se cargan acá, no al arrancar
   assets.unload?.(['arena_chaky_', 'arena_aeropuerto_fondo', 'arena_fondo', 'douge_dance_sheet', 'marine_dance_sheet', 'chase_', 'arena_cepi_', 'arena_lale_', 'arena_pinky_']);
-  const wait = assets.ensure(['facu', 'arena_facu_', 'arena_margot_cheer', 'arena_margot_crayons', 'chaky_', heroBack]);
+  const wait = Promise.all([
+    assets.ensure(['facu', 'arena_facu_', 'arena_margot_cheer', 'arena_margot_crayons', 'chaky_', heroBack]),
+    loadPhotoCast()
+  ]);
   game.ctx.audio?.music('bossFacu', { fade: instant ? 0 : 0.4 });
   const go = () => {
     game.arenaFacu.start();
@@ -1138,7 +1148,7 @@ const QUICK_TESTS = {
   facu: { run: () => spawnFacu({ instant: true }) },
   'facu-verdadero': { run: () => spawnFacu({ instant: true, hp: 20 }) },
   'facu-enojado': { run: () => spawnFacu({ instant: true, hp: 10 }) },
-  final: { run: () => { game.state = 'curtain'; continueTransition(assets.ensure(['facu', 'chaky_']), () => { game.state = 'playing'; game.onBossDown(); }); } },
+  final: { run: () => { game.state = 'curtain'; continueTransition(Promise.all([assets.ensure(['facu', 'chaky_']), loadPhotoCast()]), () => { game.state = 'playing'; game.onBossDown(); }); } },
   pinky: { run: () => spawnPinky({ instant: true }) },
   'pinky-tarifa': { run: () => spawnPinky({ instant: true, hp: 20 }) },
   'pinky-margot': { run: () => spawnPinky({ instant: true, hp: 10 }) },

@@ -12,6 +12,11 @@ const CREW = [
   { id: 'facu', fallback: 'facu', line: '¡Perdón, perdón! ¡Les debía una foto!' }
 ];
 
+// Posiciones [x, z] desde la jaula, en orden de llegada. Los primeros cruzan
+// hasta el otro extremo. En vertical caben dos filas, sin tapar el abrazo.
+const PHOTO_WIDE = [[4.3, 0.3], [2.25, 1.1], [0.4, 0.3], [-3.45, 1.0], [-4.95, 0.3]];
+const PHOTO_TALL = [[2.6, -1.6], [0.45, -1.8], [2.15, 2.7], [0.48, 2.8], [-1.16, 2.7]];
+
 // Intro (Cepi se lleva a Margot y escapa en su BYD) y rescate final en el galpón.
 export function createStory(ctx) {
   const { scene, assets, world, game, fx } = ctx;
@@ -70,7 +75,7 @@ export function createStory(ctx) {
         a.position.set(cageX - 14 - i * 1.4, 0, 0.6 + i * 0.7);
         a.setFacing(1);
         a.update(0, 0);
-        rescue.crew.push({ ...c, actor: a, slot: { x: cageX - 6.2 + i * 1.6, z: 0.4 + (i % 2) * 0.9 } });
+        rescue.crew.push({ ...c, actor: a });
       });
     },
 
@@ -88,13 +93,16 @@ export function createStory(ctx) {
         ha.setPose(ha.poses.run ? 'run' : 'idle');
         ha.update(dt, Math.abs(target.x - r.from.x) / RESCUE.run);
       } else {
+        // El último cuadro de carrera puede quedar a casi un metro si baja el FPS.
+        ha.position.x = target.x;
+        ha.position.z = target.z;
         ha.setFacing(1);
         ha.setPose(r.picked && ha.poses.carry ? 'carry' : 'idle');
         ha.lift = r.picked ? Math.abs(Math.sin(t * 6)) * 0.25 : 0;
         ha.update(dt, 0);
       }
       // 2) suben los barrotes
-      if (t > RESCUE.bars) bars.position.y = Math.min(4, bars.position.y + dt * 2.5);
+      if (t > RESCUE.bars) bars.position.y = Math.min(12, bars.position.y + dt * 2.5);
       // 3) la alza en brazos
       if (t > RESCUE.pick && !r.picked) {
         r.picked = true;
@@ -119,10 +127,12 @@ export function createStory(ctx) {
         r.crew.forEach((c, i) => {
           const a = c.actor, ct = t - RESCUE.crew - i * 0.25;
           if (ct < 0) return;
-          const dx = c.slot.x - a.position.x, dz = c.slot.z - a.position.z;
+          const [x, z] = (game.portrait ? PHOTO_TALL : PHOTO_WIDE)[i];
+          const dx = cageX + x - a.position.x, dz = z - a.position.z;
           const d = Math.hypot(dx, dz);
           if (d > 0.1) {
-            const sp = Math.min(d, 7 * dt);
+            // Si se gira el teléfono sobre el disparo, usar el encuadre nuevo en la foto.
+            const sp = t >= RESCUE.photo ? d : Math.min(d, 7 * dt);
             a.position.x += dx / d * sp; a.position.z += dz / d * sp;
             a.setPose(a.poses.walk ? 'walk' : (Math.floor(ct * 6) % 2 ? 'step' : 'idle'));
             a.lift = a.poses.walk ? 0 : Math.abs(Math.sin(ct * 12)) * 0.1;
@@ -130,9 +140,12 @@ export function createStory(ctx) {
           } else {
             // aplauso: salta y alterna dos poses
             a.setPose(Math.floor(ct * 5) % 2 ? 'strike' : 'idle');
-            a.lift = Math.abs(Math.sin(ct * 7)) * 0.35;
+            // Una sola pose al disparar, sin la silueta del cuadro anterior.
+            if (t > RESCUE.photo && !r.photo) a.fadeT = 0;
+            const platform = Math.hypot(x, z + 1.6) < 1.6 ? 0.25 : 0;
+            a.lift = platform + Math.abs(Math.sin(ct * 7)) * 0.35;
             a.update(dt, 0);
-            if (r.said <= i && ct > 0.6) {
+            if (r.said === i && ct > 0.6) {
               r.said = i + 1;
               fx.popup(a.position.clone().setY(3 + i * 0.6), c.line, '#ffe08a', { size: 18, life: 2.4, rise: 0.15 });
               ctx.audio?.sfx(i === 0 ? 'crowd' : 'pickup');

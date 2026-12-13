@@ -2,6 +2,18 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-13 · Foto de rescate: dejar visible el abrazo
+
+Base fc2b210. En la escena clásica, con el atajo `?probar=final` y render normal, la primera foto mostró a Cepi delante de Douge con Margot y dos repartidores en el lugar de Pinky y Lale. A 30 cuadros/s simulados, el héroe terminaba a 0,96 m de su marca. No se estaba completando el último paso de la carrera; además, los cinco invitados usaban la misma fila en todas las pantallas.
+
+- `story.js`: fijar la llegada al punto original, dejar libre el centro del abrazo en horizontal y ubicar a la banda en dos filas en vertical. Si cambian los tiempos de llegada se conserva el orden de los cinco parlamentos. En el cuadro de la captura se suprime el fundido de la pose anterior, se respeta la altura de la plataforma y la reja sigue subiendo hasta salir del encuadre. Sin tocar combate, tiempos del rescate ni imágenes.
+- `main.js`: al entrar en Facu y también en el atajo final, pedir las tres hojas de animación ya existentes de Cepi, Lale y Pinky. No se agregan a la carga inicial. El cargador reutiliza lo descargado y admite fallback ante error individual.
+- `tests/e2e/rescue_photo.e2e.mjs`: Douge en el atajo final, escritorio 1280×720. Marine desde un guardado sintético de Facu, táctil 430×932; se inicia la arena y se saltea el combate solo para medir la escena. En cada perfil: cero solicitudes de las tres hojas durante la portada y una por hoja para la foto, sin repartidores. JPEG real decodificado y revisado, cinco invitados en cuadro y caras separadas del abrazo. No se atribuye otra victoria de campaña a estas pruebas.
+- Simulación local de posiciones a 20, 30, 60 y 120 cuadros/s en vertical y horizontal: se alcanza la marca y se emiten los cinco parlamentos y el aviso de foto. `node --check`, sellos, `npm test`: 252 aprobadas, ninguna omitida. En fc2b210 también pasaron pausa, reinicio y Corte 1 (pausa.e2e.mjs, release-restart.e2e.mjs y corte1.e2e.mjs), sin errores de juego. Avisos del controlador WebGL por las capturas.
+- Alcance: Chrome/Chromium, no Safari físico. No se publican capturas, claves ni recursos nuevos.
+
+Reversión del encuadre únicamente: revertir este segundo commit; fc2b210 conserva ambos arreglos de recuperación.
+
 ## 2026-12-13 · Recuperación de arranque y de historia en video
 
 Base: main, 563f762 (local y remoto). El HTML de Pages previo coincidía con el del proyecto. Pruebas locales en copia aislada, sin incorporar las ramas ni los cambios ajenos del equipo.
