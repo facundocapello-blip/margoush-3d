@@ -2,6 +2,14 @@
 
 Registro inicial: 2026-10-15 (nombre histórico: MARGOUSH PARTY; las URLs antiguas en el historial no son enlaces vigentes). No constituye nueva prueba funcional.
 
+## 2026-12-12 · Portada I «el póster elige»
+
+Claude en main, base c88e9d7. Facu eligió la opción C entre tres maquetas. Portada por defecto: póster como selector (reflector y etiqueta sobre la cara elegida), selector con bustos animados de la tira de baile, ¡JUGAR! dice con quién, Continuar al lado y Desafíos/Ranking arriba (a los costados en escritorio). La H queda en `?portada=h`.
+
+QA: `npm test` 249 aprobadas y 1 omitida (entorno Python). `tests/e2e/portada_i.e2e.mjs` 222 controles en Chrome de escritorio 1280×720 y Chromium táctil emulado 430×932 y 932×430 con zonas seguras simuladas: selección, ES/FR, Desafíos, Ranking, arranque real con Douge y Marine, Continuar y consola sin errores. No reemplaza Safari en un iPhone físico.
+
+Rollback: `git revert` del commit de esta entrega (o `?portada=h` sin tocar código).
+
 ## 2026-12-12 · Corte 1 · Estabilización móvil, HUD, minijuegos y ES/FR
 
 Codex en main. Base b6924e1a17a4604270624d7379ab1d51fab76f20. Respaldo local y remoto estable-20261212-pre-corte1. [Abrir el juego](https://facundocapello-blip.github.io/margoush-3d/3d/). Se conservan los cinco actos actuales, historia de video opcional, gráficos, música tras gesto, vidas, tiempos y dificultad. Sin generación, consumo de créditos, cambios en credenciales ni activación de Supabase. No se tocaron los archivos locales ajenos ni las ramas de otras IA.

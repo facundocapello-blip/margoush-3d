@@ -268,9 +268,14 @@ test('openInterlude y openCuadraCaja manejan mg:exit para volver al menú sin ro
   assert.match(mgCss, /\.mg-pause-sheet/);
 });
 
-test('cover.js mantiene portada h por defecto y lista los 5 minijuegos en portada g', () => {
+test('cover.js usa la portada i por defecto (h sigue disponible) y lista los 5 minijuegos en portada g', () => {
   const cover = readFileSync(new URL('../3d/js/cover.js', import.meta.url), 'utf8');
-  assert.match(cover, /\(v \|\| ['"]h['"]\)/);
+  assert.match(cover, /\(v \|\| ['"]i['"]\)/);
+  const iBlock = cover.slice(cover.indexOf('  i: `'), cover.indexOf('  h: `'));
+  for (const id of ['id="btn-play"', '${CONTINUE}', '${LANG(', 'id="btn-ranking"', 'id="btn-mute-menu"', '${PODIUM(', 'data-sheet="challenges"', '${CHALLENGES_SHEET}'])
+    assert.ok(iBlock.includes(id), `portada i conserva ${id}`);
+  for (const hero of ['douge', 'marine']) assert.match(iBlock, new RegExp(`class="ph-hero" data-hero="${hero}" aria-pressed`), `selector accesible de ${hero}`);
+  assert.ok(cover.includes('h: `'), 'la portada h queda como respaldo (?portada=h)');
   const gBlock = cover.slice(cover.indexOf('g: `'), cover.indexOf('a: `'));
   for (const href of ['otra-margot.html', 'torre-medialunas.html', 'crayones.html', 'cuadra-caja.html', 'shhh.html']) {
     assert.match(gBlock, new RegExp(href.replace('.', '\\.')), `portada g debe listar ${href}`);

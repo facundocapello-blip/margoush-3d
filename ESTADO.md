@@ -2,12 +2,12 @@
 
 ## Continuidad (bloque de traspaso — se reescribe en cada sesión, ver `docs/PROTOCOLO-IA.md`)
 - Rama de trabajo: main
-- Commit base: 8a3b172
+- Commit base: c88e9d7
 - En curso: ninguno
-- 2026-12-12 · Codex · Corte 1 publicado en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Base b6924e1, respaldo estable-20261212-pre-corte1. Cambio posterior solo documental. Ver PROJECT_STATUS.md.
-- Sin commitear del corte: nada de código. Se conservan archivos ajenos y scratch/corte1-20261212/index.html local. Unitarias 250/250 con Python, Chrome escritorio 1280×720 y Chromium táctil emulado con insets simulados, matriz visual 15/15. Safari físico pendiente. Ranking local.
-- Se detuvo la tanda por pedido de Facu para empezar a jugar. Retomar con su devolución. Quedaron sin cerrar la prueba completa de Pinky en iframe (corregido el guion local tras pasar mal la meta), 26 aciertos de Marine, pegado y recarga en campaña, reinicio y apertura individual de enlaces públicos. El modo práctica no ofrece guardado. No contar focused.log como aprobado completo. Pasaron recuperación de minijuegos en ambos tamaños y control WebGL (12 a 12 geometrías, 33 a 36 texturas, dentro del 110 %). Revisar también los dos errores AudioContext de la partida larga emulada.
-- Próxima tarea: Corte 2 — Auditoría de hipótesis, balance, devolución de Opus y validación física. Primero confirmar con Facu qué observó al jugar y completar las verificaciones pendientes del Corte 1.
+- 2026-12-12 · Claude · Portada I (opción C, «el póster elige») publicada en [GitHub Pages](https://facundocapello-blip.github.io/margoush-3d/3d/). Anterior en `?portada=h`. Detalle y rollback en PROJECT_STATUS.md.
+- Sin commitear: nada de código. Maquetas A/B/C en `scratch/portada-abc/` (local) y archivos previos de Facu.
+- Pendiente: probar la portada en Safari de iPhone físico. Del Corte 1 siguen la prueba completa de Pinky en iframe, los 26 aciertos de Marine, pegado y recarga en campaña, y los dos errores AudioContext de la partida larga emulada.
+- Próxima tarea: devolución de Facu sobre la portada; después Corte 2 (balance y validación física).
 
 ## Historial
 

@@ -31,6 +31,8 @@ export const TEXTOS = {
   'TOCÁ PARA EMPEZAR': 'TOUCHE POUR COMMENCER',
   '▶ CONTINUAR': '▶ CONTINUER',
   '¡JUGAR!': 'JOUER !',
+  'con Douge': 'avec Douge',
+  'con Marine': 'avec Marine',
   '🏆 Ranking': '🏆 Classement',
   'Podio de la semana': 'Podium de la semaine',
   'Los mejores de siempre': 'Les meilleurs de tous les temps',
@@ -826,7 +828,7 @@ export function translateDom(root = document.body) {
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const n of nodes) {
-    if (n.parentElement?.closest('script,style,#labels,#banner,#hud-score,#hud-mult,#hud-hearts,#combo-num,#continue-where,#pause-confirm-text,#level-card,#curtain')) continue;
+    if (n.parentElement?.closest('script,style,#labels,#banner,#hud-score,#hud-mult,#hud-hearts,#combo-num,#continue-where,.pi-with-t,#pause-confirm-text,#level-card,#curtain')) continue;
     const raw = n.nodeValue;
     if (!raw.trim()) continue;
     if (!ORIG.has(n)) ORIG.set(n, raw);

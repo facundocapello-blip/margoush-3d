@@ -1,4 +1,4 @@
-import { tr } from './i18n.js';
+import { tr, onLangChange } from './i18n.js';
 
 // Propuestas de portada (para elegir): ?portada=a | b | c en la dirección.
 //  a) Póster de película: la familia adelante, la sombra de BIG CHAKY atrás, atardecer porteño.
@@ -69,28 +69,7 @@ const STAR_FRONT = `<svg class="pa-star-front" viewBox="0 0 240 240" aria-hidden
   <circle cx="84" cy="166" r="3.2" fill="#fffbe6"/><circle cx="156" cy="166" r="3.2" fill="#fffbe6"/>
 </svg>`;
 
-const TEMPLATES = {
-  // H · La campaña arriba, las partidas cortas en un solo menú.
-  h: `
-    <div class="ph-bg" aria-hidden="true"></div>
-    <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
-    <div class="ph-layout">
-      <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261211a" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
-      <div class="ph-dock">
-        ${CONTINUE}
-        <div class="ph-heroes" role="group" aria-label="Elegí tu héroe">
-          <button type="button" class="ph-hero on" data-hero="douge" aria-pressed="true"><span class="ph-ava" data-who="douge"><img src="assets/douge_idle.webp" alt=""></span><b>Douge</b></button>
-          <button type="button" class="ph-hero" data-hero="marine" aria-pressed="false"><span class="ph-ava" data-who="marine"><img src="assets/marine_idle.webp" alt=""></span><b>Marine</b></button>
-        </div>
-        <button id="btn-play" class="pg-play">¡JUGAR!</button>
-        <div class="ph-tabs">
-          <button type="button" class="ph-tab" data-sheet="challenges"><b>Desafíos</b></button>
-          <button id="btn-ranking" type="button" class="ph-tab"><b>Ranking</b></button>
-        </div>
-        ${PODIUM('pa-record pg-record ph-record hidden')}
-      </div>
-    </div>
-    <dialog id="ph-sheet" class="ph-sheet" aria-labelledby="ph-sheet-t">
+const CHALLENGES_SHEET = `    <dialog id="ph-sheet" class="ph-sheet" aria-labelledby="ph-sheet-t">
       <div class="ph-sheet-box">
         <header class="ph-sheet-head">
           <h2 id="ph-sheet-t">Desafíos</h2>
@@ -112,7 +91,66 @@ const TEMPLATES = {
           <a class="ph-item c-shhh" href="shhh.html"><span class="ph-ava ph-face"><img src="assets/desafio_shhh.webp" loading="lazy" alt=""></span><span><b>Shhh… Margot duerme</b><small>Equilibrio · HENRIS</small></span></a>
         </div>
       </div>
-    </dialog>`,
+    </dialog>`;
+
+// I · El póster elige (Facu eligió la C del 12/12): la cara del héroe elegido se ilumina en el póster,
+// el selector de abajo tiene su busto animado (cuadros reales de la tira de baile) y ¡JUGAR! dice con quién.
+const CHECK = '<svg class="pi-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.3 14.2-4.1-4.1 1.6-1.6 2.5 2.5 5.5-5.5 1.6 1.6z"/></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.3 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.1l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+const ICON_PODIUM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6v15H9zM2 11h6v10H2zm14 3h6v7h-6zM12 1.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>';
+
+const TEMPLATES = {
+  i: `
+    <div class="ph-bg" aria-hidden="true"></div>
+    <button id="btn-mute-menu" class="icon-btn pg-mute pi-mute" aria-label="Silenciar">♪</button>
+    ${LANG('ph-lang pi-lang')}
+    <div class="pi-layout">
+      <nav class="pi-menu" aria-label="Más">
+        <button type="button" class="pi-mini" data-sheet="challenges">${ICON_STAR}<b>Desafíos</b></button>
+        <button id="btn-ranking" type="button" class="pi-mini">${ICON_PODIUM}<b>Ranking</b></button>
+      </nav>
+      <div class="pi-seg" role="group" aria-label="Elegí tu héroe">
+        <button type="button" class="ph-hero" data-hero="douge" aria-pressed="true"><canvas class="pi-bust" data-hero="douge" aria-hidden="true"></canvas>${CHECK}<b>Douge</b></button>
+        <button type="button" class="ph-hero" data-hero="marine" aria-pressed="false"><canvas class="pi-bust" data-hero="marine" aria-hidden="true"></canvas>${CHECK}<b>Marine</b></button>
+      </div>
+      <div class="pi-poster"><div class="pi-art">
+        <img class="pi-img" src="assets/portada_poster.webp?v=20261211a" alt="MARGOUSH · El rescate de Margot">
+        <i class="pi-scrim" aria-hidden="true"></i>
+        <button type="button" class="ph-hero pi-face" data-hero="douge" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="ph-hero pi-face" data-hero="marine" tabindex="-1" aria-hidden="true"></button>
+        <span class="pi-tag" data-for="douge" aria-hidden="true">${CHECK}DOUGE</span>
+        <span class="pi-tag" data-for="marine" aria-hidden="true">${CHECK}MARINE</span>
+      </div></div>
+      <div class="pi-side">
+        ${PODIUM('pa-record pg-record ph-record pi-record hidden')}
+        <div class="pi-actions">
+          ${CONTINUE}
+          <button id="btn-play" class="pg-play pi-play"><span class="pi-play-t">¡JUGAR!</span><span id="play-with" class="pi-with"><canvas class="pi-bust" data-follow aria-hidden="true"></canvas><span class="pi-with-t">con Douge</span></span></button>
+        </div>
+      </div>
+    </div>
+    ${CHALLENGES_SHEET}`,
+  // H · La campaña arriba, las partidas cortas en un solo menú.
+  h: `
+    <div class="ph-bg" aria-hidden="true"></div>
+    <button id="btn-mute-menu" class="icon-btn pg-mute" aria-label="Silenciar">♪</button>
+    <div class="ph-layout">
+      <div class="ph-poster"><img class="ph-art" src="assets/portada_poster.webp?v=20261211a" alt="MARGOUSH · El rescate de Margot">${LANG('ph-lang')}</div>
+      <div class="ph-dock">
+        ${CONTINUE}
+        <div class="ph-heroes" role="group" aria-label="Elegí tu héroe">
+          <button type="button" class="ph-hero on" data-hero="douge" aria-pressed="true"><span class="ph-ava" data-who="douge"><img src="assets/douge_idle.webp" alt=""></span><b>Douge</b></button>
+          <button type="button" class="ph-hero" data-hero="marine" aria-pressed="false"><span class="ph-ava" data-who="marine"><img src="assets/marine_idle.webp" alt=""></span><b>Marine</b></button>
+        </div>
+        <button id="btn-play" class="pg-play">¡JUGAR!</button>
+        <div class="ph-tabs">
+          <button type="button" class="ph-tab" data-sheet="challenges"><b>Desafíos</b></button>
+          <button id="btn-ranking" type="button" class="ph-tab"><b>Ranking</b></button>
+        </div>
+        ${PODIUM('pa-record pg-record ph-record hidden')}
+      </div>
+    </div>
+    ${CHALLENGES_SHEET}`,
   // G · Póster ilustrado (Facu, 28/11): la imagen manda; el ¡JUGAR! y el ES|FR dibujados tienen botones reales encima.
   g: `
     <div class="pg-blur" aria-hidden="true"></div>
@@ -274,7 +312,7 @@ const TEMPLATES = {
 export const COVER_VARIANT = (() => {
   let v = null;
   try { v = new URLSearchParams(location.search).get('portada'); } catch (_) {}
-  v = (v || 'h').toLowerCase(); // la G (póster ilustrado, 28/11) es la portada elegida; ?portada=a|b|c|d|e|f las anteriores, ?portada=vieja la original
+  v = (v || 'i').toLowerCase(); // la I (el póster elige, 12/12) es la portada elegida; ?portada=h la anterior, ?portada=g|a|b|c|d|e|f las viejas
   return TEMPLATES[v] ? v : null;
 })();
 
@@ -310,3 +348,43 @@ if (COVER_VARIANT) {
     }
   }
 }
+
+// Portada I: bustos animados con cuadros reales (tira de baile de 4 cuadros) y «con <héroe>» dentro de ¡JUGAR!.
+// El elegido baila a 6 cuadros/s; el otro, más lento y apagado. Con movimiento reducido queda el primer cuadro.
+const BUST = { douge: { src: 'assets/douge_dance_sheet.webp', fw: 300 }, marine: { src: 'assets/marine_dance_sheet.webp', fw: 290 } };
+function startCoverBusts(menu) {
+  const canvases = [...menu.querySelectorAll('canvas.pi-bust')];
+  if (!canvases.length) return;
+  const img = {};
+  for (const h in BUST) { img[h] = new Image(); img[h].decoding = 'async'; img[h].src = BUST[h].src; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const label = menu.querySelector('.pi-with-t');
+  const chosen = () => menu.querySelector('.pi-seg .ph-hero[aria-pressed="true"]')?.dataset.hero || 'douge';
+  const paintLabel = () => { if (label) label.textContent = tr(chosen() === 'marine' ? 'con Marine' : 'con Douge'); };
+  let tick = 0;
+  const draw = () => {
+    if (menu.classList.contains('hidden') || document.hidden) return;
+    const sel = chosen();
+    for (const c of canvases) {
+      const hero = c.hasAttribute('data-follow') ? sel : c.dataset.hero, im = img[hero];
+      if (!im.complete || !im.naturalWidth) continue;
+      const dpr = Math.min(devicePixelRatio || 1, 3), w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) continue;
+      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      const f = still.matches ? 0 : (hero === sel ? tick : Math.floor(tick / 3)) % 4;
+      const g = c.getContext('2d'), crop = 216, fw = BUST[hero].fw;
+      g.clearRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im, f * fw + fw / 2 - crop / 2, 2, crop, crop, 0, 0, c.width, c.height);
+    }
+    tick++;
+  };
+  setInterval(draw, 1000 / 6);
+  for (const h in img) img[h].addEventListener('load', draw);
+  // main.js marca aria-pressed al elegir: de ahí salen la etiqueta y el cambio de ritmo
+  const mo = new MutationObserver(() => { paintLabel(); draw(); });
+  for (const b of menu.querySelectorAll('.pi-seg .ph-hero')) mo.observe(b, { attributes: true, attributeFilter: ['aria-pressed'] });
+  onLangChange(paintLabel);
+  paintLabel();
+}
+if (COVER_VARIANT === 'i') { const menu = document.getElementById('screen-menu'); if (menu) startCoverBusts(menu); }
