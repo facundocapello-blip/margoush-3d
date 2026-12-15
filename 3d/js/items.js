@@ -23,5 +23,7 @@ export function itemTex(assets, name, emoji) {
 }
 
 export function itemMat(assets, name, emoji) {
-  return new THREE.SpriteMaterial({ map: itemTex(assets, name, emoji), transparent: true, depthWrite: false });
+  const m = new THREE.SpriteMaterial({ map: itemTex(assets, name, emoji), transparent: true, depthWrite: false });
+  m.userData.pickup = true; // gfx: brillo (bloom) y sombra de contacto
+  return m;
 }

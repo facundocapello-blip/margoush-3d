@@ -33,6 +33,7 @@ import { SpriteActor } from './sprites.js';
 import { bossLifeAdvantage, interludeReward, FULL_HP } from './interlude.js';
 import { STEPS, nextStep, checkpointStep } from './campaign_flow.js';
 import { createVideoCine } from './video_cine.js';
+import { gfxEnabled, installGfx } from './gfx.js';
 
 const freshWaves = () => Object.fromEntries(WAVES.map(w => [w.id, 'idle']));
 
@@ -1423,6 +1424,7 @@ async function boot() {
   initDebugBox();
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.outputEncoding = THREE.sRGBEncoding;
+  if (gfxEnabled()) installGfx(renderer, { perfLevel: () => game.perf.level }).catch(e => console.warn('[gfx]', e));
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     game.contextLost = true;
