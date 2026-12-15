@@ -1655,7 +1655,7 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - Rollback: `git revert <commit de esta tanda>`.
 
 ## 2026-12-15 · Muestra de pulido gráfico (`?gfx=1`, apagado por defecto)
-- `3d/js/gfx.js` se engancha a `renderer.render` (calle, persecuciones, arenas, bonus): tone mapping ACES (exposición 0.78) solo en lo iluminado (sprites con `toneMapped=false`), Lambert → Standard (piedra mate; gris sin textura → metal con RoomEnvironment), bloom selectivo a media resolución (capa 1: pickups `itemMat`, chispas y halos aditivos; se apaga si la calidad baja a nivel ≥ 2), rim light en recortes con `alphaTest ≥ 0.4`, sombra de contacto bajo pickups, `polygonOffset` en sombras/calcomanías planas y `near ≥ 0.3`.
+- `3d/js/gfx.js` se engancha a `renderer.render` (calle, persecuciones, arenas, bonus): tone mapping ACES (exposición 0.78) solo en lo iluminado (sprites con `toneMapped=false`), Lambert → Standard (piedra mate; gris sin textura → metal con RoomEnvironment), bloom selectivo a media resolución (capa 1: pickups `itemMat`, chispas y halos aditivos; se apaga si la calidad baja a nivel ≥ 2), rim light suave en recortes con `alphaTest ≥ 0.4` (v2: aclara el propio color del borde, fuerza 0.35, sin halo blanco), sombra de contacto bajo pickups, `polygonOffset` en sombras/calcomanías planas y `near ≥ 0.3`.
 - Niebla: ya existía por escena; sin cambios. No hay shadow maps en el juego, así que no hay bias que ajustar.
 - `3d/vendor/three-r128-postfx.js` (27 KB, examples/js r128) se carga solo con `?gfx=1`.
 - QA: `npm test` 252/0. `tests/e2e/gfx_muestra.e2e.mjs` en Chromium 430×932 emulado (caminito, paris, cepi, chaky) sin errores de consola. Pendiente Safari físico.

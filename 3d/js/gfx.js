@@ -60,7 +60,7 @@ function toStandard(m) {
 }
 
 function addRim(m) {
-  const u = { rimOff: { value: new THREE.Vector2(0.01, 0.012) }, rimColor: { value: new THREE.Color(1.0, 0.93, 0.78) }, rimStrength: { value: 0.7 } };
+  const u = { rimOff: { value: new THREE.Vector2(0.01, 0.012) }, rimColor: { value: new THREE.Color(1.0, 0.93, 0.78) }, rimStrength: { value: 0.35 } };
   m.userData.rimU = u;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -69,8 +69,8 @@ function addRim(m) {
       `#include <map_fragment>
 #ifdef USE_MAP
   float rimA = texture2D(map, vUv + rimOff).a;
-  float rimK = clamp((diffuseColor.a - rimA) * 2.0, 0.0, 1.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, rimColor * max(diffuseColor.rgb, vec3(0.55)) * 1.35, rimK * rimStrength);
+  float rimK = clamp((diffuseColor.a - rimA) * 1.2, 0.0, 1.0);
+  diffuseColor.rgb += diffuseColor.rgb * rimColor * rimK * rimStrength; // aclara el propio color del borde, sin halo blanco
 #endif`);
   };
   m.customProgramCacheKey = () => 'gfx-rim';
@@ -168,7 +168,7 @@ export async function installGfx(renderer, { perfLevel = () => 0, base = '' } = 
     const ru = o.material && o.material.userData && o.material.userData.rimU;
     if (ru && o.material.map) {
       const r = o.material.map.repeat;
-      ru.rimOff.value.set(0.016 * r.x, 0.012 * r.y);
+      ru.rimOff.value.set(0.009 * r.x, 0.007 * r.y);
     }
   }
 
