@@ -1150,6 +1150,7 @@ const QUICK_TESTS = {
   'facu-verdadero': { run: () => spawnFacu({ instant: true, hp: 20 }) },
   'facu-enojado': { run: () => spawnFacu({ instant: true, hp: 10 }) },
   final: { run: () => { game.state = 'curtain'; continueTransition(Promise.all([assets.ensure(['facu', 'chaky_']), loadPhotoCast()]), () => { game.state = 'playing'; game.onBossDown(); }); } },
+  victoria: { run: () => { game.state = 'playing'; game.score.addFlat(24650); game.photo = 'assets/cine/final_' + game.heroId + '.jpg'; finish(true); } },
   pinky: { run: () => spawnPinky({ instant: true }) },
   'pinky-tarifa': { run: () => spawnPinky({ instant: true, hp: 20 }) },
   'pinky-margot': { run: () => spawnPinky({ instant: true, hp: 10 }) },

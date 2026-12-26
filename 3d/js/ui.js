@@ -8,6 +8,8 @@ import {
   hasGeminiAccess,
   setStoredApiKey
 } from './ai_commentary.js';
+import { createFestejo } from './festejo.js';
+import { isReducedMotion } from './feedback.js';
 
 const NICK_KEY = 'margoush3d_nick';
 const HERO_NAME = { douge: 'Douge', marine: 'Marine' };
@@ -27,6 +29,18 @@ const el = (tag, props = {}, children = []) => {
 };
 // Si perdiste, aparece Cepi «el Niño», el hermano, enojadísimo y tirando trompadas
 export const CEPI_LINES = ['¡¿Perdiste?! ¡No te lo puedo creer!', '¡Dale, que es fácil, che!', '¡Andá a jugar a la bolita!', '¡Hasta Margot lo hacía mejor!'];
+const SVG = {
+  cup: '<path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.4V17h3v3H8v-3h3v-2.6A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/>',
+  camera: '<path d="M9 4h6l1.5 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5zM12 9a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 9z"/>',
+  home: '<path d="M12 3 2.5 11H5v9h5v-6h4v6h5v-9h2.5z"/>'
+};
+// Botón con ícono dibujado: el texto va aparte para que se traduzca igual que el resto
+const icoBtn = (id, icon, text, cls = 'ghost-btn') => {
+  const b = el('button', { id, class: cls + ' ico-btn' });
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + SVG[icon] + '</svg>';
+  b.append(el('span', { text }));
+  return b;
+};
 const fmt = (n) => Math.round(n).toLocaleString('es-AR');
 
 export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, audio, gemini = {} }) {
@@ -37,6 +51,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
   let lastSaved = null;
   let commentarySeq = 0;
   let cepiAnimTimer = 0;
+  let party = null; // fiesta de la victoria: { fest, timers }
+  function endParty() { if (!party) return; party.fest.stop(); party.timers.forEach(clearTimeout); clearInterval(party.margot); party = null; }
 
   function readNick() { try { return localStorage.getItem(NICK_KEY) || ''; } catch (_) { return ''; } }
   function writeNick(v) { try { localStorage.setItem(NICK_KEY, v); } catch (_) {} }
@@ -45,7 +61,9 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
   function showResult(result, heroId, retry = null, { trackRecord = false } = {}) {
     clearInterval(cepiAnimTimer);
     cepiAnimTimer = 0;
+    endParty();
     resultEl.replaceChildren();
+    resultEl.classList.toggle('won', !!result.won);
     const cepiHd = assets.exists?.('arena_cepi_smash');
     const cepiWindup = cepiHd && assets.exists?.('arena_cepi_windup');
     const cepiSheet = !cepiHd && assets.has?.('cepi_sheet');
@@ -199,8 +217,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     const again = el('button', { id: 'btn-again', class: retry ? 'ghost-btn' : 'big-btn alt', text: retry ? 'Empezar de cero' : 'Jugar de nuevo' });
     const retryBtn = retry ? el('button', { id: 'btn-retry', class: 'big-btn alt retry', text: '🔁 Reintentar: ' + retry.label }) : null;
     retryBtn?.addEventListener('click', retry.onRetry);
-    const toRank = el('button', { id: 'btn-show-ranking', class: 'ghost-btn', text: '🏆 Ver ranking' });
-    const menu = el('button', { id: 'btn-result-menu', class: 'ghost-btn', text: 'Menú' });
+    const toRank = result.won ? icoBtn('btn-show-ranking', 'cup', 'Ver ranking') : el('button', { id: 'btn-show-ranking', class: 'ghost-btn', text: '🏆 Ver ranking' });
+    const menu = result.won ? icoBtn('btn-result-menu', 'home', 'Menú') : el('button', { id: 'btn-result-menu', class: 'ghost-btn', text: 'Menú' });
 
     // Sin puntos no hay nada para guardar
     if (result.total <= 0) { save.disabled = true; save.textContent = tr('Sin puntos todavía'); nick.disabled = true; }
@@ -221,6 +239,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
       }
       lastSaved = { nickname: clean, score: result.total };
       save.textContent = tr('¡Guardado!');
+      save.classList.add('saved');
+      party?.fest.burstAt(save, { n: 26, power: 520, spread: 2.2 });
       status.textContent = tr(res.online ? '¡Listo! Ya estás en el ranking de la familia.' : OFFLINE);
     });
     nick.addEventListener('keydown', (e) => { if (e.key === 'Enter') save.click(); e.stopPropagation(); });
@@ -232,7 +252,9 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     let photoRow = null;
     const winPhoto = result.photo || (result.won && assets.exists?.('arena_familia_festejo') ? assets.url('arena_familia_festejo') : null);
     if (result.won && winPhoto) {
-      const shareBtn = el('button', { id: 'btn-photo', class: 'ghost-btn', text: '📸 Guardar la foto' });
+      // La foto es una polaroid: se toca entera para guardarla o compartirla
+      const shareBtn = icoBtn('btn-photo', 'camera', 'Guardar la foto', 'polaroid');
+      shareBtn.prepend(el('img', { id: 'result-photo', src: winPhoto, alt: 'Foto familiar del rescate' }));
       shareBtn.addEventListener('click', async () => {
         let blob = null, mime = 'image/jpeg', ext = 'jpg';
         try {
@@ -261,13 +283,12 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
         document.body.append(a); a.click(); a.remove();
         if (blob) setTimeout(() => URL.revokeObjectURL(url), 4000);
       });
-      photoRow = el('div', { class: 'photo-row' }, [el('img', { id: 'result-photo', src: winPhoto, alt: 'Foto familiar del rescate' }), shareBtn]);
+      photoRow = shareBtn;
     }
 
     const summary = el('div', { class: 'result-summary' }, [
       title,
-      photoRow,
-      el('div', { class: 'score-row' }, [rank, el('div', {}, [el('small', { text: 'PUNTAJE' }), total])]),
+      el('div', { class: 'score-row' }, [el('div', { class: 'rank-slot' }, [rank]), el('div', {}, [el('small', { text: 'PUNTAJE' }), total]), photoRow]),
       comparison,
       rows,
       aiBox
@@ -282,6 +303,8 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     const card = el('div', { class: 'result-card' }, [summary, actions]);
     resultEl.append(el('div', { class: 'result-wrap' }, host ? [host, card] : [card]));
     showScreen('screen-result');
+
+    if (result.won) { celebrate({ result, host, card, total, rank, rows, comparison }); return; }
 
     // El puntaje sube contando
     const start = performance.now();
@@ -345,6 +368,78 @@ export function createUi({ ranking, assets, showScreen, onPlayAgain, onMenu, aud
     tabs.querySelector('#tab-week').addEventListener('click', () => load('week'));
     tabs.querySelector('#tab-all').addEventListener('click', () => load('all'));
     await load(period);
+  }
+
+  // Festejo: papelitos desde los costados, los tres renglones suman de a uno y la nota cae como un sello.
+  // Tocar la tarjeta saltea la cuenta. Los botones andan desde el primer momento.
+  function celebrate({ result, host, card, total, rank, rows, comparison }) {
+    const calm = isReducedMotion();
+    const fest = createFestejo(resultEl, { drizzle: 16, lights: 34, lightAlpha: 0.6 });
+    party = { fest, timers: [], margot: 0 };
+    const mine = party;
+    const later = (ms, fn) => mine.timers.push(setTimeout(() => { if (party === mine) fn(); }, ms));
+    const heard = () => !resultEl.classList.contains('hidden');
+
+    // Margot festeja al lado del héroe con sus 12 cuadros reales
+    const keys = Array.from({ length: 12 }, (_, i) => 'arena_margot_cheer_a' + i).filter((k) => assets.exists?.(k));
+    if (host && keys.length) {
+      const cv = el('canvas', { class: 'win-margot', width: '361', height: '400', role: 'img', 'aria-label': 'Margot' });
+      host.append(cv);
+      const frames = keys.map((k) => { const im = new Image(); im.src = assets.url(k); return im; });
+      const g = cv.getContext('2d');
+      let f = 0;
+      const draw = () => {
+        const im = frames[f % frames.length];
+        if (!im.complete || !im.naturalWidth) return;
+        g.clearRect(0, 0, cv.width, cv.height);
+        g.drawImage(im, 0, 0, cv.width, cv.height);
+        f++;
+      };
+      frames[0].onload = draw;
+      if (!calm) mine.margot = setInterval(() => { if (heard()) draw(); }, 90);
+    }
+
+    const labels = [...rows.querySelectorAll('span')], values = [...rows.querySelectorAll('b')];
+    const { play, hpBonus } = result.breakdown;
+    const sums = [play, play + hpBonus, result.total];
+    let shown = 0, target = 0, done = false, ticking = false;
+    const roll = () => {
+      if (party !== mine) return;
+      shown = Math.abs(target - shown) < 2 ? target : shown + (target - shown) * 0.24;
+      total.textContent = fmt(shown);
+      if (shown !== target) requestAnimationFrame(roll); else ticking = false;
+    };
+    const land = (i) => {
+      labels[i].classList.add('in'); values[i].classList.add('in');
+      target = sums[i];
+      if (!ticking) { ticking = true; requestAnimationFrame(roll); }
+      if (heard()) audio?.melodyNote?.([523.25, 659.25, 783.99][i], true);
+    };
+    const finale = (skipped) => {
+      if (done) return;
+      done = true;
+      mine.timers.forEach(clearTimeout);
+      labels.concat(values).forEach((n) => n.classList.add('in'));
+      target = result.total;
+      if (skipped || calm) { shown = target; total.textContent = fmt(target); }
+      else if (!ticking) { ticking = true; requestAnimationFrame(roll); }
+      resultEl.classList.add('counted');
+      rank.classList.add('stamp');
+      if (comparison?.textContent) comparison.classList.add('record-in');
+      if (!calm) { card.classList.add('thump'); fest.burstAt(rank, { n: 34, spread: 6.28, power: 560 }); }
+      if (heard()) { audio?.sfx('thud'); audio?.sfx('clear'); }
+    };
+    resultEl.classList.remove('counted');
+    if (calm) { finale(true); return; }
+    const side = () => {
+      const r = resultEl.getBoundingClientRect(), y = r.top + r.height * 0.34;
+      fest.burst(r.left - 6, y, { n: 46, angle: -1.05, spread: 0.8, power: 1150 });
+      fest.burst(r.right + 6, y, { n: 46, angle: -Math.PI + 1.05, spread: 0.8, power: 1150 });
+    };
+    later(120, side);
+    [0, 1, 2].forEach((i) => later(700 + i * 300, () => land(i)));
+    later(1750, () => finale(false));
+    card.addEventListener('pointerdown', (e) => { if (!e.target.closest('button, input')) finale(true); });
   }
 
   return { showResult, showRanking };

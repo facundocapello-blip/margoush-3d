@@ -1660,3 +1660,11 @@ Puntos y Tiempo pasan de 10 a 12 px. Verificado en Pages mediante estilo calcula
 - `3d/vendor/three-r128-postfx.js` (27 KB, examples/js r128) se carga solo con `?gfx=1`.
 - QA: `npm test` 252/0. `tests/e2e/gfx_muestra.e2e.mjs` en Chromium 430×932 emulado (caminito, paris, cepi, chaky) sin errores de consola. Pendiente Safari físico.
 - Rollback: revertir el commit; con `?gfx=0` o sin el parámetro el juego queda como antes.
+
+## 2026-12-26 · Portada y pantalla de victoria pulidas (muestra en PR, sin publicar hasta el OK de Facu)
+- `3d/js/festejo.js` (nuevo): un canvas liviano por pantalla con papelitos, brillos y luces de la bola de espejos. Se apaga con la pantalla oculta y con efectos suaves o movimiento reducido.
+- Portada I: el póster se funde con el cielo (sin corte recto), barra de arriba unificada, reflejo en ¡JUGAR!, respuesta al toque y papelitos al elegir héroe.
+- Victoria: Margot festeja junto al héroe con sus 12 cuadros reales, cinta rosa del logo, foto como polaroid, los renglones suman de a uno y la nota cae como sello. Tocar la tarjeta saltea la cuenta. La derrota no cambia.
+- Atajo nuevo: `?probar=victoria`.
+- QA: `npm test` 252/0 (con scipy instalado). `tests/e2e/victoria.e2e.mjs` y `portada_i.e2e.mjs` verdes en Chromium emulado. `ui.e2e.mjs` y `story.e2e.mjs` ya fallaban igual en `0d16d90`. Pendiente Safari físico.
+- Rollback: `git revert` del merge de este PR.
