@@ -1722,3 +1722,124 @@ body.portrait #chase-ui[data-theme="caminito"] #chase-bat { bottom: auto; top: c
   .pi-menu { position: static; grid-column: 2; grid-row: 4; justify-content: center; }
   .pi-mini { flex-direction: row; gap: 8px; height: 48px; flex: 1; font-size: 15px; }
 }
+
+/* ================= Portada y victoria: mismo mundo que el póster (cielo violeta, cinta rosa, dorado, bola de espejos) ================= */
+.festejo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* --- Portada I --- */
+#screen-menu[data-v="i"] { background: linear-gradient(180deg, #42358c 0, #4c3f98 16%, #45337c 46%, #2c1c50 74%, #1b1236 100%); }
+#screen-menu[data-v="i"] .ph-bg { display: none; }
+.pi-fest { z-index: 2; }
+.pi-layout { z-index: 1; }
+@media (orientation: portrait) {
+  .pi-img { -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 82%, transparent); }
+  .pi-scrim { -webkit-mask-image: linear-gradient(180deg, transparent 26%, #000 40%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent 26%, #000 40%, #000 82%, transparent); }
+  /* Si el póster queda más angosto que la pantalla, sus costados también se funden con el cielo */
+  @supports (mask-composite: intersect) {
+    .pi-img { mask-image: linear-gradient(180deg, transparent, #000 9%, #000 82%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+  }
+}
+#screen-menu[data-v="i"] .pi-actions #btn-continue:not(.hidden) { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Barra de arriba: una sola familia de botones, misma altura, borde y esquinas */
+#screen-menu[data-v="i"] :is(.pi-mute, .pi-mini, .pi-lang) { box-sizing: border-box; height: 56px; min-height: 56px; border: 2px solid rgba(255, 211, 110, .6); border-radius: 18px; background: rgba(27, 18, 54, .9); box-shadow: 0 4px 0 rgba(13, 7, 30, .55); }
+#screen-menu[data-v="i"] .pi-mute { width: 48px; color: var(--gold); font-size: 22px; }
+#screen-menu[data-v="i"] :is(.pi-mute, .pi-lang) { top: calc(8px + var(--safe-t)); }
+#screen-menu[data-v="i"] .pi-lang { padding: 3px; }
+#screen-menu[data-v="i"] .pi-lang button { height: 46px; border-radius: 13px; font-size: 15px; transition: background .2s, color .2s; }
+#screen-menu[data-v="i"] .pi-lang button::after { inset: -5px -2px; }
+/* Elegir héroe: el póster se acerca al elegido y su botón rebota */
+.pi-art { transform-origin: var(--pi-fx, 35.6%) var(--pi-fy, 57%); transition: scale .7s cubic-bezier(.16, 1, .3, 1); scale: 1.03; }
+.pi-art:has(.pi-face[data-hero="marine"][aria-pressed="true"]) { transform-origin: 69% 63%; scale: 1.05; }
+.pi-seg .ph-hero[aria-pressed="true"] .pi-bust { animation: pi-pop .5s cubic-bezier(.16, 1, .3, 1); }
+@keyframes pi-pop { from { transform: scale(.7) rotate(-10deg); } 45% { transform: scale(1.16) rotate(5deg); } to { transform: none; } }
+/* ¡JUGAR!: un reflejo que pasa cada tanto y respuesta clara al dedo */
+.pi-play { overflow: hidden; isolation: isolate; }
+.pi-play::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .75) 50%, transparent 62%); transform: translateX(-110%); animation: pi-shine 4.6s cubic-bezier(.16, 1, .3, 1) 1.2s infinite; }
+@keyframes pi-shine { 0% { transform: translateX(-110%); } 32%, 100% { transform: translateX(110%); } }
+#screen-menu[data-v="i"] :is(.pi-play, #btn-continue, .pi-mini, .pi-mute, .ph-hero:not(.pi-face), .pi-lang button),
+#screen-result.won :is(.big-btn, .ghost-btn, .polaroid) { transition: transform .28s cubic-bezier(.16, 1, .3, 1), background .2s, color .2s, box-shadow .12s; }
+#screen-menu[data-v="i"] :is(.pi-play, #btn-continue):active, #screen-result.won .big-btn:active { transform: translateY(5px) scale(.975); transition-duration: .05s; }
+#screen-menu[data-v="i"] :is(.pi-mini, .pi-mute, .ph-hero:not(.pi-face), .pi-lang button):active, #screen-result.won .ghost-btn:active { transform: scale(.93); transition-duration: .05s; }
+
+/* --- Victoria --- */
+#screen-result.won { background: linear-gradient(180deg, #42358c 0, #54429f 20%, #45337c 44%, #2c1c50 74%, #1b1236 100%); padding: calc(6px + var(--safe-t)) 14px calc(10px + var(--safe-b)); overflow-x: hidden; }
+#screen-result.won .festejo { z-index: 0; }
+#screen-result.won .result-wrap { position: relative; z-index: 1; gap: 0; }
+#screen-result.won .host.victory { display: flex; align-items: flex-end; justify-content: center; z-index: 1; }
+#screen-result.won .host.victory::after { content: ''; position: absolute; z-index: -1; left: -14%; right: -14%; bottom: -10px; height: 46px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 150, .75), rgba(255, 170, 110, 0)); }
+#screen-result.won .victory-sprite, #screen-result.won .host.victory img { height: clamp(150px, 23dvh, 240px); max-height: none; }
+.win-margot { height: clamp(104px, 17dvh, 172px); width: auto; margin-left: -22px; filter: drop-shadow(0 10px 14px #0007); }
+#screen-result.won .result-card { overflow: visible; position: relative; border: 2px solid #e9b85a; background: linear-gradient(180deg, #37265f, #21163f); box-shadow: 0 18px 40px rgba(12, 6, 30, .55); padding: 0 16px 14px; gap: 9px; }
+/* Cinta rosa, la misma del logo */
+#screen-result.won h2 { position: relative; z-index: 2; align-self: center; width: calc(100% + 16px); margin: -14px -8px 4px; padding: 9px 12px 11px; text-align: center; white-space: nowrap;
+  font: 400 clamp(21px, 7vw, 31px)/1.05 'Lilita One', Fredoka, sans-serif; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 0 #7a1c50, 0 4px 8px rgba(80, 10, 60, .4);
+  background: linear-gradient(180deg, #ff7fb4, #ee4f93 55%, #d93a80); border-radius: 7px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(20, 6, 40, .4); animation: win-ribbon .6s cubic-bezier(.16, 1, .3, 1) both; }
+#screen-result.won h2::before, #screen-result.won h2::after { content: ''; position: absolute; top: 8px; width: 13px; height: 100%; background: #b32f70; }
+#screen-result.won h2::before { right: calc(100% - 1px); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); }
+#screen-result.won h2::after { left: calc(100% - 1px); clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); }
+@keyframes win-ribbon { from { clip-path: inset(-10px 50% -20px 50%); } to { clip-path: inset(-10px -14px -20px -14px); } }
+/* Nota, puntaje y polaroid en un solo renglón */
+#screen-result.won .score-row { justify-content: space-between; gap: 10px; }
+#screen-result.won .score-row > div:nth-child(2) { flex: 1; min-width: 0; text-align: center; }
+#screen-result.won .total { font: 400 clamp(32px, 9.4vw, 42px)/1 'Lilita One', Fredoka, sans-serif; color: #fff6d0; }
+#screen-result.won .score-row small { letter-spacing: .1em; font-size: 13px; margin-bottom: 4px; }
+.rank-slot { flex: none; border-radius: 20px; }
+#screen-result.won .rank-slot { background: rgba(12, 6, 30, .45); box-shadow: inset 0 0 0 2px rgba(255, 211, 110, .35); }
+#screen-result.won .rank { font-family: 'Lilita One', Fredoka, sans-serif; font-weight: 400; font-size: 52px; opacity: 0; }
+#screen-result.won .rank.stamp { opacity: 1; animation: win-stamp .42s cubic-bezier(.16, 1, .3, 1); }
+@keyframes win-stamp { from { transform: scale(2.7) rotate(-22deg); opacity: 0; } 55% { transform: scale(.9) rotate(3deg); opacity: 1; } to { transform: none; opacity: 1; } }
+#screen-result.won .result-card.thump { animation: win-thump .32s ease-out .12s; }
+@keyframes win-thump { 0%, 100% { translate: 0 0; } 25% { translate: 0 6px; } 60% { translate: 0 -2px; } }
+.polaroid { flex: none; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 5px 4px; width: 126px; padding: 5px 5px 7px; white-space: nowrap; border: 0; border-radius: 6px; background: #fffaf0; color: #3a2360; font: 900 12px/1.05 Nunito, sans-serif; box-shadow: 0 8px 16px rgba(10, 4, 26, .5); transform: rotate(3deg); cursor: pointer; touch-action: manipulation; }
+.polaroid img { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 3px; }
+.polaroid svg { width: 15px; height: 15px; }
+#screen-result.won .polaroid:active { transform: rotate(0) scale(.95); }
+.ico-btn svg { flex: none; fill: currentColor; }
+.ghost-btn.ico-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ghost-btn.ico-btn svg { width: 20px; height: 20px; fill: var(--gold); }
+#screen-result.won #result-record { align-self: center; min-height: 0; color: #ffe08a; font-size: 14px; text-align: center; }
+#screen-result.won #result-record.record-in { animation: pi-pop .5s cubic-bezier(.16, 1, .3, 1); }
+#screen-result.won .breakdown { gap: 3px 12px; font-size: 15px; font-weight: 700; background: rgba(12, 6, 30, .35); }
+#screen-result.won .breakdown > * { opacity: .28; transition: opacity .2s; }
+#screen-result.won .breakdown > .in { opacity: 1; }
+#screen-result.won .breakdown > b.in { animation: win-row .45s cubic-bezier(.16, 1, .3, 1); }
+@keyframes win-row { from { transform: scale(1.7); color: #fff; } to { transform: none; } }
+#screen-result.won .breakdown > b { transform-origin: 100% 50%; }
+#screen-result.won .ai-commentary { border: 0; background: rgba(255, 255, 255, .07); gap: 3px; }
+#screen-result.won .ranking-rule { font-size: 12.5px; text-align: center; color: #d9cbf5; }
+#screen-result.won .big-btn.saved { background: linear-gradient(180deg, #a8f0d8, #4fc3a1); color: #0d2a22; box-shadow: 0 6px 0 #2d7f68; opacity: 1; filter: none; }
+#screen-result.won #btn-again { flex: 1 1 100%; min-height: 52px; font: 400 23px/1 'Lilita One', Fredoka, sans-serif; letter-spacing: .02em; }
+#screen-result.won .btn-row .ghost-btn { flex: 1 1 0; min-height: 46px; border-color: rgba(255, 211, 110, .45); }
+#screen-result.won :is(button, input):focus-visible { outline: 3px solid #fff6d0; outline-offset: 2px; }
+@media (orientation: landscape) {
+  #screen-result.won .result-wrap { gap: 26px; }
+  #screen-result.won h2 { margin-top: 12px; }
+}
+@media (orientation: landscape) and (min-height: 461px) {
+  #screen-result.won .result-wrap { max-width: 980px; gap: 48px; }
+  #screen-result.won .result-card { flex: 0 0 440px; }
+  #screen-result.won .victory-sprite, #screen-result.won .host.victory img { height: min(46vh, 26vw, 360px); }
+  .win-margot { height: min(32vh, 18vw, 250px); }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  #screen-result.won .result-wrap { gap: 12px; }
+  #screen-result.won .host.victory { width: 24%; flex-direction: row; }
+  #screen-result.won .victory-sprite { height: min(46dvh, 18vw); }
+  .win-margot { height: min(34dvh, 13vw); margin-left: -16px; }
+  #screen-result.won .result-card { padding: 10px 14px; }
+  #screen-result.won h2 { width: 100%; margin: 0; font-size: 20px; padding: 6px 8px 8px; }
+  #screen-result.won .rank { font-size: 32px; }
+  #screen-result.won .total { font-size: 28px; }
+  #screen-result.won #btn-again { min-height: 44px; font-size: 19px; }
+  .polaroid { width: 118px; }
+  .polaroid img { aspect-ratio: 16 / 8; }
+}
+@media (orientation: portrait) and (max-width: 400px) {
+  #screen-result.won .rank { width: 60px; height: 60px; font-size: 42px; }
+  #screen-result.won .total { font-size: 30px; }
+  .polaroid { width: 118px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-play::after { display: none; }
+  .pi-art, .pi-seg .ph-hero[aria-pressed="true"] .pi-bust, #screen-result.won :is(h2, .rank.stamp, .result-card.thump, #result-record.record-in, .breakdown > b.in) { animation: none; transition: none; }
+}

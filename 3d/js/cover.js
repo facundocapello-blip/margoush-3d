@@ -1,4 +1,5 @@
 import { tr, onLangChange } from './i18n.js';
+import { createFestejo } from './festejo.js';
 
 // Propuestas de portada (para elegir): ?portada=a | b | c en la dirección.
 //  a) Póster de película: la familia adelante, la sombra de BIG CHAKY atrás, atardecer porteño.
@@ -387,4 +388,20 @@ function startCoverBusts(menu) {
   onLangChange(paintLabel);
   paintLabel();
 }
-if (COVER_VARIANT === 'i') { const menu = document.getElementById('screen-menu'); if (menu) startCoverBusts(menu); }
+// Portada I viva: papelitos y luces de la bola de espejos sobre el póster, brillos en el logo y papelitos al elegir héroe.
+function startCoverParty(menu) {
+  const poster = menu.querySelector('.pi-poster'), art = menu.querySelector('.pi-art');
+  if (!poster || !art) return;
+  const fest = createFestejo(menu, {
+    className: 'pi-fest', drizzle: 12, lights: 22, lightAlpha: 0.38,
+    glints: [[0.115, 0.135, 17], [0.45, 0.115, 20], [0.83, 0.13, 17], [0.63, 0.2, 13]],
+    glintBox: () => { const r = art.getBoundingClientRect(), o = menu.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }
+  });
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('.ph-hero');
+    if (!b) return;
+    const tag = menu.querySelector('.pi-tag[data-for="' + b.dataset.hero + '"]');
+    if (tag) fest.burstAt(tag, { n: 22, spread: 3.4, power: 460 });
+  }, true);
+}
+if (COVER_VARIANT === 'i') { const menu = document.getElementById('screen-menu'); if (menu) { startCoverBusts(menu); startCoverParty(menu); } }
